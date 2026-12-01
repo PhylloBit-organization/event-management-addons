@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <template id="address_street_directory" inherit_id="website_sale.address">
+            
+            <xpath expr="//input[@name='street']/parent::div" position="before">
+                
+                <div class="col-12 mb-3">
+                    <label class="col-form-label fw-bold" for="x_city_id">Ciudad</label>
+                    <select name="x_city_id" class="form-select o_af_city_select" required="1">
+                        <option value="">Selecciona una ciudad...</option>
+                        <t t-foreach="request.env['af.city'].sudo().search([])" t-as="city">
+                            <option t-att-value="city.id" t-esc="city.name"/>
+                        </t>
+                    </select>
+                </div>
+
+                <div class="col-12 mb-3">
+                    <label class="col-form-label fw-bold" for="x_calle_id">Calle</label>
+                    <select name="x_calle_id" class="form-select o_af_street_select" required="1">
+                        <option value="">Selecciona primero una ciudad...</option>
+                    </select>
+                </div>
+
+                <div class="col-12 mb-3">
+                    <label class="col-form-label fw-bold" for="x_street_number">Número / Portal / Piso</label>
+                    <input type="text" name="x_street_number" class="form-control" placeholder="Ej: Número 14, Piso 3º B" required="1"/>
+                </div>
+                
+            </xpath>
+
+            <xpath expr="//input[@name='street']/parent::div" position="attributes">
+                <attribute name="class" add="d-none" separator=" "/>
+            </xpath>
+            <xpath expr="//input[@name='street2']/parent::div" position="attributes">
+                <attribute name="class" add="d-none" separator=" "/>
+            </xpath>
+            <xpath expr="//input[@name='city']/parent::div" position="attributes">
+                <attribute name="class" add="d-none" separator=" "/>
+            </xpath>
+            <xpath expr="//select[@name='state_id']/parent::div" position="attributes">
+                <attribute name="class" add="d-none" separator=" "/>
+            </xpath>
+            
+            <xpath expr="//select[@name='country_id']" position="replace">
+                <input type="hidden" name="country_id" t-att-value="request.env.ref('base.es').id"/>
+                <input type="text" class="form-control" value="España" readonly="1" disabled="1"/>
+            </xpath>
+
+        </template>
+    </data>
+</odoo>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_street_directory_list" model="ir.ui.view">
+            <field name="name">street.directory.list</field>
+            <field name="model">street.directory</field>
+            <field name="arch" type="xml">
+                <list editable="bottom">
+                    <field name="city_id" widget="many2one" options="{'no_create': True, 'no_create_edit': True}"/>
+                    <field name="name"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_street_directory_form" model="ir.ui.view">
+            <field name="name">street.directory.form</field>
+            <field name="model">street.directory</field>
+            <field name="arch" type="xml">
+                <form string="Calle del Directorio">
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="city_id" widget="many2one" options="{'no_create': True, 'no_create_edit': True}"/>
+                                <field name="name"/>
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_street_directory" model="ir.actions.act_window">
+            <field name="name">Directorio de Calles</field>
+            <field name="res_model">street.directory</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Crea la primera calle de tu base de datos asociándola a una ciudad.
+                </p>
+            </field>
+        </record>
+
+        <menuitem id="menu_street_directory"
+                  name="Directorio de Calles"
+                  parent="contacts.res_partner_menu_config"
+                  action="action_street_directory"
+                  sequence="20"/>
+
+    </data>
+</odoo>

@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_street_directory_user,street.directory.user,model_street_directory,base.group_user,1,0,0,0
+access_street_directory_admin,street.directory.admin,model_street_directory,base.group_system,1,1,1,1
+access_street_directory_public,street.directory.public,model_street_directory,base.group_public,1,0,0,0
+access_af_city_user,af.city.user,model_af_city,base.group_user,1,0,0,0
+access_af_city_admin,af.city.admin,model_af_city,base.group_system,1,1,1,1
+access_af_city_public,af.city.public,model_af_city,base.group_public,1,0,0,0

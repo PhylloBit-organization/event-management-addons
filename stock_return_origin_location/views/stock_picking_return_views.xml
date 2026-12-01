@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_stock_return_picking_form_origin_location"
+            model="ir.ui.view">
+        <field name="name">
+            stock.return.picking.form.origin.location
+        </field>
+        <field name="model">stock.return.picking</field>
+        <field name="inherit_id"
+               ref="stock.view_stock_return_picking_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='product_return_moves']/list"
+                   position="attributes">
+                <attribute name="create">0</attribute>
+                <attribute name="delete">0</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='product_return_moves']/list/field[@name='product_id']"
+                   position="after">
+                <field name="return_location_id"
+                       string="Ubicación/estantería original"
+                       force_save="1"
+                       options="{'no_create': True, 'no_open': True}"/>
+                <field name="original_lot_id"
+                       column_invisible="True"/>
+                       string="Lote/N.º de serie"
+                       optional="show"
+                       options="{'no_create': True, 'no_open': True}"/>
+                <field name="max_return_quantity"
+                       string="Disponible para devolver"
+                       force_save="1"
+                       optional="show"/>
+                <field name="source_package_id"
+                       string="Paquete en el evento"
+                       force_save="1"
+                       optional="hide"
+                       options="{'no_create': True, 'no_open': True}"/>
+                <field name="destination_package_id"
+                       string="Paquete original"
+                       force_save="1"
+                       optional="hide"
+                       options="{'no_create': True, 'no_open': True}"/>
+                <field name="owner_id"
+                       string="Propietario"
+                       force_save="1"
+                       optional="hide"
+                       options="{'no_create': True, 'no_open': True}"/>
+                <field name="original_move_line_id"                     
+                       force_save="1"
+                       column_invisible="True"/>
+                <field name="tracking"
+                       column_invisible="True"/>
+            </xpath>
+
+            <xpath expr="//field[@name='product_return_moves']/list/field[@name='quantity']"
+                   position="attributes">
+                <attribute name="decoration-danger">
+                    quantity &gt; max_return_quantity
+                </attribute>
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

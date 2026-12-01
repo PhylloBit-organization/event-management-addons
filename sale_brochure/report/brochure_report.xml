@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_brochure_landscape" model="report.paperformat">
+        <field name="name">Presentación Horizontal A4</field>
+        <field name="default" eval="True"/>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">0</field>
+        <field name="margin_bottom">0</field>
+        <field name="margin_left">0</field>
+        <field name="margin_right">0</field>
+        <field name="header_line" eval="False"/>
+        <field name="dpi">96</field>
+    </record>
+
+    <record id="action_report_sale_brochure" model="ir.actions.report">
+        <field name="name">Presentación Comercial</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">sale_brochure.report_brochure_document</field>
+        <field name="report_file">sale_brochure.report_brochure_document</field>
+        <field name="print_report_name">'Presentación - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="paperformat_id" ref="paperformat_brochure_landscape"/>
+    </record>
+
+   <template id="report_brochure_document">
+        <t t-call="web.html_container">
+            <meta charset="utf-8"/>
+            <style>
+                @page {
+                    size: A4 landscape;
+                    margin: 0mm !important;
+                }
+                html, body, .container, .article, .page {
+                    /* AJUSTE 2: Definimos familias tipográficas 100% compatibles con español */
+                    font-family: 'Helvetica', 'Arial', sans-serif !important; 
+                    margin: 0px !important;
+                    padding: 0px !important;
+                    background-color: transparent !important;
+                    width: 100% !important;
+                    height: 100% !important;
+                }
+
+                .page-presentacion {
+                    width: 297mm !important;
+                    height: 210mm !important;
+                    position: relative;
+                    page-break-after: always;
+                    background-repeat: no-repeat !important;
+                    background-size: 100% 100% !important;
+                    background-position: top left !important;
+                    box-sizing: border-box;
+                    overflow: hidden;
+                }
+
+                .page-productos {
+                    width: 297mm !important;
+                    min-height: 210mm !important;
+                    page-break-after: always;
+                    background-repeat: repeat-y !important; /* AJUSTE 1: Repetir en cascada vertical */
+                    background-size: 100% 210mm !important; /* AJUSTE 2: Alto exacto de una hoja A4 */
+                    background-position: top left !important;
+                    padding: 25mm !important;
+                    box-sizing: border-box;
+                }
+
+                .product-row {
+                    background: rgba(255, 255, 255, 0.94) !important;
+                    border: 1px solid #E2E8F0 !important;
+                    border-radius: 12px !important;
+                    padding: 20px !important;
+                    margin-bottom: 25px !important;
+                    box-shadow: 0 4px 6px rgba(0,0,0,0.1) !important;
+                }
+                .product-title { color: #1B365D !important; border-bottom: 2px solid #3498DB !important; padding-bottom: 8px !important; font-weight: 600 !important; }
+                .badge-custom { background-color: #3498DB !important; color: white !important; padding: 5px 10px !important; border-radius: 20px !important; font-size: 14px !important; }
+                
+                /* AJUSTE QUIRÚRGICO: Sanitizador para campos HTML sucios (Word/Web) */
+                .force-wrap-html, .force-wrap-html * {
+                    white-space: normal !important;
+                    word-wrap: break-word !important;
+                    overflow-wrap: break-word !important;
+                    max-width: 100% !important;
+                }
+                .force-wrap-html table {
+                    width: 100% !important;
+                    table-layout: fixed !important;
+                }
+                .force-wrap-html img {
+                    max-width: 100% !important;
+                    height: auto !important;
+                }
+                
+            </style>
+
+            <t t-foreach="docs" t-as="doc">
+                <div class="page">
+                    <t t-set="tmpl" t-value="doc.brochure_template_id"/>
+
+                    <div class="page-presentacion" t-attf-style="#{(tmpl and tmpl.cover_image) and 'background-image: url(' + image_data_uri(tmpl.cover_image) + ');' or ''}">
+                        <t t-if="not tmpl or not tmpl.cover_image">
+                            <div style="width: 100%; height: 100%; background: #1B365D;"/>
+                        </t>
+                        <div style="position: absolute; top: 120mm; left: 25mm; color: #000000; z-index: 10;">
+                            <h3 style="font-weight: 300; margin: 0;">Preparado para:</h3>
+                            <h1 style="font-size: 45px; font-weight: bold; margin: 5px 0 15px 0;"><t t-out="doc.partner_id.name"/></h1>
+                            <h4 style="margin: 0 0 5px 0;">Presupuesto: <t t-out="doc.name"/></h4>
+                            <p style="margin: 0;">Fecha: <t t-out="doc.date_order" t-options='{"widget": "date"}'/></p>
+                        </div>
+                    </div>
+
+                    <div class="page-presentacion" t-attf-style="#{(tmpl and tmpl.about_image) and 'background-image: url(' + image_data_uri(tmpl.about_image) + ');' or ''}">
+                    </div>
+
+                    <t t-set="real_lines" t-value="doc.order_line.filtered(lambda l: not l.display_type and l.product_id)"/>
+                    <!-- Esta línea define el salto del bucle (de 2 en 2) -->
+                    <t t-foreach="range(0, len(real_lines), 1)" t-as="i">
+                        <div class="page-productos" t-attf-style="background-color: #FAFAFA; margin-top: 0 !important; #{(tmpl and tmpl.products_image) and 'background-image: url(' + image_data_uri(tmpl.products_image) + '); background-size: 100% 210mm !important; background-position: top left !important;' or ''}">
+                            
+                            <t t-if="i == 0">
+                                <h2 style="color: #1B365D; margin-top: 0 !important; margin-bottom: 15px; font-weight: bold; background: rgba(255,255,255,0.9); padding: 6px 16px; border-radius: 8px; display: inline-block;">
+                                    Productos Cotizados
+                                </h2>
+                            </t>
+                            <!-- Y esta línea corta la lista para extraer máximo # productos -->
+                            <!-- Bucle de 1 solo producto por hoja (i:i+1) -->
+                            <t t-foreach="real_lines[i:i+1]" t-as="line">
+                                
+                                <!-- Capturamos la galería de imágenes extra del eCommerce -->
+                                <t t-set="extra_images" t-value="line.product_id.product_tmpl_id.product_template_image_ids"/>
+
+                                <div style="page-break-inside: avoid; width: 100%; padding-top: 5px;">
+                                    
+                                    <!-- BLOQUE 1: Textos (Título y Descripción) con forzado de salto de línea -->
+                                    <div class="w-100 mb-3" style="max-width: 100%; word-wrap: break-word; overflow-wrap: break-word; word-break: break-word;">
+                                        <h3 class="m-0" style="font-size: 22px; font-weight: bold; color: #000000; text-transform: uppercase;">
+                                            <t t-out="line.product_id.name"/>
+                                        </h3>
+                                        <div class="mt-1" style="font-size: 14px; font-weight: bold; color: #333333; white-space: normal;">
+                                            <t t-out="line.product_id.brochure_description"/>
+                                        </div>
+                                    </div>
+
+                                    <!-- BLOQUE 2: Grilla de 3 imágenes (Blindaje total con TABLE para Wkhtmltopdf) -->
+                                    <table style="width: 100%; border-collapse: collapse; table-layout: fixed; margin: 0; padding: 0;">
+                                        <tr>
+                                            <!-- Imagen Principal (Izquierda, 68% del ancho) -->
+                                            <td style="width: 68%; vertical-align: top; padding: 0 15px 0 0;">
+                                                <t t-if="line.product_id.image_1920">
+                                                    <!-- Seguimos usando el truco del background-image para que no se deforme -->
+                                                    <div t-attf-style="width: 100%; height: 380px; background-image: url(#{image_data_uri(line.product_id.image_1920)}); background-size: cover; background-position: center; border-radius: 4px; border: 1px solid #ddd;"/>
+                                                </t>
+                                                <t t-else="">
+                                                    <div style="width: 100%; height: 380px; background: #F8F9FA; border-radius: 4px; border: 1px dashed #ccc;"/>
+                                                </t>
+                                            </td>
+
+                                            <!-- Imágenes Extra (Derecha, 32% del ancho) -->
+                                            <td style="width: 32%; vertical-align: top; padding: 0;">
+                                                
+                                                <!-- Foto Extra 1 -->
+                                                <t t-if="len(extra_images) > 0 and extra_images[0].image_1920">
+                                                    <div t-attf-style="width: 100%; height: 182px; margin-bottom: 16px; background-image: url(#{image_data_uri(extra_images[0].image_1920)}); background-size: cover; background-position: center; border-radius: 4px; border: 1px solid #ddd;"/>
+                                                </t>
+                                                <t t-else="">
+                                                    <div style="width: 100%; height: 182px; margin-bottom: 16px; background: #F8F9FA; border-radius: 4px; border: 1px dashed #ccc;"/>
+                                                </t>
+
+                                                <!-- Foto Extra 2 -->
+                                                <t t-if="len(extra_images) > 1 and extra_images[1].image_1920">
+                                                    <div t-attf-style="width: 100%; height: 182px; background-image: url(#{image_data_uri(extra_images[1].image_1920)}); background-size: cover; background-position: center; border-radius: 4px; border: 1px solid #ddd;"/>
+                                                </t>
+                                                <t t-else="">
+                                                    <div style="width: 100%; height: 182px; background: #F8F9FA; border-radius: 4px; border: 1px dashed #ccc;"/>
+                                                </t>
+                                            </td>
+                                        </tr>
+                                    </table>
+
+                                    <!-- BLOQUE 3: Beneficios -->
+                                    <t t-if="line.product_id.brochure_benefits">
+                                        <div class="w-100 mt-3 p-2 rounded" style="font-size: 13px; border-left: 4px solid #3498DB; background: rgba(255,255,255,0.7);">
+                                            <t t-out="line.product_id.brochure_benefits"/>
+                                        </div>
+                                    </t>
+
+                                </div>
+                            </t>
+                        </div>
+                    </t>
+
+                    <div class="page-presentacion" t-attf-style="#{(tmpl and tmpl.warranty_image) and 'background-image: url(' + image_data_uri(tmpl.warranty_image) + ');' or ''}">
+                    </div>
+
+                    <div class="page-presentacion" style="page-break-after: avoid;" t-attf-style="#{(tmpl and tmpl.map_image) and 'background-image: url(' + image_data_uri(tmpl.map_image) + ');' or ''}">
+                    </div>
+
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

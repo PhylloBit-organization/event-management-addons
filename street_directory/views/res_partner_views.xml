@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_partner_form_inherit_calle" model="ir.ui.view">
+            <field name="name">res.partner.form.inherit.calle</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="base.view_partner_form"/>
+            <field name="arch" type="xml">
+
+                <xpath expr="//sheet" position="inside">
+                    <field name="x_is_street_directory_enabled" invisible="1"/>
+                </xpath>
+
+                <xpath expr="//field[@name='country_id']" position="attributes">
+                    <attribute name="readonly">x_is_street_directory_enabled</attribute>
+                    <attribute name="force_save">1</attribute>
+                </xpath>
+
+                <xpath expr="//field[@name='street']" position="attributes">
+                    <attribute name="invisible">x_is_street_directory_enabled</attribute>
+                </xpath>
+                <xpath expr="//field[@name='street2']" position="attributes">
+                    <attribute name="invisible">x_is_street_directory_enabled</attribute>
+                </xpath>
+                <xpath expr="//field[@name='city']" position="attributes">
+                    <attribute name="invisible">x_is_street_directory_enabled</attribute>
+                </xpath>
+                <xpath expr="//field[@name='state_id']" position="attributes">
+                    <attribute name="invisible">x_is_street_directory_enabled</attribute>
+                </xpath>
+
+                <xpath expr="//div[@class='o_address_format']/field[@name='street']" position="before">
+                    
+                    <field name="x_city_id" 
+                           placeholder="Seleccione Ciudad..." 
+                           options="{'no_create': True, 'no_create_edit': True}"
+                           invisible="not x_is_street_directory_enabled"
+                           required="x_is_street_directory_enabled"
+                           style="margin-bottom: 5px; display: block; width: 100%;"/>
+                           
+                    <field name="x_calle_id" 
+                           domain="[('city_id', '=', x_city_id)]"
+                           placeholder="Buscar calle..." 
+                           options="{'no_create': True, 'no_create_edit': True}" 
+                           force_save="1" 
+                           invisible="not x_is_street_directory_enabled or (type == 'contact' and parent_id)"
+                           required="x_is_street_directory_enabled"
+                           style="margin-bottom: 5px; display: block; width: 100%;"/>
+
+                    <field name="x_street_number" 
+                           placeholder="Nº, Piso, Puerta..." 
+                           invisible="not x_is_street_directory_enabled or (type == 'contact' and parent_id)"
+                           required="x_is_street_directory_enabled"
+                           style="margin-bottom: 5px; display: block; width: 100%;"/>
+                           
+                </xpath>
+
+                <xpath expr="//field[@name='vat']" position="after">
+                    <separator string="Logística Aguaflash" colspan="2" invisible="not x_is_street_directory_enabled or (type == 'contact' and parent_id)"/>
+                    <div class="o_row o_address_street" invisible="not x_is_street_directory_enabled or (type == 'contact' and parent_id)">
+                        <label for="x_franja_horaria" string="Franja de entrega" class="fw-bold"/>
+                        <field name="x_franja_horaria" placeholder="Ej. 09:00 - 14:00"/>
+                        <label for="x_ascensor" string="Ascensor" class="fw-bold ms-3"/>
+                        <field name="x_ascensor" widget="boolean"/>
+                    </div>
+                </xpath>
+
+            </field>
+        </record>
+    </data>
+</odoo>

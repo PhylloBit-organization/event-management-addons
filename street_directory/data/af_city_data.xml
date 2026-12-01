@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="city_alicante" model="af.city">
+            <field name="name">Alicante</field>
+        </record>
+        <record id="city_campello" model="af.city">
+            <field name="name">El Campello</field>
+        </record>
+        <record id="city_muchamiel" model="af.city">
+            <field name="name">Muchamiel</field>
+        </record>
+        <record id="city_san_vicente" model="af.city">
+            <field name="name">San Vicente del Raspeig</field>
+        </record>
+        <record id="city_sant_joan" model="af.city">
+            <field name="name">Sant Joan d’Alacant</field>
+        </record>
+    </data>
+</odoo>

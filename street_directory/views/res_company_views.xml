@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_company_form_inherit_street_directory" model="ir.ui.view">
+            <field name="name">res.company.form.inherit.street.directory</field>
+            <field name="model">res.company</field>
+            <field name="inherit_id" ref="base.view_company_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//notebook" position="inside">
+                    <page string="Filtrado de calles" name="street_directory_config">
+                        <group>
+                            <field name="x_enable_street_directory" string="Activar Directorio de Calles"/>
+                        </group>
+                    </page>
+                </xpath>
+            </field>
+        </record>
+
+    </data>
+</odoo>
