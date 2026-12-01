@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo noupdate="1">
+    <!-- The BASIC category only exists in the payroll demo data, so a
+         dedicated category is created. It can be changed afterwards. -->
+    <record id="salary_rule_category_timesheet" model="hr.salary.rule.category">
+        <field name="name">Timesheet Hours</field>
+        <field name="code">PTS</field>
+        <field name="company_id" eval="False" />
+    </record>
+
+    <!-- Not linked to any salary structure: add it to the structures of the
+         employees paid by the hour (see README). -->
+    <record id="salary_rule_timesheet_pay" model="hr.salary.rule">
+        <field name="name">Timesheet hours</field>
+        <field name="code">PTS_PAY</field>
+        <field name="sequence">5</field>
+        <field name="category_id" ref="salary_rule_category_timesheet" />
+        <field name="company_id" eval="False" />
+        <field name="condition_select">python</field>
+        <field
+            name="condition_python"
+        >result = bool(inputs.PTS_PAY and inputs.PTS_PAY.amount)</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = inputs.PTS_PAY.amount</field>
+        <field
+            name="input_ids"
+            eval="[(0, 0, {'name': 'Timesheet hours amount', 'code': 'PTS_PAY'})]"
+        />
+    </record>
+</odoo>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="edit_project" model="ir.ui.view">
+        <field name="name">project.project.form.payroll.timesheet</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project" />
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page
+                    name="pts_staff_rates"
+                    string="Staff Rates"
+                    groups="payroll.group_payroll_user"
+                >
+                    <group>
+                        <group>
+                            <field name="pts_default_hourly_rate" />
+                        </group>
+                    </group>
+                    <field name="pts_rate_ids">
+                        <list editable="bottom">
+                            <field name="job_id" />
+                            <field name="hourly_rate" />
+                            <field name="currency_id" column_invisible="True" />
+                            <field name="company_id" column_invisible="True" />
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

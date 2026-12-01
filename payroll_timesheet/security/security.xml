@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Payroll officers settle timesheet lines of any employee: they need
+         to read all timesheets. -->
+    <record id="payroll.group_payroll_user" model="res.groups">
+        <field
+            name="implied_ids"
+            eval="[(4, ref('hr_timesheet.group_hr_timesheet_approver'))]"
+        />
+    </record>
+
+    <record id="project_payroll_rate_rule_company" model="ir.rule">
+        <field name="name">Project Staff Hourly Rate: multi-company</field>
+        <field name="model_id" ref="model_project_payroll_rate" />
+        <field name="global" eval="True" />
+        <field name="domain_force">
+            ['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]
+        </field>
+    </record>
+</odoo>

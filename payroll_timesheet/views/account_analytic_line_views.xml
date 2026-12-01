@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Standard timesheet list and form: role for everybody, settlement
+         columns for payroll users only. -->
+    <record id="hr_timesheet_line_tree" model="ir.ui.view">
+        <field name="name">account.analytic.line.list.payroll.timesheet</field>
+        <field name="model">account.analytic.line</field>
+        <field name="inherit_id" ref="hr_timesheet.hr_timesheet_line_tree" />
+        <field name="arch" type="xml">
+            <field name="unit_amount" position="before">
+                <field
+                    name="pts_job_id"
+                    optional="hide"
+                    options="{'no_create': True}"
+                    readonly="readonly_timesheet"
+                />
+            </field>
+            <field name="unit_amount" position="after">
+                <field name="currency_id" column_invisible="True" />
+                <field
+                    name="pts_pay_rate"
+                    optional="hide"
+                    groups="payroll.group_payroll_user"
+                />
+                <field
+                    name="pts_pay_amount"
+                    optional="hide"
+                    sum="Total"
+                    groups="payroll.group_payroll_user"
+                />
+                <field
+                    name="pts_payroll_state"
+                    optional="hide"
+                    widget="badge"
+                    decoration-muted="pts_payroll_state == 'not_approved'"
+                    decoration-danger="pts_payroll_state == 'blocked'"
+                    decoration-warning="pts_payroll_state == 'pending'"
+                    decoration-success="pts_payroll_state == 'paid'"
+                    groups="payroll.group_payroll_user"
+                />
+                <field
+                    name="pts_payslip_id"
+                    optional="hide"
+                    groups="payroll.group_payroll_user"
+                />
+            </field>
+        </field>
+    </record>
+
+    <record id="hr_timesheet_line_form" model="ir.ui.view">
+        <field name="name">account.analytic.line.form.payroll.timesheet</field>
+        <field name="model">account.analytic.line</field>
+        <field name="inherit_id" ref="hr_timesheet.hr_timesheet_line_form" />
+        <field name="arch" type="xml">
+            <field name="task_id" position="after">
+                <field
+                    name="pts_job_id"
+                    options="{'no_create': True}"
+                    readonly="readonly_timesheet"
+                />
+            </field>
+            <xpath expr="//sheet/field[@name='name']" position="after">
+                <group
+                    name="pts_settlement"
+                    string="Payroll settlement"
+                    groups="payroll.group_payroll_user"
+                >
+                    <group>
+                        <field
+                            name="pts_payroll_state"
+                            widget="badge"
+                            decoration-danger="pts_payroll_state == 'blocked'"
+                            decoration-warning="pts_payroll_state == 'pending'"
+                            decoration-success="pts_payroll_state == 'paid'"
+                        />
+                        <field
+                            name="pts_block_reason"
+                            invisible="not pts_block_reason"
+                        />
+                        <field name="pts_payslip_id" invisible="not pts_payslip_id" />
+                    </group>
+                    <group>
+                        <field name="pts_rate_origin" />
+                        <field name="pts_pay_rate" />
+                        <field name="pts_pay_amount" />
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Settlement views (payroll menus) -->
+    <record id="view_pts_settlement_list" model="ir.ui.view">
+        <field name="name">account.analytic.line.list.payroll.settlement</field>
+        <field name="model">account.analytic.line</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <list string="Timesheet Hours" create="false" edit="false" sample="1">
+                <header>
+                    <button
+                        name="action_pts_recompute_pay_rate"
+                        type="object"
+                        string="Recompute pay rate"
+                        groups="payroll.group_payroll_manager"
+                    />
+                </header>
+                <field name="date" />
+                <field name="employee_id" />
+                <field name="project_id" />
+                <field name="task_id" optional="show" />
+                <field name="pts_job_id" optional="show" />
+                <field name="name" optional="hide" />
+                <field
+                    name="unit_amount"
+                    string="Hours"
+                    widget="timesheet_uom"
+                    sum="Total"
+                />
+                <field name="currency_id" column_invisible="True" />
+                <field name="pts_pay_rate" optional="show" />
+                <field name="pts_pay_amount" sum="Total" optional="show" />
+                <field name="pts_rate_origin" optional="hide" />
+                <field
+                    name="pts_payroll_state"
+                    widget="badge"
+                    decoration-muted="pts_payroll_state == 'not_approved'"
+                    decoration-danger="pts_payroll_state == 'blocked'"
+                    decoration-warning="pts_payroll_state == 'pending'"
+                    decoration-success="pts_payroll_state == 'paid'"
+                />
+                <field name="pts_block_reason" optional="show" />
+                <field name="pts_payslip_id" optional="show" />
+                <field
+                    name="company_id"
+                    optional="hide"
+                    groups="base.group_multi_company"
+                />
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pts_settlement_pivot" model="ir.ui.view">
+        <field name="name">account.analytic.line.pivot.payroll.settlement</field>
+        <field name="model">account.analytic.line</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <pivot string="Timesheet Hours Settlement" sample="1">
+                <field name="employee_id" type="row" />
+                <field name="project_id" type="col" />
+                <field name="unit_amount" string="Hours" type="measure" />
+                <field name="pts_pay_amount" type="measure" />
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_pts_settlement_search" model="ir.ui.view">
+        <field name="name">account.analytic.line.search.payroll.settlement</field>
+        <field name="model">account.analytic.line</field>
+        <field name="mode">primary</field>
+        <field name="priority">100</field>
+        <field name="inherit_id" ref="hr_timesheet.hr_timesheet_line_search" />
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='groupby']" position="before">
+                <field name="pts_job_id" />
+                <field name="pts_payslip_id" />
+                <field name="company_id" groups="base.group_multi_company" />
+                <separator />
+                <filter
+                    name="pts_not_approved"
+                    string="Not Approved"
+                    domain="[('pts_payroll_state', '=', 'not_approved')]"
+                />
+                <filter
+                    name="pts_blocked"
+                    string="Blocked"
+                    domain="[('pts_payroll_state', '=', 'blocked')]"
+                />
+                <filter
+                    name="pts_pending"
+                    string="Pending"
+                    domain="[('pts_payroll_state', '=', 'pending')]"
+                />
+                <filter
+                    name="pts_paid"
+                    string="Paid"
+                    domain="[('pts_payroll_state', '=', 'paid')]"
+                />
+            </xpath>
+            <xpath expr="//group[@name='groupby']" position="inside">
+                <filter
+                    string="Payroll Status"
+                    name="groupby_pts_payroll_state"
+                    context="{'group_by': 'pts_payroll_state'}"
+                />
+                <filter
+                    string="Role"
+                    name="groupby_pts_job"
+                    context="{'group_by': 'pts_job_id'}"
+                />
+                <filter
+                    string="Payslip"
+                    name="groupby_pts_payslip"
+                    context="{'group_by': 'pts_payslip_id'}"
+                />
+                <filter
+                    string="Company"
+                    name="groupby_company"
+                    context="{'group_by': 'company_id'}"
+                    groups="base.group_multi_company"
+                />
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_pts_timesheet_pending" model="ir.actions.act_window">
+        <field name="name">Pending Timesheet Hours</field>
+        <field name="res_model">account.analytic.line</field>
+        <field name="view_mode">list,pivot,form</field>
+        <field name="domain">[('project_id', '!=', False)]</field>
+        <field
+            name="context"
+        >{'search_default_pts_pending': 1, 'search_default_groupby_employee': 1, 'create': False}</field>
+        <field name="search_view_id" ref="view_pts_settlement_search" />
+        <field
+            name="view_ids"
+            eval="[(5, 0, 0),
+                (0, 0, {'view_mode': 'list', 'view_id': ref('view_pts_settlement_list')}),
+                (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_pts_settlement_pivot')}),
+                (0, 0, {'view_mode': 'form', 'view_id': ref('hr_timesheet.hr_timesheet_line_form')})]"
+        />
+    </record>
+
+    <record id="action_pts_timesheet_blocked" model="ir.actions.act_window">
+        <field name="name">Blocked Timesheet Hours</field>
+        <field name="res_model">account.analytic.line</field>
+        <field name="view_mode">list,pivot,form</field>
+        <field name="domain">[('project_id', '!=', False)]</field>
+        <field
+            name="context"
+        >{'search_default_pts_blocked': 1, 'search_default_groupby_employee': 1, 'create': False}</field>
+        <field name="search_view_id" ref="view_pts_settlement_search" />
+        <field
+            name="view_ids"
+            eval="[(5, 0, 0),
+                (0, 0, {'view_mode': 'list', 'view_id': ref('view_pts_settlement_list')}),
+                (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_pts_settlement_pivot')}),
+                (0, 0, {'view_mode': 'form', 'view_id': ref('hr_timesheet.hr_timesheet_line_form')})]"
+        />
+    </record>
+
+    <record id="action_pts_timesheet_paid" model="ir.actions.act_window">
+        <field name="name">Settled Timesheet Hours</field>
+        <field name="res_model">account.analytic.line</field>
+        <field name="view_mode">list,pivot,form</field>
+        <field name="domain">[('project_id', '!=', False)]</field>
+        <field
+            name="context"
+        >{'search_default_pts_paid': 1, 'search_default_groupby_pts_payslip': 1, 'create': False}</field>
+        <field name="search_view_id" ref="view_pts_settlement_search" />
+        <field
+            name="view_ids"
+            eval="[(5, 0, 0),
+                (0, 0, {'view_mode': 'list', 'view_id': ref('view_pts_settlement_list')}),
+                (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_pts_settlement_pivot')}),
+                (0, 0, {'view_mode': 'form', 'view_id': ref('hr_timesheet.hr_timesheet_line_form')})]"
+        />
+    </record>
+
+    <record id="action_pts_timesheet_analysis" model="ir.actions.act_window">
+        <field name="name">Timesheet Hours Analysis</field>
+        <field name="res_model">account.analytic.line</field>
+        <field name="view_mode">pivot,list</field>
+        <field name="domain">[('project_id', '!=', False)]</field>
+        <field name="context">{'create': False}</field>
+        <field name="search_view_id" ref="view_pts_settlement_search" />
+        <field
+            name="view_ids"
+            eval="[(5, 0, 0),
+                (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_pts_settlement_pivot')}),
+                (0, 0, {'view_mode': 'list', 'view_id': ref('view_pts_settlement_list')})]"
+        />
+    </record>
+
+    <!-- "Recompute pay rate" in the Action menu of any timesheet list/form -->
+    <record id="action_server_pts_recompute_pay_rate" model="ir.actions.server">
+        <field name="name">Recompute pay rate</field>
+        <field name="model_id" ref="analytic.model_account_analytic_line" />
+        <field name="binding_model_id" ref="analytic.model_account_analytic_line" />
+        <field name="binding_view_types">list,form</field>
+        <field name="groups_id" eval="[(4, ref('payroll.group_payroll_manager'))]" />
+        <field name="state">code</field>
+        <field name="code">records.action_pts_recompute_pay_rate()</field>
+    </record>
+</odoo>

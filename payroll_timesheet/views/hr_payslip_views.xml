@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="hr_payslip_view_form" model="ir.ui.view">
+        <field name="name">hr.payslip.form.payroll.timesheet</field>
+        <field name="model">hr.payslip</field>
+        <field name="inherit_id" ref="payroll.hr_payslip_view_form" />
+        <field name="arch" type="xml">
+            <page name="input" position="after">
+                <page name="pts_timesheet" string="Timesheet Hours">
+                    <field name="pts_currency_id" invisible="1" />
+                    <div
+                        class="alert alert-warning"
+                        role="alert"
+                        invisible="not pts_blocked_line_count"
+                    >
+                        <field name="pts_blocked_line_count" class="oe_inline" />
+                        <span>approved timesheet line(s) of this employee up to the end of the period cannot be settled because their pay rate could not be resolved. They are listed at the bottom of this tab.</span>
+                    </div>
+                    <button
+                        name="action_pts_load_pending_hours"
+                        type="object"
+                        string="Load pending hours"
+                        icon="fa-download"
+                        class="btn-secondary mb-2"
+                        invisible="state not in ('draft', 'verify')"
+                        help="Select every pending timesheet line of the employee up to the end of the period (including previous periods). Remove lines afterwards to settle only part of them."
+                    />
+                    <field
+                        name="pts_timesheet_line_ids"
+                        readonly="state not in ('draft', 'verify')"
+                        domain="[('employee_id', '=', employee_id), ('company_id', '=', company_id), ('pts_payroll_state', '=', 'pending'), ('date', '&lt;=', date_to)]"
+                    >
+                        <list create="false" edit="false">
+                            <field name="date" />
+                            <field name="project_id" />
+                            <field name="task_id" />
+                            <field name="pts_job_id" />
+                            <field name="name" optional="hide" />
+                            <field
+                                name="unit_amount"
+                                string="Hours"
+                                widget="timesheet_uom"
+                                sum="Total"
+                            />
+                            <field name="currency_id" column_invisible="True" />
+                            <field name="pts_pay_rate" />
+                            <field name="pts_pay_amount" sum="Total" />
+                            <field name="pts_rate_origin" optional="hide" />
+                        </list>
+                    </field>
+                    <group class="oe_subtotal_footer" name="pts_totals">
+                        <field name="pts_timesheet_hours" widget="float_time" />
+                        <field name="pts_timesheet_amount" />
+                    </group>
+                    <separator
+                        string="Blocked timesheet lines (not settled)"
+                        invisible="not pts_blocked_line_count"
+                    />
+                    <field
+                        name="pts_blocked_line_ids"
+                        readonly="1"
+                        invisible="not pts_blocked_line_count"
+                    >
+                        <list>
+                            <field name="date" />
+                            <field name="project_id" />
+                            <field name="task_id" />
+                            <field name="pts_job_id" />
+                            <field
+                                name="unit_amount"
+                                string="Hours"
+                                widget="timesheet_uom"
+                                sum="Total"
+                            />
+                            <field name="pts_block_reason" />
+                        </list>
+                    </field>
+                </page>
+            </page>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,442 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* payroll_timesheet
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Language: es\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: payroll_timesheet
+#. odoo-python
+#: code:addons/payroll_timesheet/models/account_analytic_line.py:0
+msgid "(no role)"
+msgstr "(sin rol)"
+
+#. module: payroll_timesheet
+#: model:ir.ui.menu,name:payroll_timesheet.menu_pts_timesheet_analysis
+msgid "Analysis"
+msgstr "Análisis"
+
+#. module: payroll_timesheet
+#: model_terms:ir.ui.view,arch_db:payroll_timesheet.hr_payslip_view_form
+msgid "approved timesheet line(s) of this employee up to the end of the period cannot be settled because their pay rate could not be resolved. They are listed at the bottom of this tab."
+msgstr "línea(s) de partes aprobadas de este empleado hasta el final del periodo no se pueden liquidar porque no se pudo resolver su tarifa. Aparecen al final de esta pestaña."
+
+#. module: payroll_timesheet
+#: model:ir.model.fields,help:payroll_timesheet.field_hr_payslip__pts_blocked_line_ids
+msgid "Approved timesheet lines of the employee that cannot be settled because their pay rate could not be resolved."
+msgstr "Líneas de partes aprobadas del empleado que no se pueden liquidar porque no se pudo resolver su tarifa."
+
+#. module: payroll_timesheet
+#: model:ir.model.fields.selection,name:payroll_timesheet.selection__account_analytic_line__pts_payroll_state__blocked
+#: model_terms:ir.ui.view,arch_db:payroll_timesheet.view_pts_settlement_search
+msgid "Blocked"
+msgstr "Bloqueada"
+
+#. module: payroll_timesheet
+#: model:ir.ui.menu,name:payroll_timesheet.menu_pts_timesheet_blocked
+msgid "Blocked Hours"
+msgstr "Horas bloqueadas"
+
+#. module: payroll_timesheet
+#: model:ir.actions.act_window,name:payroll_timesheet.action_pts_timesheet_blocked
+msgid "Blocked Timesheet Hours"
+msgstr "Horas de partes bloqueadas"
+
+#. module: payroll_timesheet
+#: model:ir.model.fields,field_description:payroll_timesheet.field_hr_payslip__pts_blocked_line_ids
+msgid "Blocked Timesheet Lines"
+msgstr "Líneas de partes bloqueadas"
+
+#. module: payroll_timesheet
+#: model_terms:ir.ui.view,arch_db:payroll_timesheet.hr_payslip_view_form
+msgid "Blocked timesheet lines (not settled)"
+msgstr "Líneas de partes bloqueadas (no se liquidan)"
+
+#. module: payroll_timesheet
+#: model:ir.model.fields,field_description:payroll_timesheet.field_account_analytic_line__pts_block_reason
+msgid "Blocking Reason"
+msgstr "Motivo del bloqueo"
+
+#. module: payroll_timesheet
+#: model:ir.model.fields,field_description:payroll_timesheet.field_project_payroll_rate__company_id
+#: model_terms:ir.ui.view,arch_db:payroll_timesheet.view_pts_settlement_search
+msgid "Company"
+msgstr "Compañía"
+
+#. module: payroll_timesheet
+#: model:ir.model.fields.selection,name:payroll_timesheet.selection__account_analytic_line__pts_rate_origin__contract
+#: model:ir.model.fields.selection,name:payroll_timesheet.selection__hr_contract__pts_rate_source__contract
+msgid "Contract"
+msgstr "Contrato"
+
+#. module: payroll_timesheet
+#: model:ir.model.fields,field_description:payroll_timesheet.field_project_payroll_rate__currency_id
+msgid "Currency"
+msgstr "Moneda"
+
+#. module: payroll_timesheet
+#: model:ir.model.fields,field_description:payroll_timesheet.field_project_project__pts_default_hourly_rate
+msgid "Default Staff Hourly Rate"
+msgstr "Tarifa horaria general del personal"
+
+#. module: payroll_timesheet
+#: model:ir.model.fields,field_description:payroll_timesheet.field_project_payroll_rate__hourly_rate
+msgid "Gross Hourly Rate"
+msgstr "Tarifa bruta por hora"
+
+#. module: payroll_timesheet
+#: model:ir.model.fields,help:payroll_timesheet.field_account_analytic_line__pts_pay_rate
+msgid "Gross hourly rate frozen when the timesheet sheet was approved."
+msgstr "Tarifa bruta por hora congelada al aprobar la hoja de horas."
+
+#. module: payroll_timesheet
+#: model:ir.model.fields,help:payroll_timesheet.field_project_project__pts_default_hourly_rate
+msgid "Gross hourly rate used for employees paid by project when there is no specific rate for their role."
+msgstr "Tarifa bruta por hora para los empleados pagados por proyecto cuando no hay tarifa específica para su rol."
+
+#. module: payroll_timesheet
+#: model:ir.model.fields,help:payroll_timesheet.field_hr_contract__pts_hourly_wage
+msgid "Gross hourly rate used to settle timesheet hours when the rate source is the contract."
+msgstr "Tarifa bruta por hora con la que se liquidan los partes cuando el origen de la tarifa es el contrato."
+
+#. module: payroll_timesheet
+#: model:ir.model.fields,field_description:payroll_timesheet.field_hr_contract__pts_hourly_wage
+msgid "Gross Hourly Wage"
+msgstr "Tarifa bruta por hora"
+
+#. module: payroll_timesheet
+#: model:ir.model.fields,field_description:payroll_timesheet.field_hr_contract__pts_rate_source
+msgid "Hourly Rate Source"
+msgstr "Origen de la tarifa por hora"
+
+#. module: payroll_timesheet
+#: model_terms:ir.ui.view,arch_db:payroll_timesheet.hr_contract_view_form
+msgid "Hourly settlement"
+msgstr "Liquidación por horas"
+
+#. module: payroll_timesheet
+#: model_terms:ir.ui.view,arch_db:payroll_timesheet.hr_payslip_view_form
+#: model_terms:ir.ui.view,arch_db:payroll_timesheet.view_pts_settlement_list
+#: model_terms:ir.ui.view,arch_db:payroll_timesheet.view_pts_settlement_pivot
+msgid "Hours"
+msgstr "Horas"
+
+#. module: payroll_timesheet
+#: model_terms:ir.ui.view,arch_db:payroll_timesheet.hr_payslip_view_form
+msgid "Load pending hours"
+msgstr "Cargar horas pendientes"
+
+#. module: payroll_timesheet
+#. odoo-python
+#: code:addons/payroll_timesheet/models/account_analytic_line.py:0
+msgid "No running contract on the line date"
+msgstr "Sin contrato vigente en la fecha de la línea"
+
+#. module: payroll_timesheet
+#: model:ir.model.fields.selection,name:payroll_timesheet.selection__account_analytic_line__pts_payroll_state__not_approved
+#: model_terms:ir.ui.view,arch_db:payroll_timesheet.view_pts_settlement_search
+msgid "Not Approved"
+msgstr "No aprobada"
+
+#. module: payroll_timesheet
+#. odoo-python
+#: code:addons/payroll_timesheet/models/account_analytic_line.py:0
+msgid "Only payroll managers can recompute pay rates."
+msgstr "Solo los responsables de nómina pueden recalcular tarifas."
+
+#. module: payroll_timesheet
+#: model:ir.model.fields.selection,name:payroll_timesheet.selection__account_analytic_line__pts_payroll_state__paid
+#: model_terms:ir.ui.view,arch_db:payroll_timesheet.view_pts_settlement_search
+msgid "Paid"
+msgstr "Pagada"
+
+#. module: payroll_timesheet
+#: model:ir.model.fields,field_description:payroll_timesheet.field_account_analytic_line__pts_pay_amount
+msgid "Pay Amount"
+msgstr "Importe"
+
+#. module: payroll_timesheet
+#: model:ir.model.fields,field_description:payroll_timesheet.field_account_analytic_line__pts_pay_rate
+msgid "Pay Rate"
+msgstr "Tarifa"
+
+#. module: payroll_timesheet
+#: model_terms:ir.ui.view,arch_db:payroll_timesheet.hr_timesheet_line_form
+msgid "Payroll settlement"
+msgstr "Liquidación en nómina"
+
+#. module: payroll_timesheet
+#: model:ir.model.fields,field_description:payroll_timesheet.field_account_analytic_line__pts_payroll_state
+#: model_terms:ir.ui.view,arch_db:payroll_timesheet.view_pts_settlement_search
+msgid "Payroll Status"
+msgstr "Estado de liquidación"
+
+#. module: payroll_timesheet
+#: model_terms:ir.ui.view,arch_db:payroll_timesheet.view_pts_settlement_search
+msgid "Payslip"
+msgstr "Nómina"
+
+#. module: payroll_timesheet
+#. odoo-python
+#: code:addons/payroll_timesheet/models/hr_payslip.py:0
+msgid "Payslip %(payslip)s can only settle timesheet lines of its own employee and company."
+msgstr "La nómina %(payslip)s solo puede liquidar líneas de partes de su propio empleado y compañía."
+
+#. module: payroll_timesheet
+#. odoo-python
+#: code:addons/payroll_timesheet/models/hr_payslip.py:0
+msgid ""
+"Payslip %(payslip)s cannot be confirmed: these timesheet lines are already settled in another payslip:\n"
+"%(lines)s"
+msgstr ""
+"La nómina %(payslip)s no se puede confirmar: estas líneas de partes ya están liquidadas en otra nómina:\n"
+"%(lines)s"
+
+#. module: payroll_timesheet
+#. odoo-python
+#: code:addons/payroll_timesheet/models/hr_payslip.py:0
+msgid ""
+"Payslip %(payslip)s cannot be confirmed: these timesheet lines are no longer pending:\n"
+"%(lines)s"
+msgstr ""
+"La nómina %(payslip)s no se puede confirmar: estas líneas de partes ya no están pendientes:\n"
+"%(lines)s"
+
+#. module: payroll_timesheet
+#. odoo-python
+#: code:addons/payroll_timesheet/models/hr_payslip.py:0
+msgid "Payslip %(payslip)s has timesheet hours to settle but no contract."
+msgstr "La nómina %(payslip)s tiene horas de partes por liquidar pero no tiene contrato."
+
+#. module: payroll_timesheet
+#: model:ir.model.fields.selection,name:payroll_timesheet.selection__account_analytic_line__pts_payroll_state__pending
+#: model_terms:ir.ui.view,arch_db:payroll_timesheet.view_pts_settlement_search
+msgid "Pending"
+msgstr "Pendiente"
+
+#. module: payroll_timesheet
+#: model:ir.ui.menu,name:payroll_timesheet.menu_pts_timesheet_pending
+msgid "Pending Settlement"
+msgstr "Pendientes de liquidar"
+
+#. module: payroll_timesheet
+#: model:ir.actions.act_window,name:payroll_timesheet.action_pts_timesheet_pending
+msgid "Pending Timesheet Hours"
+msgstr "Horas de partes pendientes"
+
+#. module: payroll_timesheet
+#: model:ir.model.fields,field_description:payroll_timesheet.field_project_payroll_rate__project_id
+msgid "Project"
+msgstr "Proyecto"
+
+#. module: payroll_timesheet
+#. odoo-python
+#: code:addons/payroll_timesheet/models/account_analytic_line.py:0
+msgid "Project %(project)s has no rate for role %(role)s"
+msgstr "El proyecto %(project)s no tiene tarifa para el rol %(role)s"
+
+#. module: payroll_timesheet
+#: model:ir.model.fields.selection,name:payroll_timesheet.selection__account_analytic_line__pts_rate_origin__project_default
+msgid "Project (default)"
+msgstr "Proyecto (general)"
+
+#. module: payroll_timesheet
+#: model:ir.model.fields.selection,name:payroll_timesheet.selection__account_analytic_line__pts_rate_origin__project_job
+msgid "Project + Role"
+msgstr "Proyecto + rol"
+
+#. module: payroll_timesheet
+#: model:ir.model.fields.selection,name:payroll_timesheet.selection__hr_contract__pts_rate_source__project
+msgid "Project / Event"
+msgstr "Proyecto / Evento"
+
+#. module: payroll_timesheet
+#: model:ir.model,name:payroll_timesheet.model_project_payroll_rate
+msgid "Project Staff Hourly Rate"
+msgstr "Tarifa horaria de personal del proyecto"
+
+#. module: payroll_timesheet
+#: model:ir.model.fields,field_description:payroll_timesheet.field_hr_payslip__pts_blocked_line_count
+msgid "Pts Blocked Line Count"
+msgstr "Nº de líneas bloqueadas"
+
+#. module: payroll_timesheet
+#: model:ir.model.fields,field_description:payroll_timesheet.field_hr_payslip__pts_currency_id
+msgid "Pts Currency"
+msgstr "Moneda"
+
+#. module: payroll_timesheet
+#: model:ir.model.fields,field_description:payroll_timesheet.field_account_analytic_line__pts_rate_origin
+msgid "Rate Origin"
+msgstr "Origen de la tarifa"
+
+#. module: payroll_timesheet
+#: model:ir.actions.server,name:payroll_timesheet.action_server_pts_recompute_pay_rate
+#: model_terms:ir.ui.view,arch_db:payroll_timesheet.view_pts_settlement_list
+msgid "Recompute pay rate"
+msgstr "Recalcular tarifa"
+
+#. module: payroll_timesheet
+#: model:ir.model.fields,field_description:payroll_timesheet.field_account_analytic_line__pts_job_id
+#: model:ir.model.fields,field_description:payroll_timesheet.field_project_payroll_rate__job_id
+#: model_terms:ir.ui.view,arch_db:payroll_timesheet.view_pts_settlement_search
+msgid "Role"
+msgstr "Rol"
+
+#. module: payroll_timesheet
+#: model:ir.model.fields,help:payroll_timesheet.field_account_analytic_line__pts_job_id
+msgid "Role the employee worked with. Used to pick the project rate."
+msgstr "Rol con el que trabajó el empleado. Se usa para elegir la tarifa del proyecto."
+
+#. module: payroll_timesheet
+#: model_terms:ir.ui.view,arch_db:payroll_timesheet.hr_payslip_view_form
+msgid "Select every pending timesheet line of the employee up to the end of the period (including previous periods). Remove lines afterwards to settle only part of them."
+msgstr "Selecciona todas las líneas de partes pendientes del empleado hasta el final del periodo (incluidos periodos anteriores). Después puedes quitar líneas para liquidar solo una parte."
+
+#. module: payroll_timesheet
+#: model:ir.ui.menu,name:payroll_timesheet.menu_pts_timesheet_paid
+msgid "Settled Hours"
+msgstr "Horas liquidadas"
+
+#. module: payroll_timesheet
+#: model:ir.model.fields,field_description:payroll_timesheet.field_account_analytic_line__pts_payslip_id
+msgid "Settled in Payslip"
+msgstr "Liquidada en la nómina"
+
+#. module: payroll_timesheet
+#: model:ir.actions.act_window,name:payroll_timesheet.action_pts_timesheet_paid
+msgid "Settled Timesheet Hours"
+msgstr "Horas de partes liquidadas"
+
+#. module: payroll_timesheet
+#. odoo-python
+#: code:addons/payroll_timesheet/models/hr_payslip.py:0
+msgid "Settled timesheet hours"
+msgstr "Horas de partes liquidadas"
+
+#. module: payroll_timesheet
+#: model_terms:ir.ui.view,arch_db:payroll_timesheet.edit_project
+msgid "Staff Rates"
+msgstr "Tarifas de personal"
+
+#. module: payroll_timesheet
+#: model:ir.model.fields,field_description:payroll_timesheet.field_project_project__pts_rate_ids
+msgid "Staff Rates by Role"
+msgstr "Tarifas de personal por rol"
+
+#. module: payroll_timesheet
+#. odoo-python
+#: code:addons/payroll_timesheet/models/account_analytic_line.py:0
+msgid "The contract has no hourly wage"
+msgstr "El contrato no tiene tarifa por hora"
+
+#. module: payroll_timesheet
+#: model:ir.model.constraint,message:payroll_timesheet.constraint_project_payroll_rate_hourly_rate_positive
+msgid "The hourly rate must be greater than zero."
+msgstr "La tarifa por hora debe ser mayor que cero."
+
+#. module: payroll_timesheet
+#. odoo-python
+#: code:addons/payroll_timesheet/models/hr_payslip.py:0
+msgid "The settled timesheet hours changed since the payslip was computed. Compute the payslip again before confirming it."
+msgstr "Las horas de partes a liquidar han cambiado desde el último cálculo. Vuelve a calcular la nómina antes de confirmarla."
+
+#. module: payroll_timesheet
+#. odoo-python
+#: code:addons/payroll_timesheet/models/account_analytic_line.py:0
+msgid "The timesheet line of %(employee)s on %(date)s has a frozen pay rate. Reopen its timesheet sheet before changing or deleting it."
+msgstr "La línea de parte de %(employee)s del %(date)s tiene la tarifa congelada. Reabre su hoja de horas antes de modificarla o borrarla."
+
+#. module: payroll_timesheet
+#. odoo-python
+#: code:addons/payroll_timesheet/models/account_analytic_line.py:0
+msgid "The timesheet line of %(employee)s on %(date)s is settled in payslip %(payslip)s and cannot be deleted."
+msgstr "La línea de parte de %(employee)s del %(date)s está liquidada en la nómina %(payslip)s y no se puede borrar."
+
+#. module: payroll_timesheet
+#. odoo-python
+#: code:addons/payroll_timesheet/models/account_analytic_line.py:0
+msgid "The timesheet line of %(employee)s on %(date)s is settled in payslip %(payslip)s and cannot be modified."
+msgstr "La línea de parte de %(employee)s del %(date)s está liquidada en la nómina %(payslip)s y no se puede modificar."
+
+#. module: payroll_timesheet
+#: model:ir.model.constraint,message:payroll_timesheet.constraint_project_payroll_rate_project_job_uniq
+msgid "There is already a rate for this role in this project."
+msgstr "Ya existe una tarifa para este rol en este proyecto."
+
+#. module: payroll_timesheet
+#. odoo-python
+#: code:addons/payroll_timesheet/models/hr_timesheet_sheet.py:0
+msgid "This timesheet sheet cannot be reopened because some of its lines are already settled in payslips: %(payslips)s"
+msgstr "Esta hoja de horas no se puede reabrir porque algunas de sus líneas ya están liquidadas en nóminas: %(payslips)s"
+
+#. module: payroll_timesheet
+#: model:ir.model.fields,field_description:payroll_timesheet.field_hr_payslip__pts_timesheet_amount
+msgid "Timesheet Amount"
+msgstr "Importe de partes"
+
+#. module: payroll_timesheet
+#: model:hr.salary.rule.category,name:payroll_timesheet.salary_rule_category_timesheet
+#: model:ir.model.fields,field_description:payroll_timesheet.field_hr_payslip__pts_timesheet_hours
+#: model:ir.ui.menu,name:payroll_timesheet.menu_pts_timesheet_root
+#: model_terms:ir.ui.view,arch_db:payroll_timesheet.hr_payslip_view_form
+#: model_terms:ir.ui.view,arch_db:payroll_timesheet.view_pts_settlement_list
+msgid "Timesheet Hours"
+msgstr "Horas de partes"
+
+#. module: payroll_timesheet
+#: model:hr.salary.rule,name:payroll_timesheet.salary_rule_timesheet_pay
+msgid "Timesheet hours"
+msgstr "Horas de partes"
+
+#. module: payroll_timesheet
+#. odoo-python
+#: code:addons/payroll_timesheet/models/hr_payslip.py:0
+msgid "Timesheet hours amount"
+msgstr "Importe horas de partes"
+
+#. module: payroll_timesheet
+#: model:ir.actions.act_window,name:payroll_timesheet.action_pts_timesheet_analysis
+msgid "Timesheet Hours Analysis"
+msgstr "Análisis de horas de partes"
+
+#. module: payroll_timesheet
+#. odoo-python
+#: code:addons/payroll_timesheet/models/hr_payslip.py:0
+msgid "Timesheet hours can only be loaded in draft or waiting payslips."
+msgstr "Las horas de partes solo se pueden cargar en nóminas en borrador o en espera."
+
+#. module: payroll_timesheet
+#: model_terms:ir.ui.view,arch_db:payroll_timesheet.view_pts_settlement_pivot
+msgid "Timesheet Hours Settlement"
+msgstr "Liquidación de horas de partes"
+
+#. module: payroll_timesheet
+#: model:ir.model.fields,field_description:payroll_timesheet.field_hr_payslip__pts_timesheet_line_ids
+msgid "Timesheet Lines"
+msgstr "Líneas de partes de horas"
+
+#. module: payroll_timesheet
+#: model:ir.model.fields,help:payroll_timesheet.field_hr_payslip__pts_timesheet_line_ids
+msgid "Timesheet lines selected to be settled in this payslip."
+msgstr "Líneas de partes de horas seleccionadas para liquidar en esta nómina."
+
+#. module: payroll_timesheet
+#: model:ir.model.fields,help:payroll_timesheet.field_hr_contract__pts_rate_source
+msgid ""
+"Where the gross hourly rate used to settle timesheet hours comes from:\n"
+"- Contract: the hourly wage defined on this contract.\n"
+"- Project / Event: the rate of the project for the role the employee worked with, or the project's default rate."
+msgstr ""
+"De dónde sale la tarifa bruta por hora con la que se liquidan los partes de horas:\n"
+"- Contrato: la tarifa por hora definida en este contrato.\n"
+"- Proyecto / Evento: la tarifa del proyecto para el rol con el que trabajó el empleado, o la tarifa general del proyecto."

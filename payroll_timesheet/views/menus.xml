@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <menuitem
+        id="menu_pts_timesheet_root"
+        name="Timesheet Hours"
+        parent="payroll.payroll_menu_root"
+        sequence="50"
+        groups="payroll.group_payroll_user"
+    />
+    <menuitem
+        id="menu_pts_timesheet_pending"
+        name="Pending Settlement"
+        parent="menu_pts_timesheet_root"
+        action="action_pts_timesheet_pending"
+        sequence="10"
+    />
+    <menuitem
+        id="menu_pts_timesheet_blocked"
+        name="Blocked Hours"
+        parent="menu_pts_timesheet_root"
+        action="action_pts_timesheet_blocked"
+        sequence="20"
+    />
+    <menuitem
+        id="menu_pts_timesheet_paid"
+        name="Settled Hours"
+        parent="menu_pts_timesheet_root"
+        action="action_pts_timesheet_paid"
+        sequence="30"
+    />
+    <menuitem
+        id="menu_pts_timesheet_analysis"
+        name="Analysis"
+        parent="menu_pts_timesheet_root"
+        action="action_pts_timesheet_analysis"
+        sequence="40"
+    />
+</odoo>

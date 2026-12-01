@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="hr_contract_view_form" model="ir.ui.view">
+        <field name="name">hr.contract.form.payroll.timesheet</field>
+        <field name="model">hr.contract</field>
+        <field name="inherit_id" ref="hr_contract.hr_contract_view_form" />
+        <field name="arch" type="xml">
+            <group name="salary" position="after">
+                <group name="pts_hourly_settlement" string="Hourly settlement">
+                    <field name="pts_rate_source" widget="radio" />
+                    <field
+                        name="pts_hourly_wage"
+                        invisible="pts_rate_source != 'contract'"
+                        required="pts_rate_source == 'contract'"
+                    />
+                </group>
+            </group>
+        </field>
+    </record>
+</odoo>
