@@ -268,9 +268,9 @@ prefijo `pts_`.
 
 ## 5. `sale_project_single_project`: un proyecto por pedido de venta
 
-Este apartado incorpora `sale_project_single_project_CONTEXT.md`, de otra
-sesión, actualizado a fecha 2026-12-02 (commit `899ee85`). Si esa sesión sigue
-activa, su fichero puede tener novedades: fusionarlas aquí.
+Este apartado incorpora el antiguo `sale_project_single_project_CONTEXT.md`
+(borrado el 2026-12-02 a petición del usuario; su última versión está en el
+commit `899ee85`).
 
 **Requerimiento del cliente.** «Cada vez que usamos varios servicios que
 generan proyecto y tarea, se crean tantos proyectos como servicios de alquiler
@@ -284,8 +284,8 @@ asociado?» La especificación está en `sale_project_single_project_SPEC.md`
 | --- | --- |
 | Código | Hecho. Versión `18.0.1.0.0`, depende de `["sale_project"]`, sin vistas ni ACL (solo un campo técnico en `project.project`) |
 | Lint y `grep -ri aza` | Pasan |
-| Tests T1–T12 (+T6b) | **Escritos, no ejecutados** |
-| Instalación/actualización | No probadas |
+| Tests T1–T12 (+T6b) | **13/13 pasan** (2026-12-02), con solo `sale_project` y con `sale_timesheet` + `es_ES` (bases `sps_test` y `sps_test_ts`) |
+| Instalación/actualización | `-i` y `-u` sin errores |
 | Commits | `567f9b2` (módulo) y `899ee85` (contexto) |
 
 ### 5.2 Análisis del código nativo (`sale_project` 18.0)
@@ -328,13 +328,13 @@ asociado?» La especificación está en `sale_project_single_project_SPEC.md`
 - **Decisión §4.4 de la SPEC:** un Many2many `sps_merged_template_ids` con
   `copy=False`.
 
-### 5.4 Riesgos a revisar al ejecutar los tests
+### 5.4 Resultado de los tests (riesgos revisados)
 
-- **T7:** usa `order._action_cancel()` y hay que confirmar que existe en 18.0.
-- **T2:** el `parent_id` de las subtareas copiadas.
-- **T2/T3:** comprobar que las copias no reciben el sufijo «(copy)»; el
-  contexto `copy_project=True` debería evitarlo.
-- **T12:** el proyecto de la otra compañía se crea con `allow_timesheets=False`.
+- T3 y T10 fallaban por un error del propio test: `prod_a | prod_a` es una
+  unión de recordsets y elimina el duplicado, así que el pedido tenía una sola
+  línea. Ahora `_create_order` acepta una lista. El módulo no cambió.
+- T7 (`_action_cancel` existe en 18.0), T2 (`parent_id` de las subtareas), T2/T3
+  (sin sufijo «(copy)») y T12 (con `sale_timesheet`) pasan.
 
 ### 5.5 Limitaciones
 
@@ -349,10 +349,9 @@ distintas. Hay que verificarlo en los productos reales: pestaña Ventas, campos
 
 ## 6. Próximos pasos
 
-1. `sale_project_single_project`:
-   - Ejecutar los tests vía WSL (§2), corregir lo que falle (§5.4) y probar
-     `-i`/`-u` con `es_ES`.
-   - Después, una prueba manual con un pedido de varios servicios.
+1. `sale_project_single_project`: prueba manual con un pedido de varios
+   servicios con plantillas distintas (en la copia del cliente, §2, con sus
+   productos reales).
 2. `payroll_timesheet`: resolver la decisión §4.7. Ya está instalado en la
    copia del cliente (§2); falta configurarla con el usuario (estructura,
    contratos, tarifas, modo de aprobación) y liquidar sus partes reales.

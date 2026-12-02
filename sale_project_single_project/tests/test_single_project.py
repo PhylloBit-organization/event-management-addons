@@ -77,6 +77,11 @@ class TestSaleProjectSingleProject(TestSaleProjectCommon):
         )
 
     def _create_order(self, products, **vals):
+        """Create an order with one line per product.
+
+        ``products`` may be a list to repeat a product: a recordset union
+        would drop the duplicates.
+        """
         return self.env["sale.order"].create(
             dict(
                 {
@@ -148,12 +153,13 @@ class TestSaleProjectSingleProject(TestSaleProjectCommon):
 
     def test_03_same_template(self):
         """T3: two lines sharing a template: its tasks are copied once."""
-        order = self._create_order(self.prod_task_a | self.prod_task_a)
+        order = self._create_order([self.prod_task_a, self.prod_task_a])
         order.action_confirm()
         project = order.order_line.project_id
         self.assertEqual(len(project), 1)
         self.assertEqual(len(self._tasks_named(project, "SPS Root A")), 1)
         self.assertEqual(len(self._tasks_named(project, "SPS Sub A")), 1)
+        self.assertEqual(len(order.order_line), 2)
         self.assertEqual(len(order.order_line.task_id), 2)
 
     def test_04_mixed_trackings(self):
@@ -261,7 +267,7 @@ class TestSaleProjectSingleProject(TestSaleProjectCommon):
         order.action_confirm()
         self.assertEqual(order.order_line.project_id.name, order.name)
         order_ref = self._create_order(
-            self.prod_task_a | self.prod_task_a, client_order_ref="SPS-REF"
+            [self.prod_task_a, self.prod_task_a], client_order_ref="SPS-REF"
         )
         order_ref.action_confirm()
         self.assertEqual(
