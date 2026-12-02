@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.form.payroll.timesheet</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="payroll.res_config_settings_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='payroll']" position="inside">
+                <block title="Timesheet Hours" id="pts_timesheet_settlement">
+                    <setting
+                        id="pts_require_sheet_approval"
+                        company_dependent="1"
+                        help="Settle only the hours of approved timesheet sheets. Disable it to settle every timesheet line with a project as soon as it is recorded."
+                    >
+                        <field name="pts_require_sheet_approval" />
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

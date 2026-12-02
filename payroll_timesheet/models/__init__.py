@@ -1,3 +1,5 @@
+from . import res_company
+from . import res_config_settings
 from . import hr_contract
 from . import project_payroll_rate
 from . import project_project

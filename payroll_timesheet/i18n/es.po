@@ -95,8 +95,8 @@ msgstr "Tarifa bruta por hora"
 
 #. module: payroll_timesheet
 #: model:ir.model.fields,help:payroll_timesheet.field_account_analytic_line__pts_pay_rate
-msgid "Gross hourly rate frozen when the timesheet sheet was approved."
-msgstr "Tarifa bruta por hora congelada al aprobar la hoja de horas."
+msgid "Gross hourly rate frozen when the timesheet sheet was approved, or when the line was recorded if the company does not require approved timesheets."
+msgstr "Tarifa bruta por hora congelada al aprobar la hoja de horas, o al registrar la línea si la compañía no exige partes aprobados."
 
 #. module: payroll_timesheet
 #: model:ir.model.fields,help:payroll_timesheet.field_project_project__pts_default_hourly_rate
@@ -129,6 +129,16 @@ msgstr "Liquidación por horas"
 #: model_terms:ir.ui.view,arch_db:payroll_timesheet.view_pts_settlement_pivot
 msgid "Hours"
 msgstr "Horas"
+
+#. module: payroll_timesheet
+#: model:ir.model.fields,help:payroll_timesheet.field_res_company__pts_require_sheet_approval
+#: model:ir.model.fields,help:payroll_timesheet.field_res_config_settings__pts_require_sheet_approval
+msgid ""
+"If enabled, only timesheet lines of approved timesheet sheets are settled, and their pay rate is frozen when the sheet is approved.\n"
+"If disabled, every timesheet line with a project can be settled: its pay rate is resolved when the line is recorded and refreshed when the line changes, until it is paid."
+msgstr ""
+"Si está activado, solo se liquidan las líneas de partes de hojas de horas aprobadas, y su tarifa se congela al aprobar la hoja.\n"
+"Si está desactivado, se puede liquidar cualquier línea de parte con proyecto: su tarifa se resuelve al registrar la línea y se actualiza cuando la línea cambia, hasta que se paga."
 
 #. module: payroll_timesheet
 #: model_terms:ir.ui.view,arch_db:payroll_timesheet.hr_payslip_view_form
@@ -303,6 +313,17 @@ msgid "Select every pending timesheet line of the employee up to the end of the 
 msgstr "Selecciona todas las líneas de partes pendientes del empleado hasta el final del periodo (incluidos periodos anteriores). Después puedes quitar líneas para liquidar solo una parte."
 
 #. module: payroll_timesheet
+#: model:ir.model.fields,field_description:payroll_timesheet.field_res_company__pts_require_sheet_approval
+#: model:ir.model.fields,field_description:payroll_timesheet.field_res_config_settings__pts_require_sheet_approval
+msgid "Settle Only Approved Timesheets"
+msgstr "Liquidar solo partes aprobados"
+
+#. module: payroll_timesheet
+#: model_terms:ir.ui.view,arch_db:payroll_timesheet.res_config_settings_view_form
+msgid "Settle only the hours of approved timesheet sheets. Disable it to settle every timesheet line with a project as soon as it is recorded."
+msgstr "Liquida solo las horas de hojas de horas aprobadas. Desactívalo para liquidar cualquier línea de parte con proyecto desde que se registra."
+
+#. module: payroll_timesheet
 #: model:ir.ui.menu,name:payroll_timesheet.menu_pts_timesheet_paid
 msgid "Settled Hours"
 msgstr "Horas liquidadas"
@@ -389,6 +410,7 @@ msgstr "Importe de partes"
 #: model:ir.model.fields,field_description:payroll_timesheet.field_hr_payslip__pts_timesheet_hours
 #: model:ir.ui.menu,name:payroll_timesheet.menu_pts_timesheet_root
 #: model_terms:ir.ui.view,arch_db:payroll_timesheet.hr_payslip_view_form
+#: model_terms:ir.ui.view,arch_db:payroll_timesheet.res_config_settings_view_form
 #: model_terms:ir.ui.view,arch_db:payroll_timesheet.view_pts_settlement_list
 msgid "Timesheet Hours"
 msgstr "Horas de partes"

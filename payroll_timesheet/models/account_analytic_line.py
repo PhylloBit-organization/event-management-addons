@@ -35,7 +35,9 @@ class AccountAnalyticLine(models.Model):
         readonly=True,
         copy=False,
         groups=PAYROLL_GROUP,
-        help="Gross hourly rate frozen when the timesheet sheet was approved.",
+        help="Gross hourly rate frozen when the timesheet sheet was approved, "
+        "or when the line was recorded if the company does not require "
+        "approved timesheets.",
     )
     pts_pay_amount = fields.Monetary(
         string="Pay Amount",
@@ -88,6 +90,7 @@ class AccountAnalyticLine(models.Model):
         "project_id",
         "employee_id",
         "sheet_id.state",
+        "company_id.pts_require_sheet_approval",
         "pts_payslip_id",
         "pts_rate_origin",
         "pts_block_reason",
@@ -98,14 +101,21 @@ class AccountAnalyticLine(models.Model):
                 line.pts_payroll_state = False
             elif line.pts_payslip_id:
                 line.pts_payroll_state = "paid"
-            elif line.sheet_id.state != "done":
+            elif line._pts_requires_approval() and line.sheet_id.state != "done":
                 line.pts_payroll_state = "not_approved"
             elif line.pts_rate_origin and not line.pts_block_reason:
                 line.pts_payroll_state = "pending"
             else:
-                # Approved but without a resolved rate: blocked, or approved
-                # before this module was installed and never frozen.
+                # Without a resolved rate: blocked, or recorded before this
+                # module was installed (or before approval was made optional)
+                # and never frozen.
                 line.pts_payroll_state = "blocked"
+
+    def _pts_requires_approval(self):
+        """Whether the line is settled only once its timesheet sheet is
+        approved (company setting)."""
+        self.ensure_one()
+        return self.company_id.pts_require_sheet_approval
 
     # ------------------------------------------------------------------
     # Rate resolution and freezing
@@ -179,6 +189,18 @@ class AccountAnalyticLine(models.Model):
                     "pts_block_reason": reason,
                 }
             )
+        return True
+
+    def _pts_auto_freeze_pay_rate(self):
+        """Keep the rate of the unpaid lines up to date when the company does
+        not require approved timesheets: resolved when the line is recorded,
+        and again whenever it changes."""
+        lines = self.filtered(lambda line: not line._pts_requires_approval())
+        lines.filtered("project_id")._pts_freeze_pay_rate()
+        # A line moved out of any project is no longer settled.
+        lines.filtered(
+            lambda line: not line.project_id and line.sudo().pts_rate_origin
+        )._pts_unfreeze_pay_rate()
         return True
 
     def _pts_unfreeze_pay_rate(self):
@@ -257,7 +279,14 @@ class AccountAnalyticLine(models.Model):
                         payslip=line.pts_payslip_id.display_name,
                     )
                 raise UserError(msg)
-            if line.pts_rate_origin and not allow_frozen:
+            # A frozen rate locks the line only while its approved sheet does;
+            # without required approval the rate is refreshed instead.
+            if (
+                line.pts_rate_origin
+                and not allow_frozen
+                and line._pts_requires_approval()
+                and line.sheet_id.state == "done"
+            ):
                 raise UserError(
                     _(
                         "The timesheet line of %(employee)s on %(date)s has a "
@@ -268,10 +297,20 @@ class AccountAnalyticLine(models.Model):
                     )
                 )
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        lines = super().create(vals_list)
+        lines._pts_auto_freeze_pay_rate()
+        return lines
+
     def write(self, vals):
-        if self._pts_get_protected_fields() & set(vals):
+        rate_fields_changed = bool(self._pts_get_protected_fields() & set(vals))
+        if rate_fields_changed:
             self._pts_check_protected()
-        return super().write(vals)
+        res = super().write(vals)
+        if rate_fields_changed and not self.env.context.get("pts_allow_refreeze"):
+            self._pts_auto_freeze_pay_rate()
+        return res
 
     def unlink(self):
         self._pts_check_protected(unlink=True)

@@ -3,11 +3,14 @@ Payroll Timesheet Settlement
 =============================
 
 Liquida en las nóminas del módulo OCA ``payroll`` las horas imputadas en partes
-de horas (``hr_timesheet``) de hojas aprobadas (``hr_timesheet_sheet``).
+de horas (``hr_timesheet``). Cada compañía decide si solo se liquidan las horas
+de hojas aprobadas (``hr_timesheet_sheet``) o todas las horas registradas con
+proyecto.
 
 * La tarifa bruta por hora sale del **contrato** o del **proyecto según el rol**
   con el que trabajó el empleado.
-* La tarifa se **congela** al aprobar la hoja de horas.
+* La tarifa se **congela** al aprobar la hoja de horas o, si la compañía no
+  exige aprobación, al registrar la hora.
 * Las horas no liquidadas quedan **pendientes** y entran en una nómina posterior.
 
 .. contents::
@@ -74,14 +77,27 @@ Configuración
    los grupos de nómina. Las tarifas de proyecto las crea y edita solo el
    responsable de nómina.
 
+6. **Modo de liquidación** (*Nómina > Configuración > Configuración*, bloque
+   *Horas de partes*, por compañía): *Liquidar solo partes aprobados*.
+
+   * **Activado** (por defecto): solo se liquidan las horas de hojas de
+     servicios aprobadas; la tarifa se congela al aprobar. Cada trabajador
+     necesita usuario de Odoo para tener hoja.
+   * **Desactivado**: toda línea con proyecto queda *Pendiente* (o *Bloqueada*)
+     al registrarse, sin hoja ni usuario. Su tarifa se recalcula si cambian
+     fecha, horas, empleado, proyecto, tarea o rol, y la línea solo se bloquea
+     al pagarse. Las horas registradas antes de desactivarlo quedan
+     *Bloqueadas* hasta que se usa **Recalcular tarifa** sobre ellas, para no
+     pagar por error horas antiguas nunca aprobadas.
+
 Uso
 ===
 
 Resolución de la tarifa
 -----------------------
 
-Al **aprobar** una hoja de horas se resuelve y congela la tarifa de cada línea
-con proyecto:
+Al **aprobar** una hoja de horas (o al **registrar** la línea, si la compañía no
+exige aprobación) se resuelve y congela la tarifa de cada línea con proyecto:
 
 #. Se busca el contrato del empleado vigente en la fecha de la línea (en
    estado *En curso* o *Vencido*) y de la misma compañía que la línea. Si no
@@ -102,7 +118,7 @@ Estados de liquidación
 ========================= ===================================================
 Estado                    Significado
 ========================= ===================================================
-No aprobada               La hoja de horas no está aprobada
+No aprobada               La hoja de horas no está aprobada (solo con aprobación)
 Bloqueada                 Hoja aprobada, pero no se pudo resolver la tarifa
 Pendiente                 Tarifa congelada y todavía no pagada
 Pagada                    Vinculada a una nómina confirmada

@@ -10,9 +10,17 @@ class HrTimesheetSheet(models.Model):
             [("sheet_id", "in", self.ids), ("project_id", "!=", False)]
         )
 
+    def _pts_get_approval_lines(self):
+        """Lines whose rate depends on the sheet approval. In companies that
+        do not require approved timesheets the rate is kept up to date when
+        the lines change, so approving or reopening the sheet leaves it."""
+        return self._pts_get_lines().filtered(
+            lambda line: line._pts_requires_approval()
+        )
+
     def action_timesheet_done(self):
         res = super().action_timesheet_done()
-        self._pts_get_lines()._pts_freeze_pay_rate()
+        self._pts_get_approval_lines()._pts_freeze_pay_rate()
         return res
 
     def action_timesheet_draft(self):
@@ -30,5 +38,5 @@ class HrTimesheetSheet(models.Model):
                 )
             )
         res = super().action_timesheet_draft()
-        self._pts_get_lines()._pts_unfreeze_pay_rate()
+        self._pts_get_approval_lines()._pts_unfreeze_pay_rate()
         return res

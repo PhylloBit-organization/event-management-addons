@@ -395,3 +395,91 @@ class TestPayrollTimesheet(TransactionCase):
         payslip = run.slip_ids
         self.assertEqual(payslip.pts_timesheet_line_ids, lines)
         self.assertEqual(payslip.get_salary_line_total("PTS_PAY"), 40.0)
+
+    # ------------------------------------------------------------------
+    # Companies that do not require approved timesheets
+    # ------------------------------------------------------------------
+    def _line(self, employee, project, day, hours, job=None):
+        vals = {
+            "name": "Work",
+            "project_id": project.id,
+            "employee_id": employee.id,
+            "date": day,
+            "unit_amount": hours,
+        }
+        if job:
+            vals["pts_job_id"] = job.id
+        return self.Line.create(vals)
+
+    def test_15_no_approval_pending_when_recorded(self):
+        self.company_a.pts_require_sheet_approval = False
+        # A casual worker without Odoo user, so without timesheet sheet
+        casual = self.env["hr.employee"].create(
+            {"name": "Casual Worker", "company_id": self.company_a.id}
+        )
+        self._create_contract(casual, self.company_a, "contract", 10.0)
+        line = self._line(casual, self.project_a, date(2025, 3, 3), 4.0)
+        self.assertFalse(line.sheet_id)
+        self.assertEqual(line.pts_payroll_state, "pending")
+        self.assertEqual(line.pts_pay_amount, 40.0)
+        payslip = self._payslip(casual, date(2025, 3, 1), date(2025, 3, 31))
+        payslip.action_pts_load_pending_hours()
+        self.assertEqual(payslip.pts_timesheet_line_ids, line)
+        payslip.compute_sheet()
+        payslip.action_payslip_done()
+        self.assertEqual(line.pts_payroll_state, "paid")
+        self.assertEqual(payslip.get_salary_line_total("PTS_PAY"), 40.0)
+
+    def test_16_no_approval_rate_follows_changes(self):
+        self.company_a.pts_require_sheet_approval = False
+        line = self._line(self.emp_project, self.project_a, date(2025, 3, 3), 2.0)
+        self.assertEqual(line.pts_pay_rate, 12.0)
+        line.unit_amount = 3.0
+        self.assertEqual(line.pts_pay_amount, 36.0)
+        line.pts_job_id = self.job_coordinator
+        self.assertEqual(line.pts_pay_rate, 15.0)
+        self.assertEqual(line.pts_pay_amount, 45.0)
+        # A later rate change does not touch the recorded line...
+        self.project_a.pts_rate_ids.filtered(
+            lambda r: r.job_id == self.job_coordinator
+        ).hourly_rate = 50.0
+        self.assertEqual(line.pts_pay_rate, 15.0)
+        # ...until it is recomputed.
+        line.action_pts_recompute_pay_rate()
+        self.assertEqual(line.pts_pay_rate, 50.0)
+
+    def test_17_no_approval_blocked_and_paid_locked(self):
+        self.company_a.pts_require_sheet_approval = False
+        blocked = self._line(
+            self.emp_project, self.project_a, date(2025, 3, 3), 2.0, self.job_rigger
+        )
+        self.assertEqual(blocked.pts_payroll_state, "blocked")
+        self.assertTrue(blocked.pts_block_reason)
+        line = self._line(self.emp_contract, self.project_a, date(2025, 3, 3), 4.0)
+        payslip = self._payslip(self.emp_contract, date(2025, 3, 1), date(2025, 3, 31))
+        payslip.action_pts_load_pending_hours()
+        payslip.compute_sheet()
+        payslip.action_payslip_done()
+        self.assertEqual(line.pts_payroll_state, "paid")
+        with self.assertRaises(UserError):
+            line.write({"unit_amount": 1.0})
+        with self.assertRaises(UserError):
+            line.unlink()
+
+    def test_18_setting_is_per_company(self):
+        self.company_a.pts_require_sheet_approval = False
+        line_a = self._line(self.emp_contract, self.project_a, date(2025, 3, 3), 4.0)
+        line_b = self._line(self.emp_b, self.project_b, date(2025, 3, 3), 4.0)
+        self.assertEqual(line_a.pts_payroll_state, "pending")
+        self.assertEqual(line_b.pts_payroll_state, "not_approved")
+        self.assertFalse(line_b.pts_rate_origin)
+
+    def test_19_lines_before_disabling_approval_stay_blocked(self):
+        line = self._line(self.emp_contract, self.project_a, date(2025, 3, 3), 4.0)
+        self.assertEqual(line.pts_payroll_state, "not_approved")
+        self.company_a.pts_require_sheet_approval = False
+        # Never frozen: it is not paid by accident, it waits for a recompute.
+        self.assertEqual(line.pts_payroll_state, "blocked")
+        line.action_pts_recompute_pay_rate()
+        self.assertEqual(line.pts_payroll_state, "pending")
+        self.assertEqual(line.pts_pay_amount, 40.0)

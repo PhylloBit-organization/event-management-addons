@@ -1,9 +1,10 @@
-Paga en la nómina (módulo OCA `payroll`) las horas de los partes de horas
-aprobados, a la tarifa por hora del contrato o del proyecto según el rol del
-trabajador.
+Paga en la nómina (módulo OCA `payroll`) las horas de los partes de horas, a
+la tarifa por hora del contrato o del proyecto según el rol del trabajador.
 
-- La tarifa se **congela al aprobar** la hoja de horas; cambios posteriores de
-  tarifas no afectan a horas ya aprobadas.
+- Cada compañía elige si solo se pagan las horas de **hojas aprobadas** o
+  **todas las horas registradas** con proyecto (ver *Modo de liquidación*).
+- La tarifa se **congela**: al aprobar la hoja, o al registrar la hora si no se
+  exige aprobación. Los cambios posteriores de tarifas no afectan a esas horas.
 - Las horas no pagadas quedan **pendientes** y entran en cualquier nómina
   posterior, sin duplicarse.
 - Es una **pre-nómina interna** (horas y bruto): no calcula IRPF ni Seguridad
@@ -15,10 +16,30 @@ de OCA y del módulo cargadas; OCA llama **Hojas de Servicios** a las hojas de
 horas. Sin el idioma español cargado, las verás en inglés (entre paréntesis en
 esta guía cuando importa).
 
+## Modo de liquidación (por compañía)
+
+En *Nómina > Configuración > Configuración*, bloque **Horas de partes**, el
+ajuste **Liquidar solo partes aprobados** se fija por compañía (activado por
+defecto):
+
+| | Activado (con aprobación) | Desactivado (sin aprobación) |
+| --- | --- | --- |
+| Qué horas se pagan | Las de hojas de servicios aprobadas | Todas las horas con proyecto, desde que se registran |
+| Cuándo se fija la tarifa | Al aprobar la hoja | Al registrar la hora; se actualiza si cambian fecha, horas, empleado, proyecto, tarea o rol |
+| Hojas de servicios | Obligatorias | No hacen falta |
+| Usuario de Odoo del trabajador | Necesario (para tener hoja) | No necesario |
+| Cuándo queda bloqueada para editar | Al aprobar la hoja | Al pagarse |
+| Flujo | Registrar → enviar hoja → aprobar → liquidar | Registrar → liquidar |
+
+Al **desactivarlo**, las horas registradas antes, que nunca se aprobaron, pasan a
+*Bloqueada* y no se pagan solas: selecciona las que quieras pagar en *Horas
+bloqueadas* y pulsa **Recalcular tarifa**. Al **activarlo**, las horas aún no
+pagadas vuelven a necesitar una hoja aprobada.
+
 ## Configuración inicial (una sola vez)
 
-Siete pasos dejan el módulo listo; sin el paso 1 la nómina carga las horas pero
-no suma el importe.
+Ocho pasos dejan el módulo listo; sin el paso 1 la nómina carga las horas pero
+no suma el importe. Los pasos 5 y 6 solo hacen falta con aprobación.
 
 1. **Añadir la regla a la estructura salarial.** El módulo instala la regla
    **Horas de partes** (*Timesheet hours*), código `PTS_PAY`, categoría
@@ -51,15 +72,17 @@ no suma el importe.
      nómina la edita. Al duplicar un proyecto se copian sus tarifas.
 4. **Roles.** Rellena el *Puesto de trabajo* de cada empleado: es el rol que
    reciben por defecto sus líneas de parte.
-5. **Usuarios.** Cada trabajador que imputa horas necesita un usuario vinculado
+5. **Usuarios** (solo con aprobación). Cada trabajador que imputa horas necesita un usuario vinculado
    a su empleado para tener hoja de servicios.
-6. **Revisores.** Quién aprueba las hojas lo decide la *Política de revisión*
+6. **Revisores** (solo con aprobación). Quién aprueba las hojas lo decide la *Política de revisión*
    de los ajustes de Partes de horas (por defecto, los oficiales de RRHH). El
    revisor debe tener un empleado vinculado.
 7. **Permisos de nómina** (*Ajustes > Usuarios*, sección *Nómina*):
    - **Oficial**: liquida horas en nóminas y ve todos los partes de horas (el
      módulo le añade ese permiso).
    - **Responsable**: además edita tarifas de proyecto y recalcula tarifas.
+8. **Modo de liquidación**: elige con o sin aprobación (sección anterior). Lo
+   cambia un usuario con acceso a *Ajustes* (administrador).
 
 | Origen de la tarifa del contrato | Tarifa que se aplica, por orden |
 | --- | --- |
@@ -70,7 +93,18 @@ El contrato se busca en la fecha de cada línea, entre los contratos *En curso*
 o *Vencido* de la misma compañía que la línea. Si no hay contrato o falta la
 tarifa, la línea queda **bloqueada**.
 
-## Día a día: imputar y aprobar
+## Día a día sin aprobación
+
+1. **Registra las horas** en la tarea (pestaña *Partes de horas*) o en *Partes
+   de horas*: empleado, proyecto, horas y, si hace falta, el *Rol*. No hace
+   falta hoja de servicios ni que el trabajador tenga usuario.
+2. La línea queda al momento **Pendiente** con su tarifa, o **Bloqueada** si
+   falta tarifa (se corrige igual que en el paso 4 de abajo).
+3. Puedes corregir horas, fecha, proyecto o rol mientras no esté pagada: la
+   tarifa e importe se recalculan solos.
+4. Liquida en la nómina (sección *Liquidar en la nómina*).
+
+## Día a día con aprobación
 
 La tarifa se fija al aprobar la hoja de servicios; antes de eso las horas no
 cuentan para nómina.
@@ -157,9 +191,9 @@ para nómina:
 
 | Estado | Llega desde | Sale hacia |
 | --- | --- | --- |
-| No aprobada | Hoja sin aprobar, o hoja devuelta a borrador | Pendiente o Bloqueada, al aprobar la hoja |
-| Bloqueada | Aprobar sin tarifa resoluble | Pendiente, con *Recalcular tarifa* |
-| Pendiente | Aprobar con tarifa, recalcular, o cancelar la nómina | Pagada, al confirmar la nómina |
+| No aprobada (solo con aprobación) | Hoja sin aprobar, o hoja devuelta a borrador | Pendiente o Bloqueada, al aprobar la hoja |
+| Bloqueada | Aprobar o registrar sin tarifa resoluble; horas antiguas al desactivar la aprobación | Pendiente, con *Recalcular tarifa* |
+| Pendiente | Aprobar o registrar con tarifa, recalcular, o cancelar la nómina | Pagada, al confirmar la nómina |
 | Pagada | Confirmar la nómina | Pendiente, al cancelar la nómina |
 
 Solo las líneas *Pendiente* entran en una nómina; *Bloqueada* espera a que se
@@ -187,6 +221,8 @@ corrija la tarifa.
 | No deja cambiar a borrador la hoja | Alguna línea ya está pagada | Cancela la nómina que la pagó |
 | Error al confirmar: «ya están liquidadas en otra nómina» o «ya no están pendientes» | Otra nómina pagó esas líneas o se reabrió su hoja | Quita esas líneas y vuelve a calcular |
 | Error al confirmar: «Las horas de partes a liquidar han cambiado desde el último cálculo» | Está activo *Confirmar nóminas sin volver a calcular* y cambiaste las horas tras calcular | Pulsa *Calcular hoja* y confirma |
+| Las horas siguen *No aprobada* aunque no quiero aprobar hojas | La compañía de la línea tiene activado *Liquidar solo partes aprobados* | Desactívalo para esa compañía y recalcula las horas antiguas que quieras pagar |
+| Tras desactivar la aprobación, las horas antiguas salen bloqueadas | Nunca se les fijó tarifa; no se pagan solas a propósito | Selecciona las que quieras pagar en *Horas bloqueadas* y **Recalcular tarifa** |
 | Tras instalar, las horas antiguas salen bloqueadas | Las hojas aprobadas antes de instalar no tienen tarifa | Selecciónalas en *Horas bloqueadas* y **Recalcular tarifa** |
 
 Una *Factura rectificativa* no libera las horas: para volver a pagarlas, cancela
