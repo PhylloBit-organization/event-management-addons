@@ -268,7 +268,7 @@ class AccountAnalyticLine(models.Model):
                         "settled in payslip %(payslip)s and cannot be deleted.",
                         employee=line.employee_id.name,
                         date=line.date,
-                        payslip=line.pts_payslip_id.display_name,
+                        payslip=line.pts_payslip_id._pts_get_reference(),
                     )
                 else:
                     msg = _(
@@ -276,7 +276,7 @@ class AccountAnalyticLine(models.Model):
                         "settled in payslip %(payslip)s and cannot be modified.",
                         employee=line.employee_id.name,
                         date=line.date,
-                        payslip=line.pts_payslip_id.display_name,
+                        payslip=line.pts_payslip_id._pts_get_reference(),
                     )
                 raise UserError(msg)
             # A frozen rate locks the line only while its approved sheet does;

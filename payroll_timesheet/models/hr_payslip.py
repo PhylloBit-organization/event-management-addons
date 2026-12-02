@@ -74,6 +74,12 @@ class HrPayslip(models.Model):
             payslip.pts_blocked_line_ids = blocked
             payslip.pts_blocked_line_count = len(blocked)
 
+    def _pts_get_reference(self):
+        """Readable reference for messages: payslips created by code (not
+        from the form) may have no name yet."""
+        self.ensure_one()
+        return self.number or self.name or f"#{self.id}"
+
     @api.constrains("pts_timesheet_line_ids", "employee_id", "company_id")
     def _check_pts_timesheet_lines(self):
         for payslip in self:
@@ -88,7 +94,7 @@ class HrPayslip(models.Model):
                     self.env._(
                         "Payslip %(payslip)s can only settle timesheet lines of "
                         "its own employee and company.",
-                        payslip=payslip.display_name,
+                        payslip=payslip._pts_get_reference(),
                     )
                 )
 
@@ -175,7 +181,7 @@ class HrPayslip(models.Model):
                     self.env._(
                         "Payslip %(payslip)s has timesheet hours to settle but "
                         "no contract.",
-                        payslip=payslip.display_name,
+                        payslip=payslip._pts_get_reference(),
                     )
                 )
             worked_vals = {
@@ -240,11 +246,11 @@ class HrPayslip(models.Model):
                     _(
                         "Payslip %(payslip)s cannot be confirmed: these timesheet "
                         "lines are already settled in another payslip:\n%(lines)s",
-                        payslip=payslip.display_name,
+                        payslip=payslip._pts_get_reference(),
                         lines="\n".join(
                             f"- {line.date} {line.project_id.name} "
                             f"({line.unit_amount} h) -> "
-                            f"{line.pts_payslip_id.display_name}"
+                            f"{line.pts_payslip_id._pts_get_reference()}"
                             for line in already_paid
                         ),
                     )
@@ -257,7 +263,7 @@ class HrPayslip(models.Model):
                     _(
                         "Payslip %(payslip)s cannot be confirmed: these timesheet "
                         "lines are no longer pending:\n%(lines)s",
-                        payslip=payslip.display_name,
+                        payslip=payslip._pts_get_reference(),
                         lines="\n".join(
                             f"- {line.date} {line.project_id.name} "
                             f"({line.unit_amount} h)"

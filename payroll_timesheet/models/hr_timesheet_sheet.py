@@ -33,7 +33,8 @@ class HrTimesheetSheet(models.Model):
                     "This timesheet sheet cannot be reopened because some of "
                     "its lines are already settled in payslips: %(payslips)s",
                     payslips=", ".join(
-                        paid_lines.mapped("pts_payslip_id.display_name")
+                        payslip._pts_get_reference()
+                        for payslip in paid_lines.pts_payslip_id
                     ),
                 )
             )
