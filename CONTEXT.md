@@ -132,7 +132,7 @@ Odoo 18.0 Community · Rama `main`, sin remoto configurado.
 
 | Módulo | Origen | Estado |
 | --- | --- | --- |
-| `payroll_timesheet` | Desarrollado en estas sesiones | Funcional, 21/21 tests en verde. Hay decisiones abiertas (§4.7) |
+| `payroll_timesheet` | Desarrollado en estas sesiones | Funcional, 23/23 tests en verde. Hay decisiones abiertas (§4.7) |
 | `sale_project_single_project` | Desarrollado en otra sesión | Código hecho, tests escritos y **no ejecutados** (§5) |
 | `forcemail_sender`, `sale_brochure`, `stock_return_origin_location`, `street_directory` | Ya existían en el repo | No revisados en estas sesiones |
 
@@ -146,9 +146,24 @@ prefijo `pts_`.
 
 ### 4.1 Estado
 
-- Versión `18.0.1.1.0`. Instala y actualiza (`-i`/`-u`) sin avisos y con
+- Versión `18.0.1.1.1`. Instala y actualiza (`-i`/`-u`) sin avisos y con
   `es_ES` cargado.
-- 21 tests, todos en verde.
+- 23 tests, todos en verde.
+- Cambios del 2026-12-02 (al hacer los manuales):
+  - Las tarifas (`pts_pay_rate`, `pts_hourly_wage`, `pts_default_hourly_rate`,
+    `hourly_rate`) llevan `aggregator=None`: las listas agrupadas sumaban
+    tarifas.
+  - El aviso de horas bloqueadas de la nómina salía en inglés y sin espacio
+    («1approved…»): Odoo extrae el término con la etiqueta `<span>` incluida.
+    Ahora el texto va en `<p class="d-inline ms-1">` y ya no dice «aprobadas».
+  - `i18n/es.po` se genera con la exportación de Odoo
+    (`--i18n-export --language=es_ES --modules=payroll_timesheet`) y se
+    completan los vacíos. El antiguo `gen_po.py` de la sesión quitaba las
+    etiquetas de los términos de vista: no volver a usarlo.
+  - OCA `payroll` evalúa las reglas con `api.call_kw`, que pierde el idioma
+    del contexto: la línea de nómina salía como «Timesheet hours».
+    `get_lines_dict` corrige el nombre, solo para la regla `PTS_PAY`. El fallo
+    afecta a todas las reglas de OCA: candidato a informar en OCA/payroll.
 - Lint con ruff limpio, salvo avisos de estilo que no son del módulo (I001,
   RUF012).
 - Documentación:
@@ -158,6 +173,8 @@ prefijo `pts_`.
   - Guía rápida publicada como documento de Claude:
     https://claude.ai/artifact/EBXBadx71Qfbqb7kNDrNGt. Hay que mantenerla
     sincronizada con `USAGE.md`.
+  - **Manual de usuario en Word** (§6):
+    `docs/manuales/Manual_Liquidacion_de_horas_en_nomina.docx`.
 - Último commit del módulo: `55f5ac1`.
 
 ### 4.2 Dependencias
@@ -347,16 +364,47 @@ asociado?» La especificación está en `sale_project_single_project_SPEC.md`
 distintas. Hay que verificarlo en los productos reales: pestaña Ventas, campos
 *Crear en pedido* y *Plantilla de proyecto*.
 
-## 6. Próximos pasos
+## 6. Manuales de usuario en Word
 
-1. `sale_project_single_project`: prueba manual con un pedido de varios
+El usuario los pidió **solo en Word**, sobre la plantilla de manual de la
+empresa `docs/Manual_19_EPIs_y_ropa_de_trabajo.docx`. Esa plantilla es un
+manual de otro proyecto: **no se sube al repo** (está sin seguimiento).
+
+- Resultado: `docs/manuales/Manual_Liquidacion_de_horas_en_nomina.docx`
+  (18 páginas, 16 figuras) y
+  `docs/manuales/Manual_Un_proyecto_por_pedido_de_venta.docx` (10 páginas,
+  6 figuras). Los `README.rst` de los módulos apuntan a ellos. No hay manual
+  en Markdown con capturas.
+- Herramientas en `tools/manuals/` (ver su `README.md`):
+  - Capturas: `rebuild.sh` crea la base `pts_manual` (sin datos de ejemplo,
+    `es_ES`), carga `seed_manual.py` y ejecuta `shoot.py` (Playwright en
+    Docker, `--network host`). Guarda en `docs/manuales/capturas/<módulo>/`.
+  - Word: `build_docx.py <plantilla> <módulos>` toma el texto de
+    `content/<módulo>.py` y reutiliza el XML de la plantilla (portada,
+    cabecera con logo, pie, RUTA, tablas, pies de figura con `SEQ`).
+    `word_export.ps1` (PowerShell, por la política de ejecución) abre Word,
+    actualiza índice y figuras, guarda y exporta PDF para revisar.
+  - Para ver el PDF como imágenes: imagen Docker `poppler` local (Ubuntu +
+    poppler-utils, se crea con un Dockerfile de dos líneas).
+- Pendiente de confirmar con el usuario: el número de manual de la cabecera
+  (la plantilla pone «19 · …»; los nuevos no llevan número).
+- Observación de `sale_project_single_project`: si cada plantilla tiene
+  etapas propias con el mismo nombre, el proyecto muestra columnas repetidas.
+  El manual recomienda compartir etapas; una mejora sería fusionar etapas por
+  nombre.
+
+## 7. Próximos pasos
+
+1. Confirmar el número de los manuales en la cabecera (§6).
+2. `sale_project_single_project`: prueba manual con un pedido de varios
    servicios con plantillas distintas (en la copia del cliente, §2, con sus
    productos reales).
-2. `payroll_timesheet`: resolver la decisión §4.7. Ya está instalado en la
+3. `payroll_timesheet`: resolver la decisión §4.7. Ya está instalado en la
    copia del cliente (§2); falta configurarla con el usuario (estructura,
    contratos, tarifas, modo de aprobación) y liquidar sus partes reales.
-3. Recorrer las guías en el navegador cuando Chrome funcione con Odoo local.
-4. Revisar si los módulos que ya existían (§3) cumplen las reglas de §1. Ya
+4. Informar en OCA/payroll de que las líneas de nómina pierden el idioma
+   (§4.1).
+5. Revisar si los módulos que ya existían (§3) cumplen las reglas de §1. Ya
    tienen `author: andressmmc`, pero `grep -ril "aza|aguaflash|trasteros"`
    encuentra nombres del cliente en `forcemail_sender` (2 ficheros),
    `sale_brochure` (1) y `street_directory` (8). Solo

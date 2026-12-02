@@ -93,6 +93,10 @@ Configuración
 Uso
 ===
 
+El manual de usuario en Word, con capturas, está en el repositorio:
+``docs/manuales/Manual_Liquidacion_de_horas_en_nomina.docx``. Aquí solo se
+resume el funcionamiento.
+
 Resolución de la tarifa
 -----------------------
 
