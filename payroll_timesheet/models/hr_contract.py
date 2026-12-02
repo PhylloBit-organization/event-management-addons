@@ -20,6 +20,7 @@ class HrContract(models.Model):
         "worked with, or the project's default rate.",
     )
     pts_hourly_wage = fields.Monetary(
+        aggregator=None,
         string="Gross Hourly Wage",
         currency_field="currency_id",
         tracking=True,

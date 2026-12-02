@@ -8,6 +8,7 @@ class ProjectProject(models.Model):
     # copy=False because restricted fields cannot be read by every user who
     # may duplicate a project; they are copied explicitly in copy().
     pts_default_hourly_rate = fields.Monetary(
+        aggregator=None,
         string="Default Staff Hourly Rate",
         currency_field="currency_id",
         groups="payroll.group_payroll_user",

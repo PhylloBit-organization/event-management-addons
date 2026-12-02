@@ -30,6 +30,7 @@ class AccountAnalyticLine(models.Model):
         help="Role the employee worked with. Used to pick the project rate.",
     )
     pts_pay_rate = fields.Monetary(
+        aggregator=None,
         string="Pay Rate",
         currency_field="currency_id",
         readonly=True,

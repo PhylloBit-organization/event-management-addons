@@ -503,3 +503,39 @@ class TestPayrollTimesheet(TransactionCase):
             self.project_a.pts_rate_ids = [
                 (0, 0, {"job_id": job_b.id, "hourly_rate": 13.0})
             ]
+
+    def test_21_rates_are_not_summed_in_groups(self):
+        # Adding up hourly rates is meaningless: grouped lists only sum
+        # hours and amounts.
+        _sheet, lines = self._approved_lines(
+            self.emp_contract,
+            self.project_a,
+            [(date(2025, 3, 3), 4.0), (date(2025, 3, 4), 2.0)],
+        )
+        groups = self.Line._read_group(
+            [("id", "in", lines.ids)],
+            ["employee_id"],
+            ["pts_pay_amount:sum", "__count"],
+        )
+        self.assertEqual(groups[0][1:], (60.0, 2))
+        for model, field in [
+            ("account.analytic.line", "pts_pay_rate"),
+            ("hr.contract", "pts_hourly_wage"),
+            ("project.project", "pts_default_hourly_rate"),
+            ("project.payroll.rate", "hourly_rate"),
+        ]:
+            self.assertFalse(self.env[model]._fields[field].aggregator, field)
+
+    def test_22_payslip_line_named_in_user_language(self):
+        self.env["res.lang"]._activate_lang("es_ES")
+        self.rule.with_context(lang="es_ES").name = "Horas de partes"
+        self._approved_lines(
+            self.emp_contract, self.project_a, [(date(2025, 3, 3), 4.0)]
+        )
+        payslip = self._payslip(
+            self.emp_contract, date(2025, 3, 1), date(2025, 3, 31)
+        ).with_context(lang="es_ES")
+        payslip.action_pts_load_pending_hours()
+        payslip.compute_sheet()
+        line = payslip.line_ids.filtered(lambda line: line.code == "PTS_PAY")
+        self.assertEqual(line.name, "Horas de partes")

@@ -233,6 +233,28 @@ class HrPayslip(models.Model):
         self._pts_sync_payslip_lines()
         return super().compute_sheet()
 
+    def get_lines_dict(self):
+        """Name the timesheet hours line in the language of the user.
+
+        OCA ``payroll`` evaluates each rule through ``api.call_kw``, which
+        drops the context language, so the line would get the English name
+        of the rule. Only the rule of this module is fixed here, and only
+        when its code did not set its own name (``result_name``).
+        """
+        lines_dict = super().get_lines_dict()
+        rule = self.env.ref(
+            "payroll_timesheet.salary_rule_timesheet_pay", raise_if_not_found=False
+        )
+        if rule:
+            source_name = rule.with_context(lang="en_US").name
+            for line in lines_dict.values():
+                if (
+                    line.get("salary_rule_id") == rule.id
+                    and line.get("name") == source_name
+                ):
+                    line["name"] = rule.name
+        return lines_dict
+
     # ------------------------------------------------------------------
     # Confirmation and cancellation
     # ------------------------------------------------------------------

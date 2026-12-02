@@ -13,8 +13,11 @@
                         role="alert"
                         invisible="not pts_blocked_line_count"
                     >
-                        <field name="pts_blocked_line_count" class="oe_inline" />
-                        <span>approved timesheet line(s) of this employee up to the end of the period cannot be settled because their pay rate could not be resolved. They are listed at the bottom of this tab.</span>
+                        <strong><field
+                                name="pts_blocked_line_count"
+                                class="oe_inline"
+                            /></strong>
+                        <p class="d-inline ms-1">timesheet line(s) of this employee up to the end of the period cannot be settled because their pay rate could not be resolved. They are listed at the bottom of this tab.</p>
                     </div>
                     <button
                         name="action_pts_load_pending_hours"

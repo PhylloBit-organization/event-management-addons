@@ -24,6 +24,7 @@ class ProjectPayrollRate(models.Model):
         # with a company are checked in _check_job_company.
     )
     hourly_rate = fields.Monetary(
+        aggregator=None,
         string="Gross Hourly Rate",
         currency_field="currency_id",
         required=True,
