@@ -48,6 +48,10 @@ services:
     volumes:
       - ./database/extra-addons:/mnt/client-addons:ro
       - ./database/odoo-client.conf:/etc/odoo/odoo.conf:ro
+      # Modules under development tested on the copy (add
+      # /mnt/dev-addons at the end of the addons_path of that config).
+      - ./payroll_timesheet:/mnt/dev-addons/payroll_timesheet:ro
+      - ./oca/web/web_widget_x2many_2d_matrix:/mnt/dev-addons/web_widget_x2many_2d_matrix:ro
       - odoo-data:/var/lib/odoo
     restart: unless-stopped
 
