@@ -76,25 +76,35 @@ Odoo 18.0 Community · Rama `main`, sin remoto configurado.
     (agosto a noviembre de 2026), 67 proyectos y 218 pedidos. `payroll`
     instalado (18.0.1.4.1, la misma versión que `oca/payroll`).
     `hr_timesheet_sheet` no está instalado.
-  - **No es usable todavía:** de 237 módulos instalados, a 65 les falta el
-    código en nuestro `addons_path`. En el log aparecen errores `Missing model`
-    y la interfaz falla (`KeyError: 'recurring.invoices'`).
-    - La mayoría son de OCA: l10n-spain, account-analytic, bank-payment,
-      account-reconcile, bank-statement-import, queue, edi, reporting-engine,
-      sign, contract, project…
-    - El resto son de terceros: Guiovany Abril (`sale_rental_logistics_item`,
-      `stock_picking_section_note*`, `sale_free_line`,
-      `cr_stripe_payment_recurring`, `l10n_es_facturae_concepto` y un módulo
-      `website_*`), Master Software Solutions (`mss_*`),
-      `phyllobit_backend_theme`, `chatter_section_toggle`,
-      `wb_stock_3d_custom_view` y `stock_analytic_split`.
-    - Algunos no existen con ese nombre en la rama 18.0 de OCA (por ejemplo
-      `project_timesheet_time_control`), así que vienen de PRs o forks.
-    - Lista completa: consulta en `ir_module_module` comparada con el
-      `addons_path`.
-  - **Plan acordado (pendiente del usuario):** traer la carpeta de addons del
-    servidor del cliente, con las mismas versiones, en vez de clonar ramas de
-    OCA. Con otras versiones, `-u` ejecutaría migraciones.
+  - **Ya es usable (2026-12-02)** con el servicio `odoo-client`
+    (http://localhost:8070, perfil `client` de `docker-compose.yml`):
+    - Código: `database/extra-addons`, copia de la carpeta de addons del
+      servidor del cliente. Cubre los 237 módulos instalados y no faltan
+      modelos. Su `addons_path` y `dbfilter` están en
+      `database/odoo-client.conf` (ignorado en git). La carpeta raíz va
+      primero: `payment_redsys` está también en `l10n-spain`, pero la base
+      usa la versión suelta (18.0.1.0.1). La subcarpeta
+      `event-management-addons` (copia antigua de este repo) no se monta.
+    - Librerías Python añadidas en `docker/client/Dockerfile`: schwifty,
+      pycountry, openupgradelib, xmlsig, PyNaCl, pycryptodome.
+    - Comparte el volumen `odoo-data` con `odoo`, así que tiene el filestore
+      (290 MB).
+    - Arranque: `docker compose --profile client up -d --build odoo-client`.
+  - **Versiones distintas del código:** los 4 `stock_picking_section_note*`
+    están en 18.0.1.0.2 en la carpeta y en 18.0.1.0.1 en la base (en el
+    servidor hay un cambio sin aplicar con `-u`). No hacer `-u` de esos sin
+    hablarlo.
+  - **Instalación de `payroll_timesheet` a medias en el servidor del cliente:**
+    `payroll_timesheet`, `hr_timesheet_sheet` y `web_widget_x2many_2d_matrix`
+    están en estado `to install` (2026-12-02 15:11, usuario administrador).
+    En la carpeta del servidor falta `web_widget_x2many_2d_matrix` (OCA/web,
+    dependencia de `hr_timesheet_sheet`), y su `payroll_timesheet` es una
+    versión antigua (commit 5ab6c49, sin el ajuste de aprobación). Para
+    desplegar hay que llevar al servidor `web_widget_x2many_2d_matrix` y la
+    versión actual del módulo.
+  - **Credenciales:** no se ha creado ningún usuario. Para la interfaz se
+    usan las del entorno de pruebas del cliente o, con permiso del usuario,
+    un administrador local nuevo solo en esta copia.
 - **`database/`** contiene una copia de la base del cliente. Está en
   `.gitignore`: no subirla ni citar su nombre en módulos ni commits.
 
@@ -323,7 +333,10 @@ distintas. Hay que verificarlo en los productos reales: pestaña Ventas, campos
    - Ejecutar los tests vía WSL (§2), corregir lo que falle (§5.4) y probar
      `-i`/`-u` con `es_ES`.
    - Después, una prueba manual con un pedido de varios servicios.
-2. `payroll_timesheet`: resolver la decisión §4.7.
+2. `payroll_timesheet`: resolver la decisión §4.7. Probarlo en la copia del
+   cliente (§2) con sus 151 partes reales: instalar en `odoo-client` con
+   `web_widget_x2many_2d_matrix` de `oca/web` (pendiente de permiso para
+   modificar la copia).
 3. Recorrer las guías en el navegador cuando Chrome funcione con Odoo local.
 4. Revisar si los módulos que ya existían (§3) cumplen las reglas de §1. Ya
    tienen `author: andressmmc`, pero `grep -ril "aza|aguaflash|trasteros"`

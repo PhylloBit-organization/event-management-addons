@@ -31,6 +31,26 @@ services:
       - odoo-data:/var/lib/odoo
     restart: unless-stopped
 
+  # Copy of a client database with the client's own addons (never committed:
+  # ./database is git-ignored). Start it with:
+  #   docker compose --profile client up -d --build odoo-client
+  # It needs ./database/extra-addons (addons from the client server) and
+  # ./database/odoo-client.conf (addons_path and dbfilter for that copy).
+  # http://localhost:8070
+  odoo-client:
+    profiles: ["client"]
+    build: ./docker/client
+    image: odoo-client:18.0
+    depends_on:
+      - db
+    ports:
+      - "8070:8069"
+    volumes:
+      - ./database/extra-addons:/mnt/client-addons:ro
+      - ./database/odoo-client.conf:/etc/odoo/odoo.conf:ro
+      - odoo-data:/var/lib/odoo
+    restart: unless-stopped
+
 volumes:
   db-data:
   odoo-data:
