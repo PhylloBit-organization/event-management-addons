@@ -96,15 +96,35 @@ Odoo 18.0 Community · Rama `main`, sin remoto configurado.
     hablarlo.
   - **Instalación de `payroll_timesheet` a medias en el servidor del cliente:**
     `payroll_timesheet`, `hr_timesheet_sheet` y `web_widget_x2many_2d_matrix`
-    están en estado `to install` (2026-12-02 15:11, usuario administrador).
-    En la carpeta del servidor falta `web_widget_x2many_2d_matrix` (OCA/web,
-    dependencia de `hr_timesheet_sheet`), y su `payroll_timesheet` es una
-    versión antigua (commit 5ab6c49, sin el ajuste de aprobación). Para
-    desplegar hay que llevar al servidor `web_widget_x2many_2d_matrix` y la
-    versión actual del módulo.
-  - **Credenciales:** no se ha creado ningún usuario. Para la interfaz se
-    usan las del entorno de pruebas del cliente o, con permiso del usuario,
-    un administrador local nuevo solo en esta copia.
+    estaban en `to install` en la base original (2026-12-02 15:11, usuario
+    administrador). En la carpeta del servidor falta
+    `web_widget_x2many_2d_matrix` (OCA/web, dependencia de
+    `hr_timesheet_sheet`), y su `payroll_timesheet` es una versión antigua
+    (commit 5ab6c49, sin el ajuste de aprobación). Para desplegar hay que
+    llevar al servidor ese módulo de OCA/web y la versión actual del nuestro.
+  - **`payroll_timesheet` instalado en la copia (2026-12-02, con permiso del
+    usuario):**
+    - Copia de seguridad previa en WSL:
+      `~/odoo-backups/client-copy-before-pts.dump` (`pg_restore` para volver).
+    - `odoo-client` monta `payroll_timesheet` (de este repo) y
+      `web_widget_x2many_2d_matrix` (de `oca/web`) en `/mnt/dev-addons`, al
+      final del `addons_path`. `hr_timesheet_sheet` es el del cliente (misma
+      versión 18.0.1.3.2 que `oca/timesheet`).
+    - Se instaló sin errores: 240 módulos. Interfaz, assets, menús y vistas de
+      nómina, hojas, partes, contratos y proyectos cargan sin errores.
+    - `database/odoo-client.conf` necesita `data_dir = /var/lib/odoo`; sin él
+      Odoo buscaba el filestore en otra carpeta.
+    - **Estado de los datos:** los 151 partes están en «No aprobada» (128 de
+      la compañía principal y 23 de la de logística): todas las compañías
+      tienen la aprobación activada por defecto y no hay hojas. No hay
+      estructuras salariales y solo hay 1 contrato (sin estructura). 2 de los
+      7 empleados con partes no tienen usuario. Para probar hace falta
+      configurar (estructura, contratos o tarifas por proyecto y, según se
+      decida, quitar la aprobación).
+  - **Usuario local:** `admin.local`, administrador con acceso a todas las
+    compañías, creado solo en esta copia con permiso del usuario. La
+    contraseña está en `database/.local/cred.txt` (ignorado en git); no
+    copiarla en el repo.
 - **`database/`** contiene una copia de la base del cliente. Está en
   `.gitignore`: no subirla ni citar su nombre en módulos ni commits.
 
@@ -333,10 +353,9 @@ distintas. Hay que verificarlo en los productos reales: pestaña Ventas, campos
    - Ejecutar los tests vía WSL (§2), corregir lo que falle (§5.4) y probar
      `-i`/`-u` con `es_ES`.
    - Después, una prueba manual con un pedido de varios servicios.
-2. `payroll_timesheet`: resolver la decisión §4.7. Probarlo en la copia del
-   cliente (§2) con sus 151 partes reales: instalar en `odoo-client` con
-   `web_widget_x2many_2d_matrix` de `oca/web` (pendiente de permiso para
-   modificar la copia).
+2. `payroll_timesheet`: resolver la decisión §4.7. Ya está instalado en la
+   copia del cliente (§2); falta configurarla con el usuario (estructura,
+   contratos, tarifas, modo de aprobación) y liquidar sus partes reales.
 3. Recorrer las guías en el navegador cuando Chrome funcione con Odoo local.
 4. Revisar si los módulos que ya existían (§3) cumplen las reglas de §1. Ya
    tienen `author: andressmmc`, pero `grep -ril "aza|aguaflash|trasteros"`
