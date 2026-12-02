@@ -12,7 +12,7 @@ La especificación técnica completa está en `sale_project_single_project_SPEC.
 - Prefijo de campos y métodos de este módulo: **`sps_`** (lo eligió el usuario).
 - **Hacer commit al terminar cada tarea:** solo de los ficheros de esa tarea, nunca `oca/`, mensaje estilo OCA (`[ADD]/[IMP]/[FIX] modulo: ...`) con la línea `Co-Authored-By`. Sin push.
 - Responder en español. Textos del código en inglés, traducción en `i18n/es.po`.
-- En esta máquina no hay Docker ni Odoo local. **Los tests los lanza el usuario** en su servidor.
+- En Windows no hay Docker, pero **sí hay Docker Engine dentro de WSL** (Ubuntu 24.04), y Claude puede lanzar los tests desde su shell. Ver el comando en la sección 7.
 
 ## 3. Estado actual
 | Elemento | Estado |
@@ -21,16 +21,10 @@ La especificación técnica completa está en `sale_project_single_project_SPEC.
 | Lint (`py_compile` + `ruff` con reglas tipo OCA, 88 columnas) | Pasa |
 | `grep -ri aza` | Sin coincidencias |
 | Tests T1–T12 (+T6b) | **Escritos, NO ejecutados** |
-| Commit | **PENDIENTE**: el clasificador de permisos bloqueó `git commit`; `sale_project_single_project/` sigue sin seguimiento (untracked) |
+| Commit | Hecho: `567f9b2 [ADD] sale_project_single_project: un proyecto por pedido de venta` (módulo + este informe), en `main`, sin push |
 | Instalación/actualización en Odoo | No probada |
 
-En el working tree hay otros cambios **ajenos a esta tarea**: `payroll_timesheet/models/*.py` modificados, `docker-compose.yml` y `odoo.conf` sin seguimiento. No incluirlos en el commit de este módulo.
-
-Commit pendiente sugerido:
-```
-git add sale_project_single_project sale_project_single_project_CONTEXT.md
-git commit -m "[ADD] sale_project_single_project: un proyecto por pedido de venta"
-```
+En el working tree hay otros cambios **ajenos a esta tarea**: `payroll_timesheet/models/*.py` modificados, `docker-compose.yml` y `odoo.conf` sin seguimiento. No incluirlos en los commits de este módulo.
 
 ## 4. Archivos del módulo
 ```
@@ -77,10 +71,11 @@ No hay vistas, ACL ni record rules: no se crean modelos nuevos, solo un campo t�
 - Escenarios cubiertos: T1–T12 del SPEC, más T6b (una línea añadida a un pedido cuyo `project_id` ya es el proyecto global).
 - En T12, el proyecto de la otra compañía se crea con `allow_timesheets=False` si `hr_timesheet` está instalado, para que no herede una cuenta analítica de esa compañía.
 
-Comando que debe ejecutar el usuario:
+Comando local, desde la herramienta Bash, a través de WSL. `docker-compose.yml` y `odoo.conf` están en la raíz del repo. Los logs van a `~/odoo-logs/`, no a `/tmp`, porque WSL puede reiniciarse entre llamadas. Al leer el log, pasarlo por `tr -d '\0'`.
 ```bash
-docker compose exec odoo odoo -d <db_test> -i sale_project_single_project --test-enable --test-tags /sale_project_single_project --stop-after-init
+wsl.exe -e bash -lc 'mkdir -p ~/odoo-logs && cd /mnt/d/GitHub/event-management-addons && docker compose run --rm -T odoo odoo -d sps_test -i sale_project_single_project --test-enable --test-tags /sale_project_single_project --stop-after-init --without-demo=all --load-language=es_ES > ~/odoo-logs/sps_test.log 2>&1'
 ```
+Las bases de test (`sps_test`) son desechables. Equivalente en el servidor: `docker compose exec odoo odoo -d <db_test> -i sale_project_single_project --test-enable --test-tags /sale_project_single_project --stop-after-init`.
 
 ## 8. Puntos de riesgo a revisar si fallan los tests
 - **T7:** para cancelar se usa `order._action_cancel()` en lugar de `action_cancel()`, para evitar el asistente. Confirmar que existe en la 18.0.
@@ -98,7 +93,7 @@ docker compose exec odoo odoo -d <db_test> -i sale_project_single_project --test
 Sí, siempre que la causa sea la del SPEC: **servicios con plantillas de proyecto distintas**. Hay que verificarlo en los productos reales (pestaña Ventas: *Crear en pedido* y *Plantilla de proyecto*). Sin plantillas, Odoo ya agrupa por pedido, así que si el problema aparece sin plantillas la causa es otra. Los servicios "Tarea en proyecto existente" no se agrupan; hacerlo sería una ampliación.
 
 ## 11. Próximos pasos
-1. Hacer el commit pendiente (sección 3).
-2. El usuario ejecuta los tests en su servidor y comparte la salida. Corregir lo que falle.
+1. Ejecutar los tests en local vía WSL (sección 7) y corregir lo que falle (ver sección 8). Hacer commit de cada corrección.
+2. Comprobar que el módulo instala (`-i`) y actualiza (`-u`) sin errores, con `es_ES` cargado.
 3. Hacer una prueba manual con un pedido de varios servicios de alquiler de su catálogo.
 4. Confirmar la configuración real de los productos (punto 10).
