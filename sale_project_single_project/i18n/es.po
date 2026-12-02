@@ -1,0 +1,53 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* sale_project_single_project
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Language: es\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: sale_project_single_project
+#: model:ir.model.fields,field_description:sale_project_single_project.field_project_project__sps_merged_template_ids
+msgid "Merged Project Templates"
+msgstr "Plantillas de proyecto fusionadas"
+
+#. module: sale_project_single_project
+#: model:ir.model,name:sale_project_single_project.model_project_project
+msgid "Project"
+msgstr "Proyecto"
+
+#. module: sale_project_single_project
+#. odoo-python
+#: code:addons/sale_project_single_project/models/sale_order_line.py:0
+msgid ""
+"Project %(project)s belongs to company %(project_company)s and cannot be "
+"reused for line %(line)s of company %(line_company)s: a new project has "
+"been created."
+msgstr ""
+"El proyecto %(project)s pertenece a la compañía %(project_company)s y no se "
+"puede reutilizar para la línea %(line)s de la compañía %(line_company)s: se "
+"ha creado un proyecto nuevo."
+
+#. module: sale_project_single_project
+#: model:ir.model,name:sale_project_single_project.model_sale_order_line
+msgid "Sales Order Line"
+msgstr "Línea de pedido de venta"
+
+#. module: sale_project_single_project
+#: model:ir.model.fields,help:sale_project_single_project.field_project_project__sps_merged_template_ids
+msgid ""
+"Technical field: project templates whose tasks and stages have already been "
+"copied into this project when grouping the service lines of a sale order. "
+"Prevents copying the same template twice."
+msgstr ""
+"Campo técnico: plantillas de proyecto cuyas tareas y etapas ya se han "
+"copiado en este proyecto al agrupar las líneas de servicio de un pedido de "
+"venta. Evita copiar dos veces la misma plantilla."
