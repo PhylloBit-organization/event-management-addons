@@ -367,6 +367,12 @@ msgstr "La tarifa por hora debe ser mayor que cero."
 
 #. module: payroll_timesheet
 #. odoo-python
+#: code:addons/payroll_timesheet/models/project_payroll_rate.py:0
+msgid "The role %(role)s belongs to company %(job_company)s, but project %(project)s belongs to %(company)s."
+msgstr "El rol %(role)s pertenece a la compañía %(job_company)s, pero el proyecto %(project)s pertenece a %(company)s."
+
+#. module: payroll_timesheet
+#. odoo-python
 #: code:addons/payroll_timesheet/models/hr_payslip.py:0
 msgid "The settled timesheet hours changed since the payslip was computed. Compute the payslip again before confirming it."
 msgstr "Las horas de partes a liquidar han cambiado desde el último cálculo. Vuelve a calcular la nómina antes de confirmarla."

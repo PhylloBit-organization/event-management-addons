@@ -1,5 +1,9 @@
 # Local development and test environment (Odoo 18 Community + PostgreSQL 16).
 # OCA dependencies are cloned into ./oca (see the module READMEs).
+#
+# Local test database "pts_es" (Spanish, demo data for payroll_timesheet):
+#   http://localhost:8069  -  users: admin / admin (all rights),
+#   luis / luis (employee with timesheet sheet). Local use only.
 services:
   db:
     image: postgres:16

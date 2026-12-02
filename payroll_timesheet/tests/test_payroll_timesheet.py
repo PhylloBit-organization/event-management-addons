@@ -1,6 +1,6 @@
 from datetime import date
 
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests import new_test_user, tagged
 from odoo.tests.common import TransactionCase
 
@@ -483,3 +483,23 @@ class TestPayrollTimesheet(TransactionCase):
         line.action_pts_recompute_pay_rate()
         self.assertEqual(line.pts_payroll_state, "pending")
         self.assertEqual(line.pts_pay_amount, 40.0)
+
+    def test_20_rates_on_project_without_company(self):
+        # Projects without company are shared: their rates may use the roles
+        # of any company, and the lines take the employee contract company.
+        project = self.env["project.project"].create(
+            {"name": "PTS Shared Event", "allow_timesheets": True, "company_id": False}
+        )
+        job_a = self.env["hr.job"].create(
+            {"name": "PTS Company A Role", "company_id": self.company_a.id}
+        )
+        project.pts_rate_ids = [(0, 0, {"job_id": job_a.id, "hourly_rate": 13.0})]
+        self.assertEqual(project.pts_rate_ids.job_id, job_a)
+        # A project with a company rejects roles of another company
+        job_b = self.env["hr.job"].create(
+            {"name": "PTS Company B Role", "company_id": self.company_b.id}
+        )
+        with self.assertRaises(ValidationError):
+            self.project_a.pts_rate_ids = [
+                (0, 0, {"job_id": job_b.id, "hourly_rate": 13.0})
+            ]

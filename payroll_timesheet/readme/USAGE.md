@@ -48,13 +48,13 @@ no suma el importe. Los pasos 5 y 6 solo hacen falta con aprobación.
      `PTS_PAY` (la búsqueda mira nombre y código).
    - Abre *Nómina > Configuración > Estructuras salariales*, entra en la
      estructura de tus eventuales o contratos por horas, pestaña *Reglas
-     salariales*, pulsa *Agregar una línea*, busca `PTS_PAY`, selecciónala y
+     salariales*, pulsa *Añadir una línea*, busca `PTS_PAY`, selecciónala y
      guarda.
    - Repite en cada estructura (y compañía) que deba pagar horas. La regla no
      tiene compañía, así que se ve desde todas.
    - Opcional: si tus reglas de bruto suman la categoría `BASIC`, cambia la
      categoría de la regla a `BASIC` para que las horas entren en el bruto.
-2. **Contratos.** En cada contrato (*Empleados > Contratos*), sección
+2. **Contratos.** En cada contrato (*Empleados > Empleados > Contratos*), sección
    **Liquidación por horas**, elige *Origen de la tarifa por hora*:
    - **Contrato**: rellena *Tarifa bruta por hora* (obligatoria). Todas sus
      horas se pagan a esa tarifa.
@@ -77,7 +77,7 @@ no suma el importe. Los pasos 5 y 6 solo hacen falta con aprobación.
 6. **Revisores** (solo con aprobación). Quién aprueba las hojas lo decide la *Política de revisión*
    de los ajustes de Partes de horas (por defecto, los oficiales de RRHH). El
    revisor debe tener un empleado vinculado.
-7. **Permisos de nómina** (*Ajustes > Usuarios*, sección *Nómina*):
+7. **Permisos de nómina** (*Ajustes > Usuarios y compañías > Usuarios*, sección *Nómina*):
    - **Oficial**: liquida horas en nóminas y ve todos los partes de horas (el
      módulo le añade ese permiso).
    - **Responsable**: además edita tarifas de proyecto y recalcula tarifas.
@@ -210,13 +210,13 @@ corrija la tarifa.
 
 | Síntoma | Causa | Solución |
 | --- | --- | --- |
-| No encuentro la regla «Horas de partes» | Sin traducciones cargadas se llama *Timesheet hours*; o buscas en la estructura, que solo lista sus reglas | Busca `PTS_PAY` en *Nómina > Configuración > Reglas salariales* o en *Agregar una línea* de la estructura |
-| Menús y campos en inglés | El español no está instalado o no se cargaron las traducciones del módulo | Instala el español en *Ajustes > Idiomas* y actualiza las traducciones |
+| No encuentro la regla «Horas de partes» | Sin traducciones cargadas se llama *Timesheet hours*; o buscas en la estructura, que solo lista sus reglas | Busca `PTS_PAY` en *Nómina > Configuración > Reglas salariales* o en *Añadir una línea* de la estructura |
+| Menús y campos en inglés | El español no está instalado o no se cargaron las traducciones del módulo | Añade el español en *Ajustes*, sección *Idiomas*, y actualiza las traducciones |
 | La nómina carga horas pero el total no sube | `PTS_PAY` no está en la estructura salarial del contrato | Añádela a la estructura y pulsa *Calcular hoja* |
 | Línea *Bloqueada* | Falta tarifa en el contrato o el proyecto, o no hay contrato vigente en esa fecha y compañía | Corrige según el *Motivo del bloqueo* y usa **Recalcular tarifa** |
 | *Cargar horas pendientes* no trae nada | Hoja no aprobada, líneas sin proyecto, de otra compañía, posteriores al periodo o ya en otra nómina abierta | Aprueba la hoja o revisa la otra nómina del empleado |
 | No veo la columna *Rol* | Es una columna opcional | Actívala en el selector de columnas de la lista |
-| No veo la pestaña *Tarifas de personal* o no puedo editarla | Verla requiere grupo de nómina; editarla, *Responsable* | Ajusta el grupo en *Ajustes > Usuarios* |
+| No veo la pestaña *Tarifas de personal* o no puedo editarla | Verla requiere grupo de nómina; editarla, *Responsable* | Ajusta el grupo en *Ajustes > Usuarios y compañías > Usuarios* |
 | No deja editar ni borrar una línea | Tiene tarifa congelada o está pagada | *Cambiar a borrador* la hoja; si está pagada, cancela antes la nómina |
 | No deja cambiar a borrador la hoja | Alguna línea ya está pagada | Cancela la nómina que la pagó |
 | Error al confirmar: «ya están liquidadas en otra nómina» o «ya no están pendientes» | Otra nómina pagó esas líneas o se reabrió su hoja | Quita esas líneas y vuelve a calcular |

@@ -46,7 +46,7 @@ Odoo.
 Configuración
 =============
 
-1. **Contratos** (*Empleados > Contratos*), sección *Liquidación por horas*:
+1. **Contratos** (*Empleados > Empleados > Contratos*), sección *Liquidación por horas*:
 
    * *Origen de la tarifa por hora* = **Contrato**: indica la *Tarifa bruta por hora*.
    * *Origen de la tarifa por hora* = **Proyecto / Evento**: la tarifa se toma del

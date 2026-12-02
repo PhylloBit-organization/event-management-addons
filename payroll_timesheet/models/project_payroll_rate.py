@@ -1,4 +1,5 @@
 from odoo import api, fields, models
+from odoo.exceptions import ValidationError
 
 
 class ProjectPayrollRate(models.Model):
@@ -18,7 +19,9 @@ class ProjectPayrollRate(models.Model):
         string="Role",
         required=True,
         ondelete="restrict",
-        check_company=True,
+        # No check_company: a project without company is shared by every
+        # company, so its rates may use the roles of any of them. Projects
+        # with a company are checked in _check_job_company.
     )
     hourly_rate = fields.Monetary(
         string="Gross Hourly Rate",
@@ -48,6 +51,22 @@ class ProjectPayrollRate(models.Model):
             "The hourly rate must be greater than zero.",
         ),
     ]
+
+    @api.constrains("job_id", "company_id")
+    def _check_job_company(self):
+        for rate in self:
+            job_company = rate.job_id.company_id
+            if rate.company_id and job_company and job_company != rate.company_id:
+                raise ValidationError(
+                    self.env._(
+                        "The role %(role)s belongs to company %(job_company)s, "
+                        "but project %(project)s belongs to %(company)s.",
+                        role=rate.job_id.display_name,
+                        job_company=job_company.display_name,
+                        project=rate.project_id.display_name,
+                        company=rate.company_id.display_name,
+                    )
+                )
 
     @api.depends("project_id.currency_id", "company_id")
     def _compute_currency_id(self):
