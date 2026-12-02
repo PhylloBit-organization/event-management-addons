@@ -30,6 +30,16 @@ Dependencias
   (`OCA/web <https://github.com/OCA/web>`_, rama ``18.0``) y ``sale_timesheet``
 * ``hr_contract``, ``hr_timesheet`` y ``project`` (estándar)
 
+La carpeta ``oca/`` está en ``.gitignore``. Para obtener los repositorios OCA,
+ejecuta desde la raíz del repositorio::
+
+    git clone --branch 18.0 --depth 1 https://github.com/OCA/payroll.git oca/payroll
+    git clone --branch 18.0 --depth 1 https://github.com/OCA/timesheet.git oca/timesheet
+    git clone --branch 18.0 --depth 1 https://github.com/OCA/web.git oca/web
+
+Añade ``oca/payroll``, ``oca/timesheet`` y ``oca/web`` al ``addons_path`` de
+Odoo.
+
 Configuración
 =============
 
