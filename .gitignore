@@ -1,0 +1,6 @@
+# OCA dependencies cloned locally (branch 18.0), each with its own .git
+oca/
+
+# Python
+__pycache__/
+*.py[cod]
