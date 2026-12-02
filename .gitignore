@@ -4,3 +4,6 @@ oca/
 # Python
 __pycache__/
 *.py[cod]
+
+# Client database backups: never commit
+database/

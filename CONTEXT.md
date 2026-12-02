@@ -1,0 +1,302 @@
+# Contexto de trabajo — event-management-addons
+
+> **Documento vivo.** Toda sesión nueva lo lee antes de empezar, y lo actualiza al
+> terminar cada tarea, en el mismo commit que el código. Actualizar = cambiar
+> «Última actualización», el estado del módulo tocado, las decisiones nuevas y
+> los próximos pasos. Lo que ya está en el código, el git log o los README no se
+> copia aquí: solo el estado, las decisiones y lo pendiente.
+
+Última actualización: 2026-12-02 · Repo: `D:\GitHub\event-management-addons` ·
+Odoo 18.0 Community · Rama `main`, sin remoto configurado.
+
+## 1. Reglas de trabajo (acordadas con el usuario)
+
+- **Módulos genéricos.** Ningún nombre ni referencia al cliente (el grupo de
+  empresas de `CLAUDE.md`) en nombres de módulo, campos, códigos, textos,
+  README ni commits, aunque `CLAUDE.md` y los `*_SPEC.md` usen el prefijo
+  `aza_`. Antes de cerrar un módulo, comprobar con `grep -ri aza <modulo>`.
+  - Sin prefijo de cliente en el nombre del módulo. Prefijo neutro y corto para
+    campos y métodos, elegido con el usuario.
+  - Manifiesto con `author: "andressmmc"` y licencia LGPL-3.
+- **Commit al terminar cada tarea**, sin esperar a que lo pida:
+  - Solo los ficheros de esa tarea; nunca `oca/` ni `database/`.
+  - Mensaje estilo OCA (`[ADD]/[IMP]/[FIX] modulo: ...`) más la línea
+    `Co-Authored-By`.
+  - Sin push.
+- Responder en español. Textos del código en inglés, con traducción en
+  `i18n/es.po`.
+- Estilo OCA y API de Odoo 18 (`<list>`, `invisible=`), multicompañía, `sudo()`
+  solo si está justificado en un comentario, y tests. Detalle en `CLAUDE.md`.
+- Las dependencias OCA (rama 18.0) se clonan en `oca/`, que está en
+  `.gitignore`. Los comandos están en `payroll_timesheet/README.rst`.
+- Las especificaciones de partida son los `*_SPEC.md` de la raíz. Son un punto
+  de partida: si el código real de Odoo u OCA las contradice, se adapta el
+  diseño y se documenta la diferencia.
+
+## 2. Entorno local (Docker en WSL)
+
+- **Docker solo existe dentro de WSL** (Ubuntu 24.04, Docker Engine, sin sudo).
+  En Windows no hay `docker`.
+- `docker-compose.yml` y `odoo.conf` están en la raíz:
+  - Contenedores `odoo:18.0` y `postgres:16`.
+  - El repo se monta en `/mnt/extra-addons`, más `oca/payroll`,
+    `oca/timesheet` y `oca/web` en el `addons_path`.
+- Lanzar comandos desde la herramienta Bash de Claude:
+  ```bash
+  wsl.exe -e bash -lc 'mkdir -p ~/odoo-logs && cd /mnt/d/GitHub/event-management-addons && docker compose run --rm -T odoo odoo -d <db_test> -i <modulo> --test-enable --test-tags /<modulo> --stop-after-init --without-demo=all --load-language=es_ES > ~/odoo-logs/<modulo>.log 2>&1'
+  ```
+  - Pasar la salida por `tr -d '\0'`.
+  - Los logs van a `~/odoo-logs/`, no a `/tmp`, porque WSL se reinicia entre
+    llamadas.
+  - Las bases de test se crean y se borran (`dropdb -U odoo --force <db>` en el
+    servicio `db`).
+- **WSL se apaga cuando no queda ningún proceso abierto, y Odoo se para con él.**
+  - Para dejar Odoo visible, mantener un proceso vivo en segundo plano:
+    `wsl.exe -e bash -lc 'exec sleep infinity'`.
+  - Otra opción es que el usuario tenga Ubuntu abierto.
+  - Para volver a levantarlo: `docker compose up -d`.
+- **Base de demostración `pts_es`** (español), en http://localhost:8069.
+  - Usuarios en la cabecera de `docker-compose.yml`.
+  - Datos de ejemplo de `payroll_timesheet`: compañía «Empresa Demo» en modo
+    sin aprobación; estructura «Eventuales por horas»; Ana, Luis y Marta; el
+    proyecto «Evento Fiesta Fin de Año».
+- **Para comprobar etiquetas sin navegador:** `odoo shell` y
+  `env[model].get_views(...)` con `lang=es_ES`. Así se verificó la guía.
+- **Chrome (extensión de Claude):** se congeló al cargar Odoo y no se pudo
+  recorrer la interfaz.
+- **`database/`** contiene una copia de la base del cliente. Está en
+  `.gitignore`: no subirla ni citar su nombre en módulos ni commits.
+
+## 3. Módulos del repositorio
+
+| Módulo | Origen | Estado |
+| --- | --- | --- |
+| `payroll_timesheet` | Desarrollado en estas sesiones | Funcional, 21/21 tests en verde. Hay decisiones abiertas (§4.7) |
+| `sale_project_single_project` | Desarrollado en otra sesión | Código hecho, tests escritos y **no ejecutados** (§5) |
+| `forcemail_sender`, `sale_brochure`, `stock_return_origin_location`, `street_directory` | Ya existían en el repo | No revisados en estas sesiones |
+
+## 4. `payroll_timesheet`: liquidar horas de partes en nómina
+
+**Requerimiento del cliente.** Para los trabajadores eventuales, registrar en
+las tareas el proyecto y las horas de cada empleado, y luego sacar con el
+`payroll` de OCA una nómina por periodo y liquidarla. Lo que no se liquide
+queda pendiente. La especificación está en `payroll_timesheet_SPEC.md`, con
+prefijo `pts_`.
+
+### 4.1 Estado
+
+- Versión `18.0.1.1.0`. Instala y actualiza (`-i`/`-u`) sin avisos y con
+  `es_ES` cargado.
+- 21 tests, todos en verde.
+- Lint con ruff limpio, salvo avisos de estilo que no son del módulo (I001,
+  RUF012).
+- Documentación:
+  - `README.rst`, la referencia técnica.
+  - `readme/USAGE.md`, la guía de uso, con etiquetas verificadas contra las
+    vistas traducidas.
+  - Guía rápida publicada como documento de Claude:
+    https://claude.ai/artifact/EBXBadx71Qfbqb7kNDrNGt. Hay que mantenerla
+    sincronizada con `USAGE.md`.
+- Último commit del módulo: `55f5ac1`.
+
+### 4.2 Dependencias
+
+- `payroll` (OCA/payroll) y `hr_timesheet_sheet` (OCA/timesheet), que a su vez
+  arrastra `web_widget_x2many_2d_matrix` (OCA/web) y `sale_timesheet`.
+- Además `hr_contract`, `hr_timesheet` y `project`.
+
+### 4.3 Diseño
+
+- **Contrato.** `pts_rate_source` (contrato o proyecto) y `pts_hourly_wage`.
+- **Proyecto.** `pts_default_hourly_rate` y un One2many al modelo nuevo
+  `project.payroll.rate` (proyecto, rol = `hr.job`, tarifa).
+  - Este modelo tiene una ir.rule multicompañía.
+  - No usa `check_company` en `job_id`: los proyectos sin compañía son
+    compartidos. En su lugar, `_check_job_company` solo compara compañías si el
+    proyecto tiene una.
+- **Línea de parte** (`account.analytic.line`):
+  - Campos `pts_job_id` (rol), `pts_pay_rate`, `pts_pay_amount`,
+    `pts_rate_origin`, `pts_payslip_id`, `pts_block_reason` y
+    `pts_payroll_state` (No aprobada / Bloqueada / Pendiente / Pagada,
+    computado y almacenado).
+  - Los campos de importe llevan `groups=payroll.group_payroll_user`.
+- **Resolución de la tarifa** (`_pts_resolve_pay_rate`): contrato vigente
+  (en curso o vencido) de la compañía de la línea → tarifa del contrato, o
+  tarifa del proyecto por rol, o tarifa general del proyecto → si no hay,
+  bloqueada con motivo.
+- **Ajuste por compañía** `pts_require_sheet_approval` (*Liquidar solo partes
+  aprobados*, activado por defecto):
+  - Activado: la tarifa se congela al aprobar la hoja de `hr_timesheet_sheet`
+    (`action_timesheet_done`) y se borra al reabrirla.
+  - Desactivado: se congela al registrar la línea y se recalcula al editar
+    fecha, horas, empleado, proyecto, tarea o rol, hasta que se paga. No hacen
+    falta hojas ni usuarios.
+  - Las líneas antiguas nunca congeladas quedan Bloqueadas hasta que se
+    recalculan.
+- **Nómina** (`hr.payslip`):
+  - M2M `pts_timesheet_line_ids` (tabla `hr_payslip_pts_timesheet_rel`) y el
+    botón *Cargar horas pendientes* (borrador o en espera, todas las horas
+    hasta `date_to`).
+  - Upsert de días trabajados `PTS_HOURS` y de la entrada `PTS_PAY` en
+    `compute_sheet`.
+  - Al confirmar se vinculan las líneas; al cancelar o volver a borrador se
+    liberan.
+  - En lote se cargan automáticamente (asistente `hr.payslip.employees`,
+    contexto `pts_autoload_hours`).
+- **Regla salarial** `PTS_PAY`: categoría `PTS`, sin estructura asignada (la
+  asigna el usuario).
+- **Protección.** Las líneas pagadas no se pueden editar ni borrar. Las
+  congeladas tampoco mientras su hoja aprobada lo esté, salvo con el contexto
+  `pts_allow_refreeze`.
+- **`post_init_hook`.** Congela las hojas ya aprobadas solo si existe la
+  variable de entorno `PAYROLL_TIMESHEET_FREEZE_ON_INSTALL=1`.
+- **Referencias de nómina en mensajes:** usar siempre `_pts_get_reference()`,
+  porque `display_name` es False en nóminas creadas por código.
+
+### 4.4 Diferencias con la SPEC (verificadas en el código OCA 18.0)
+
+- La generación por lote está en el asistente `hr.payslip.employees`, no en
+  `hr.payslip.run`.
+- `BASIC` solo existe en los datos de demostración, por eso se creó la
+  categoría `PTS`.
+- `compute_sheet` deja la nómina en estado «En espera». Por eso la carga de
+  horas se permite en borrador y en espera.
+- Confirmar recalcula, salvo con *Confirmar nóminas sin volver a calcular*.
+  Si las horas cambiaron, la confirmación se bloquea.
+- `_get_contracts` no filtra por compañía, así que el módulo filtra por la
+  compañía de la línea.
+
+### 4.5 Etiquetas reales en español (verificadas)
+
+- Menús:
+  - *Nómina > Horas de partes > Pendientes de liquidar / Horas bloqueadas /
+    Horas liquidadas / Análisis*.
+  - *Nómina > Nóminas del empleado*.
+  - *Nómina > Procesamientos de nóminas*.
+  - *Nómina > Configuración > Estructuras salariales / Reglas salariales /
+    Configuración*.
+  - *Empleados > Empleados > Contratos*.
+  - *Partes de horas > Mis partes de horas > Mis Hojas de Servicios*.
+  - *Partes de horas > Para Revisar > Hojas de Servicios para Revisar*.
+  - *Ajustes > Usuarios y compañías > Usuarios*.
+- Botones de la nómina: *Calcular hoja*, *Confirmar*, *Cancelar nómina*,
+  *Cambiar a borrador*, *Factura rectificativa*, *Refrescar datos externos*.
+- Botones de la hoja: *Enviar a Revisor*, *Aprobar*, *Rechazar*, *Cambiar a
+  borrador*.
+- Grupos de nómina: *Oficial* / *Responsable*.
+- Botón para añadir líneas en las listas: *Añadir una línea*.
+
+### 4.6 Limitaciones conocidas
+
+- Las nóminas rectificativas no liberan las horas pagadas.
+- No hay tarifas con vigencia por fechas ni pluses (fase 2).
+- La interfaz no se ha recorrido en el navegador: solo se verificaron las
+  vistas por código.
+
+### 4.7 Decisiones pendientes con el usuario
+
+1. **Personal que no cobra por horas.** Hoy toda línea con proyecto entra en la
+   liquidación. Los empleados con contrato «Contrato» y tarifa 0, o sin
+   contrato, salen *Bloqueados* y llenan *Horas bloqueadas* y los avisos de la
+   nómina. Se ve en `pts_es`: el administrador tiene dos partes de 0 h en
+   «Interno».
+   - Propuesta: un nuevo valor en el contrato, *Sin liquidación por horas*,
+     que sea el valor por defecto, y que las líneas de esos contratos queden
+     fuera (estado vacío).
+   - **Esperando respuesta.**
+
+## 5. `sale_project_single_project`: un proyecto por pedido de venta
+
+Este apartado incorpora `sale_project_single_project_CONTEXT.md`, de otra
+sesión, actualizado a fecha 2026-12-02 (commit `899ee85`). Si esa sesión sigue
+activa, su fichero puede tener novedades: fusionarlas aquí.
+
+**Requerimiento del cliente.** «Cada vez que usamos varios servicios que
+generan proyecto y tarea, se crean tantos proyectos como servicios de alquiler
+se seleccionan. ¿Es posible programar que se engloben solo en el proyecto
+asociado?» La especificación está en `sale_project_single_project_SPEC.md`
+(RF-1 a RF-10, T1 a T12), con prefijo `sps_`.
+
+### 5.1 Estado
+
+| Elemento | Estado |
+| --- | --- |
+| Código | Hecho. Versión `18.0.1.0.0`, depende de `["sale_project"]`, sin vistas ni ACL (solo un campo técnico en `project.project`) |
+| Lint y `grep -ri aza` | Pasan |
+| Tests T1–T12 (+T6b) | **Escritos, no ejecutados** |
+| Instalación/actualización | No probadas |
+| Commits | `567f9b2` (módulo) y `899ee85` (contexto) |
+
+### 5.2 Análisis del código nativo (`sale_project` 18.0)
+
+- `_action_confirm` llama a `order_line._timesheet_service_generation()`.
+  `sale.order.line.create()` también la llama para las líneas añadidas a
+  pedidos ya confirmados.
+- **Causa raíz.** `_timesheet_service_generation` reutiliza proyectos por
+  `map_so_project[order]` (productos sin plantilla) y por
+  `map_so_project_templates[(order, template)]`. Cada plantilla distinta crea
+  su propio proyecto.
+  - Tampoco reutiliza un `order.project_id` puesto a mano para las líneas
+    `task_in_project`.
+- Procesa primero `project_only`/`task_in_project` y después
+  `task_global_project`, que son las que rellenan `order.project_id`.
+- `_timesheet_create_project()` es el único punto donde se crea un proyecto o
+  se copia una plantilla.
+- `project.map_tasks()` no sirve para fusionar, porque hace `Command.set`. Se
+  replica su patrón: `tasks.with_context(copy_project=True).copy(...)` y
+  después mover las subtareas.
+
+### 5.3 Diseño (`models/sale_order_line.py`)
+
+- **Override de `_timesheet_create_project()`.** Si hay un proyecto único del
+  pedido (`_sps_get_order_single_project()`), asigna ese proyecto a la línea y
+  fusiona la plantilla. Si no, llama a `super()` y registra la plantilla en
+  `sps_merged_template_ids`.
+- **Override de `_timesheet_service_generation()`.** Llama a `super()` y
+  después a `_sps_rename_grouped_projects()` (RF-6).
+- **Búsqueda del proyecto único.** Primero una línea hermana con proyecto.
+  Después `order.project_id`, si es reutilizable (RF-8: no puede ser el
+  proyecto global de una línea `task_global_project`).
+  - RF-9: si el proyecto es de otra compañía, deja un mensaje en el chatter y
+    se aplica el comportamiento nativo.
+- **Fusión de la plantilla** (RF-4, idempotente). Copia las etapas, las tareas
+  raíz y sus subtareas. Las enlaza a la línea (`sale_line_id`, `partner_id`) y
+  quita los hitos.
+- **Renombrado.** Solo si el proyecto lo generó el pedido y agrupa 2 o más
+  líneas. El nombre es `"<ref cliente> - <pedido>"`.
+- **Decisión §4.4 de la SPEC:** un Many2many `sps_merged_template_ids` con
+  `copy=False`.
+
+### 5.4 Riesgos a revisar al ejecutar los tests
+
+- **T7:** usa `order._action_cancel()` y hay que confirmar que existe en 18.0.
+- **T2:** el `parent_id` de las subtareas copiadas.
+- **T2/T3:** comprobar que las copias no reciben el sufijo «(copy)»; el
+  contexto `copy_project=True` debería evitarlo.
+- **T12:** el proyecto de la otra compañía se crea con `allow_timesheets=False`.
+
+### 5.5 Limitaciones
+
+- Las líneas `task_global_project` siguen con el comportamiento nativo.
+- No se fusionan hitos.
+- Puede quedar alguna cuenta analítica huérfana.
+- No hay migración retroactiva.
+
+**¿Cumple el requerimiento?** Sí, si la causa son servicios con plantillas
+distintas. Hay que verificarlo en los productos reales: pestaña Ventas, campos
+*Crear en pedido* y *Plantilla de proyecto*.
+
+## 6. Próximos pasos
+
+1. `sale_project_single_project`:
+   - Ejecutar los tests vía WSL (§2), corregir lo que falle (§5.4) y probar
+     `-i`/`-u` con `es_ES`.
+   - Después, una prueba manual con un pedido de varios servicios.
+2. `payroll_timesheet`: resolver la decisión §4.7.
+3. Recorrer las guías en el navegador cuando Chrome funcione con Odoo local.
+4. Revisar si los módulos que ya existían (§3) cumplen las reglas de §1. Ya
+   tienen `author: andressmmc`, pero `grep -ril "aza|aguaflash|trasteros"`
+   encuentra nombres del cliente en `forcemail_sender` (2 ficheros),
+   `sale_brochure` (1) y `street_directory` (8). Solo
+   `stock_return_origin_location` está limpio. Pendiente de que el usuario
+   decida si se limpian.
