@@ -64,6 +64,37 @@ Odoo 18.0 Community · Rama `main`, sin remoto configurado.
   `env[model].get_views(...)` con `lang=es_ES`. Así se verificó la guía.
 - **Chrome (extensión de Claude):** se congeló al cargar Odoo y no se pudo
   recorrer la interfaz.
+- **Base `aza-animaciones-pruebas`** (copia de la base de pruebas del cliente,
+  revisada el 2026-12-02). Solo lectura por ahora; no citar su nombre en
+  módulos.
+  - **Segura:** ya viene neutralizada (`database.is_neutralized`). El único
+    servidor de correo es el ficticio (`invalid`), no lee correo entrante y la
+    única tarea activa es el autovacuum. Tiene 122 correos antiguos en estado
+    `exception`.
+  - **Datos:** Odoo 18.0, 5 compañías, 13 usuarios internos, solo `es_ES`.
+    8 empleados y 1 contrato (en curso), 0 nóminas, 151 partes con proyecto
+    (agosto a noviembre de 2026), 67 proyectos y 218 pedidos. `payroll`
+    instalado (18.0.1.4.1, la misma versión que `oca/payroll`).
+    `hr_timesheet_sheet` no está instalado.
+  - **No es usable todavía:** de 237 módulos instalados, a 65 les falta el
+    código en nuestro `addons_path`. En el log aparecen errores `Missing model`
+    y la interfaz falla (`KeyError: 'recurring.invoices'`).
+    - La mayoría son de OCA: l10n-spain, account-analytic, bank-payment,
+      account-reconcile, bank-statement-import, queue, edi, reporting-engine,
+      sign, contract, project…
+    - El resto son de terceros: Guiovany Abril (`sale_rental_logistics_item`,
+      `stock_picking_section_note*`, `sale_free_line`,
+      `cr_stripe_payment_recurring`, `l10n_es_facturae_concepto` y un módulo
+      `website_*`), Master Software Solutions (`mss_*`),
+      `phyllobit_backend_theme`, `chatter_section_toggle`,
+      `wb_stock_3d_custom_view` y `stock_analytic_split`.
+    - Algunos no existen con ese nombre en la rama 18.0 de OCA (por ejemplo
+      `project_timesheet_time_control`), así que vienen de PRs o forks.
+    - Lista completa: consulta en `ir_module_module` comparada con el
+      `addons_path`.
+  - **Plan acordado (pendiente del usuario):** traer la carpeta de addons del
+    servidor del cliente, con las mismas versiones, en vez de clonar ramas de
+    OCA. Con otras versiones, `-u` ejecutaría migraciones.
 - **`database/`** contiene una copia de la base del cliente. Está en
   `.gitignore`: no subirla ni citar su nombre en módulos ni commits.
 
