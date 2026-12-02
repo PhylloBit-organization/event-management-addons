@@ -45,8 +45,8 @@ Configuración
 
 1. **Contratos** (*Empleados > Contratos*), sección *Liquidación por horas*:
 
-   * *Origen de la tarifa* = **Contrato**: indica la *Tarifa bruta por hora*.
-   * *Origen de la tarifa* = **Proyecto / Evento**: la tarifa se toma del
+   * *Origen de la tarifa por hora* = **Contrato**: indica la *Tarifa bruta por hora*.
+   * *Origen de la tarifa por hora* = **Proyecto / Evento**: la tarifa se toma del
      proyecto en el que se imputan las horas.
 
 2. **Proyectos**, pestaña *Tarifas de personal* (solo visible para usuarios de
@@ -61,7 +61,7 @@ Configuración
    aprobada.
 
 4. **Estructura salarial**: el módulo crea la regla salarial ``PTS_PAY``
-   (*Horas de partes*, categoría ``PTS``) con su entrada ``PTS_PAY``, pero **no
+   (*Horas de partes*, en inglés *Timesheet hours*, categoría ``PTS``) con su entrada ``PTS_PAY``, pero **no
    la asigna a ninguna estructura**. Añádela en *Nómina > Configuración >
    Estructuras salariales* a las estructuras de los eventuales y de los
    contratos por horas. La regla usa ``inputs.PTS_PAY.amount``. Puedes cambiar
@@ -69,7 +69,7 @@ Configuración
    estructuras.
 
 5. **Permisos**: los usuarios de nómina (``payroll.group_payroll_user``) pasan a
-   tener también *Partes de horas: todos los partes*, para poder liquidar los
+   tener también el permiso de ver todos los partes de horas, para poder liquidar los
    partes de cualquier empleado. Las tarifas e importes solo son visibles para
    los grupos de nómina. Las tarifas de proyecto las crea y edita solo el
    responsable de nómina.
@@ -93,7 +93,7 @@ con proyecto:
    tampoco hay, la línea queda bloqueada.
 
 Un error en una línea no impide aprobar la hoja. Las líneas bloqueadas se
-corrigen añadiendo la tarifa que falta y usando **Acción > Recalcular tarifa**
+corrigen añadiendo la tarifa que falta y usando **Recalcular tarifa** (botón de la lista o menú *Acciones*)
 (solo para el responsable de nómina).
 
 Estados de liquidación
@@ -122,7 +122,7 @@ Liquidación en la nómina
    ya seleccionadas en otra nómina abierta.
 #. Quita las líneas que no quieras pagar ahora (liquidación parcial). Seguirán
    pendientes.
-#. **Calcular nómina** crea o actualiza, sin duplicar, la línea de días
+#. **Calcular hoja** crea o actualiza, sin duplicar, la línea de días
    trabajados ``PTS_HOURS`` (horas y días distintos) y la entrada ``PTS_PAY``
    (importe).
 #. Al **confirmar**, las líneas quedan *Pagadas* y vinculadas a la nómina.
@@ -158,10 +158,10 @@ Al instalar el módulo, las líneas de hojas ya aprobadas **no se congelan**: qu
 Limitaciones conocidas
 ======================
 
-* Las **nóminas rectificativas** (*Reembolso*) no liberan las líneas pagadas por
+* Las **nóminas rectificativas** (*Factura rectificativa*) no liberan las líneas pagadas por
   la nómina original. Para volver a liquidarlas, cancela la nómina original
-  (requiere *Permitir cancelar nóminas* en los ajustes de nómina).
-* Si está activo *Evitar el cálculo al confirmar* y las horas seleccionadas
+  (requiere *Permitir la anulación de nóminas confirmadas* en los ajustes de nómina).
+* Si está activo *Confirmar nóminas sin volver a calcular* y las horas seleccionadas
   cambian después del último cálculo, la confirmación se bloquea hasta que se
   vuelva a calcular la nómina.
 * Fase 2 (fuera de alcance): exportación para la gestoría, tarifas con vigencia

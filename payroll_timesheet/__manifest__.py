@@ -19,6 +19,7 @@
         "data/payroll_data.xml",
         "views/hr_contract_views.xml",
         "views/project_views.xml",
+        "views/hr_timesheet_sheet_views.xml",
         "views/account_analytic_line_views.xml",
         "views/hr_payslip_views.xml",
         "views/menus.xml",
