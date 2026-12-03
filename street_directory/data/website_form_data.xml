@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Let the shop address form save the city, the street and the number
+         on the contact (Odoo 18 drops the fields that are not whitelisted). -->
+    <function model="ir.model.fields" name="formbuilder_whitelist">
+        <value>res.partner</value>
+        <value eval="['x_city_id', 'x_calle_id', 'x_street_number']"/>
+    </function>
+</odoo>

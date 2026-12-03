@@ -49,7 +49,7 @@ publicWidget.registry.StreetDirectoryCheckout = publicWidget.Widget.extend({
                     });
                 }
             }).catch((err) => {
-                console.error("Error crítico de conexión con Aguaflash:", err);
+                console.error("Street directory: the streets could not be loaded:", err);
                 this.streetSelect.innerHTML = '<option value="">Error de conexión</option>';
             });
         } else {

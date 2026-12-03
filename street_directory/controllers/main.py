@@ -1,25 +1,68 @@
 from odoo import http
 from odoo.http import request
+
 from odoo.addons.website_sale.controllers.main import WebsiteSale
 
-class WebsiteSaleStreetDirectory(WebsiteSale):
 
-    def _checkout_form_save(self, mode, checkout, all_values):
-        # Llamamos al método original de Odoo para que cree/actualice el registro
-        res = super()._checkout_form_save(mode, checkout, all_values)
-        
-        # Obtenemos el ID del partner que se acaba de crear o actualizar
-        partner_id = request.website.sale_get_order().partner_id.id
-        partner = request.env['res.partner'].sudo().browse(partner_id)
-        
-        # Si estamos en el proceso de checkout y recibimos nuestros campos
-        if all_values.get('x_city_id') or all_values.get('x_calle_id'):
-            # Forzamos la actualización de estos campos en el partner de la orden
-            vals = {
-                'x_city_id': int(all_values.get('x_city_id')) if all_values.get('x_city_id') else False,
-                'x_calle_id': int(all_values.get('x_calle_id')) if all_values.get('x_calle_id') else False,
-                'x_street_number': all_values.get('x_street_number', ''),
-            }
-            partner.sudo().write(vals)
-            
-        return res
+class StreetDirectoryController(http.Controller):
+    @http.route(
+        "/shop/get_streets_by_city", type="json", auth="public", website=True
+    )
+    def get_streets_by_city(self, city_id=None, **kw):
+        """Streets of a city, for the street dropdown of the shop address form
+        (see static/src/js/checkout_street_directory.js)."""
+        try:
+            city_id = int(city_id)
+        except (TypeError, ValueError):
+            return []
+        # sudo: portal customers have no access rights on the directory; only
+        # the id and the name of the streets are returned.
+        return (
+            request.env["street.directory"]
+            .sudo()
+            .search_read([("city_id", "=", city_id)], ["id", "name"])
+        )
+
+
+class WebsiteSaleStreetDirectory(WebsiteSale):
+    def _validate_address_values(
+        self,
+        address_values,
+        partner_sudo,
+        address_type,
+        use_delivery_as_billing,
+        required_fields,
+        is_main_address,
+        **kwargs,
+    ):
+        """Reject a city or a street that does not exist, or a street of
+        another city: the address is created with sudo, so the ids sent by
+        the browser must be checked here."""
+        invalid_fields, missing_fields, error_messages = (
+            super()._validate_address_values(
+                address_values,
+                partner_sudo,
+                address_type,
+                use_delivery_as_billing,
+                required_fields,
+                is_main_address,
+                **kwargs,
+            )
+        )
+        env = request.env
+        city = env["af.city"]
+        city_id = address_values.get("x_city_id")
+        if city_id:
+            city = env["af.city"].sudo().browse(int(city_id)).exists()
+            if not city:
+                invalid_fields.add("x_city_id")
+                error_messages.append(env._("The selected city does not exist."))
+        street_id = address_values.get("x_calle_id")
+        if street_id:
+            street = env["street.directory"].sudo().browse(int(street_id)).exists()
+            if not street or (city and street.city_id != city):
+                invalid_fields.add("x_calle_id")
+                error_messages.append(
+                    env._("The selected street does not belong to the selected city.")
+                )
+        return invalid_fields, missing_fields, error_messages

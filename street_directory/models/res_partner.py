@@ -3,7 +3,7 @@ from odoo import models, fields, api
 class ResPartner(models.Model):
     _inherit = 'res.partner'
 
-    x_city_id = fields.Many2one('af.city', string='Ciudad (Aguaflash)', help='Ciudad operativa.')
+    x_city_id = fields.Many2one('af.city', string='Ciudad operativa', help='Ciudad operativa.')
     x_calle_id = fields.Many2one('street.directory', string='Seleccionar Calle (Dir.)')
     x_street_number = fields.Char(string='Número/Portal')
     x_franja_horaria = fields.Char(string='Franja Horaria')

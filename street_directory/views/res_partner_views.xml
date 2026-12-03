@@ -29,7 +29,7 @@
                     <attribute name="invisible">x_is_street_directory_enabled</attribute>
                 </xpath>
 
-                <xpath expr="//div[@class='o_address_format']/field[@name='street']" position="before">
+                <xpath expr="//div[hasclass('o_address_format')]/field[@name='street']" position="before">
                     
                     <field name="x_city_id" 
                            placeholder="Seleccione Ciudad..." 
@@ -56,7 +56,7 @@
                 </xpath>
 
                 <xpath expr="//field[@name='vat']" position="after">
-                    <separator string="Logística Aguaflash" colspan="2" invisible="not x_is_street_directory_enabled or (type == 'contact' and parent_id)"/>
+                    <separator string="Logística de entrega" colspan="2" invisible="not x_is_street_directory_enabled or (type == 'contact' and parent_id)"/>
                     <div class="o_row o_address_street" invisible="not x_is_street_directory_enabled or (type == 'contact' and parent_id)">
                         <label for="x_franja_horaria" string="Franja de entrega" class="fw-bold"/>
                         <field name="x_franja_horaria" placeholder="Ej. 09:00 - 14:00"/>

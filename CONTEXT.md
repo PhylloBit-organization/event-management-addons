@@ -50,6 +50,9 @@ Odoo 18.0 Community · Rama `main`, sin remoto configurado.
     llamadas.
   - Las bases de test se crean y se borran (`dropdb -U odoo --force <db>` en el
     servicio `db`).
+  - Los tests `HttpCase` que llaman a rutas públicas dan **404** si varias
+    bases cumplen `dbfilter = ^pts_`: añadir `--db-filter="^<db>$"` al
+    comando de test (y usar una base `pts_…`).
 - **WSL se apaga cuando no queda ningún proceso abierto, y Odoo se para con él.**
   - Para dejar Odoo visible, mantener un proceso vivo en segundo plano:
     `wsl.exe -e bash -lc 'exec sleep infinity'`.
@@ -133,8 +136,9 @@ Odoo 18.0 Community · Rama `main`, sin remoto configurado.
 | Módulo | Origen | Estado |
 | --- | --- | --- |
 | `payroll_timesheet` | Desarrollado en estas sesiones | Funcional, 23/23 tests en verde. Hay decisiones abiertas (§4.7) |
-| `sale_project_single_project` | Desarrollado en otra sesión | Código hecho, tests escritos y **no ejecutados** (§5) |
-| `forcemail_sender`, `sale_brochure`, `stock_return_origin_location`, `street_directory` | Ya existían en el repo | No revisados en estas sesiones |
+| `sale_project_single_project` | Desarrollado en otra sesión | 13/13 tests en verde (§5) |
+| `street_directory` | Ya existía en el repo | Corregido en 18.0.3.1.0 (§8): 6/6 tests en verde |
+| `forcemail_sender`, `sale_brochure`, `stock_return_origin_location` | Ya existían en el repo | No revisados en estas sesiones |
 
 ## 4. `payroll_timesheet`: liquidar horas de partes en nómina
 
@@ -406,7 +410,41 @@ manual de otro proyecto: **no se sube al repo** (está sin seguimiento).
    (§4.1).
 5. Revisar si los módulos que ya existían (§3) cumplen las reglas de §1. Ya
    tienen `author: andressmmc`, pero `grep -ril "aza|aguaflash|trasteros"`
-   encuentra nombres del cliente en `forcemail_sender` (2 ficheros),
-   `sale_brochure` (1) y `street_directory` (8). Solo
-   `stock_return_origin_location` está limpio. Pendiente de que el usuario
-   decida si se limpian.
+   encuentra nombres del cliente en `forcemail_sender` (2 ficheros) y
+   `sale_brochure` (1). `street_directory` ya está limpio (§8) y
+   `stock_return_origin_location` lo estaba. Pendiente de que el usuario
+   decida si se limpian los otros dos.
+6. Antes de desplegar en producción, resolver los duplicados de §8.
+
+## 8. Producción: módulos duplicados y `street_directory`
+
+`database/extra-addons` es la copia de los addons de producción. Hallazgos
+(2026-12-02):
+
+- `extra-addons/event-management-addons` es un **clon de este repo** (GitHub
+  `phyllobit-tech/event-management-addons`), en el commit `5ab6c49`. Desplegar
+  es `git push` aquí y `git pull` allí. En la copia local ese clon **no** está
+  en el `addons_path` (se usa `/mnt/dev-addons`).
+- Hay **cuatro módulos duplicados** en producción: sueltos en `extra-addons/`
+  y dentro del clon: `forcemail_sender`, `sale_brochure`,
+  `stock_return_origin_location` (iguales) y `street_directory` (distinto).
+  Odoo carga el primero que encuentra en el `addons_path`, sin avisar. Falta
+  ver el `addons_path` de producción y dejar una sola copia de cada uno.
+- `payroll`, `hr_timesheet_sheet` tienen en producción la misma versión que
+  en `oca/`. Falta `web_widget_x2many_2d_matrix` (OCA/web 18.0).
+- `street_directory` (sin instalar en la copia del cliente):
+  - La copia suelta tenía la ruta JSON `/shop/get_streets_by_city`, que usa el
+    JS del checkout. La del clon y del repo la cambiaba por una herencia de
+    `_checkout_form_save`, que **no existe en Odoo 18** (ahora
+    `shop_address_submit`): el desplegable de calles fallaba y el checkout no
+    se podía completar.
+  - 18.0.3.1.0 (repo): recupera la ruta; permite `x_city_id`, `x_calle_id`,
+    `x_street_number` en formularios web (`formbuilder_whitelist`, si no Odoo
+    18 los descarta en `_parse_form_data`); valida en
+    `_validate_address_values` que la ciudad y la calle existen y que la calle
+    es de esa ciudad (el contacto se crea con `sudo`); quita los nombres de
+    cliente de las etiquetas («Ciudad operativa», «Logística de entrega»);
+    README, `i18n/es.po` y 6 tests (ruta + checkout con `MockRequest`).
+  - No se renombran modelos ni campos técnicos (`af.city`, `x_*`): podría haber
+    datos en otra base de producción.
+  - Al desplegar, sustituir también la copia suelta por esta versión.
