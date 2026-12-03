@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2025 Creyox Technologies
+     Copyright 2026 Guiovany Abril (rewrite and fixes)
+     License OPL-1 (see LICENSE file). -->
+<odoo>
+    <record id="view_invoice_recurring_list" model="ir.ui.view">
+        <field name="name">recurring.invoices.list</field>
+        <field name="model">recurring.invoices</field>
+        <field name="arch" type="xml">
+            <list
+                string="Cobros recurrentes con Stripe"
+                decoration-muted="state == 'cancel'"
+                decoration-danger="has_failed_cycle and state == 'running'"
+            >
+                <field name="name" />
+                <field name="invoice_id" />
+                <field name="partner_id" />
+                <field name="amount" />
+                <field name="recurring_interval_count" string="Cada" optional="hide" />
+                <field name="recurring_interval" optional="show" />
+                <field name="paid_count" string="Cobradas" />
+                <field name="cycle_count" string="Cuotas" />
+                <field name="next_payment_date" />
+                <field name="company_id" groups="base.group_multi_company" optional="show" />
+                <field name="currency_id" column_invisible="1" />
+                <field name="has_failed_cycle" column_invisible="1" />
+                <field
+                    name="state"
+                    widget="badge"
+                    decoration-info="state == 'running'"
+                    decoration-success="state == 'done'"
+                    decoration-muted="state == 'cancel'"
+                />
+            </list>
+        </field>
+    </record>
+
+    <record id="view_invoice_recurring_form" model="ir.ui.view">
+        <field name="name">recurring.invoices.form</field>
+        <field name="model">recurring.invoices</field>
+        <field name="arch" type="xml">
+            <form string="Cobro recurrente con Stripe" create="0">
+                <header>
+                    <button
+                        name="action_stripe_sync"
+                        type="object"
+                        string="Sincronizar con Stripe"
+                        invisible="not stripe_subscription_id"
+                        help="Trae de Stripe los cobros y el estado de la suscripción."
+                    />
+                    <button
+                        name="action_cancel_subscription"
+                        type="object"
+                        string="Cancelar cobro recurrente"
+                        invisible="state not in ('draft', 'running')"
+                        confirm="¿Cancelar el cobro recurrente? Stripe no hará más cobros por esta factura."
+                    />
+                    <field name="state" widget="statusbar" statusbar_visible="running,done" />
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button
+                            name="action_view_invoices"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="fa-pencil-square-o"
+                        >
+                            <field name="cycle_invoice_count" widget="statinfo" string="Facturas" />
+                        </button>
+                    </div>
+                    <widget
+                        name="web_ribbon"
+                        title="Cancelado"
+                        bg_color="text-bg-danger"
+                        invisible="state != 'cancel'"
+                    />
+                    <widget
+                        name="web_ribbon"
+                        title="Terminado"
+                        bg_color="text-bg-success"
+                        invisible="state != 'done'"
+                    />
+                    <div
+                        class="alert alert-warning"
+                        role="alert"
+                        invisible="not has_failed_cycle or state != 'running'"
+                    >
+                        Hay cuotas con el cobro fallido. Stripe lo reintenta solo; si sigue
+                        fallando, pide al cliente que actualice su tarjeta.
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" />
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Factura" name="invoice">
+                            <field name="invoice_id" />
+                            <field name="partner_id" />
+                            <field name="company_id" groups="base.group_multi_company" />
+                            <field name="amount" />
+                            <field name="currency_id" invisible="1" />
+                            <field name="payment_token_id" />
+                            <field name="has_failed_cycle" invisible="1" />
+                        </group>
+                        <group string="Calendario" name="schedule">
+                            <label for="recurring_interval_count" string="Cobrar cada" />
+                            <div class="o_row">
+                                <field name="recurring_interval_count" class="oe_inline" />
+                                <field name="recurring_interval" class="oe_inline" />
+                            </div>
+                            <field name="cycle_count" />
+                            <field name="first_charge_at" />
+                            <field name="next_payment_date" invisible="not next_payment_date" />
+                            <field name="paid_count" />
+                            <field name="amount_paid" />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Cuotas" name="cycles">
+                            <field name="cycle_ids">
+                                <list
+                                    create="0"
+                                    delete="0"
+                                    decoration-muted="payment_status == 'cancel'"
+                                >
+                                    <field name="sequence" />
+                                    <field name="payment_date" />
+                                    <field name="amount" />
+                                    <field
+                                        name="payment_status"
+                                        widget="badge"
+                                        decoration-success="payment_status == 'paid'"
+                                        decoration-danger="payment_status == 'failed'"
+                                        decoration-warning="payment_status == 'unpaid'"
+                                    />
+                                    <field name="paid_date" />
+                                    <field name="amount_paid" />
+                                    <field name="move_id" />
+                                    <field name="failure_message" optional="show" />
+                                    <field name="attempt_count" optional="hide" />
+                                    <field name="stripe_invoice_id" optional="hide" />
+                                    <field name="currency_id" column_invisible="1" />
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Stripe" name="stripe">
+                            <group>
+                                <group>
+                                    <field name="stripe_subscription_id" />
+                                    <field name="stripe_status" />
+                                    <field name="stripe_customer_id" />
+                                    <field name="stripe_product_id" />
+                                </group>
+                                <group>
+                                    <field name="provider_id" />
+                                    <field name="end_at" />
+                                    <field name="last_sync" />
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Opciones" name="options">
+                            <group>
+                                <group>
+                                    <field name="user_id" />
+                                    <field name="send_emails" />
+                                </group>
+                            </group>
+                            <field name="note" placeholder="Notas internas" />
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
+
+    <record id="view_invoice_recurring_search" model="ir.ui.view">
+        <field name="name">recurring.invoices.search</field>
+        <field name="model">recurring.invoices</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <field name="invoice_id" />
+                <field name="partner_id" />
+                <field name="stripe_subscription_id" />
+                <filter name="running" string="En curso" domain="[('state', '=', 'running')]" />
+                <filter name="done" string="Terminados" domain="[('state', '=', 'done')]" />
+                <filter name="cancel" string="Cancelados" domain="[('state', '=', 'cancel')]" />
+                <separator />
+                <filter
+                    name="failed"
+                    string="Con cobros fallidos"
+                    domain="[('cycle_ids.payment_status', '=', 'failed')]"
+                />
+                <group expand="0" string="Agrupar por">
+                    <filter name="group_state" string="Estado" context="{'group_by': 'state'}" />
+                    <filter name="group_partner" string="Cliente" context="{'group_by': 'partner_id'}" />
+                    <filter name="group_company" string="Empresa" context="{'group_by': 'company_id'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="create_invoice_recurring" model="ir.actions.act_window">
+        <field name="name">Cobros recurrentes con Stripe</field>
+        <field name="res_model">recurring.invoices</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_invoice_recurring_search" />
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Todavía no hay cobros recurrentes</p>
+            <p>
+                Abre una factura de cliente publicada y pulsa «Cobro recurrente» para
+                cobrarla cada mes (o cada semana, año...) con la tarjeta guardada del cliente.
+            </p>
+        </field>
+    </record>
+
+    <menuitem
+        id="create_invoice_recurring_menu"
+        name="Cobros recurrentes Stripe"
+        parent="account.menu_finance_receivables"
+        action="create_invoice_recurring"
+        sequence="16"
+    />
+</odoo>

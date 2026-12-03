@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_recurring_invoices_user,recurring.invoices user,model_recurring_invoices,account.group_account_invoice,1,1,1,0
+access_recurring_invoices_manager,recurring.invoices manager,model_recurring_invoices,account.group_account_manager,1,1,1,1
+access_stripe_invoices_scheduled_user,stripe.invoices.scheduled user,model_stripe_invoices_scheduled,account.group_account_invoice,1,1,1,0
+access_stripe_invoices_scheduled_manager,stripe.invoices.scheduled manager,model_stripe_invoices_scheduled,account.group_account_manager,1,1,1,1
+access_stripe_make_recurring_user,stripe.make.recurring user,model_stripe_make_recurring,account.group_account_invoice,1,1,1,1

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2025 Creyox Technologies
+     Copyright 2026 Guiovany Abril (rewrite and fixes)
+     License OPL-1 (see LICENSE file). -->
+<odoo>
+    <record id="view_invoice_make_recurring_form" model="ir.ui.view">
+        <field name="name">stripe.make.recurring.form</field>
+        <field name="model">stripe.make.recurring</field>
+        <field name="arch" type="xml">
+            <form string="Cobro recurrente con Stripe">
+                <div class="alert alert-warning" role="alert" invisible="available_token_ids">
+                    Este cliente no tiene ninguna tarjeta guardada en Stripe. Tiene que guardarla
+                    primero desde el portal (Mi cuenta → Métodos de pago) o al pagar una factura
+                    en línea.
+                </div>
+                <group>
+                    <group string="Factura" name="invoice">
+                        <field name="invoice_id" />
+                        <field name="partner_id" />
+                        <field name="amount" />
+                        <field name="currency_id" invisible="1" />
+                        <field name="company_id" invisible="1" />
+                        <field name="available_token_ids" invisible="1" />
+                        <field
+                            name="payment_token_id"
+                            required="1"
+                            options="{'no_create': True, 'no_open': True}"
+                        />
+                    </group>
+                    <group string="Calendario" name="schedule">
+                        <label for="recurring_interval_count" />
+                        <div class="o_row">
+                            <field name="recurring_interval_count" class="oe_inline" required="1" />
+                            <field name="recurring_interval" class="oe_inline" required="1" />
+                        </div>
+                        <field name="cycle_count" required="1" />
+                        <field name="first_date" required="1" />
+                        <field name="send_emails" />
+                    </group>
+                </group>
+                <div class="alert alert-info mb-0" role="status" invisible="not summary">
+                    <field name="summary" nolabel="1" />
+                </div>
+                <footer>
+                    <button
+                        name="action_confirm"
+                        type="object"
+                        string="Crear cobro recurrente"
+                        class="btn-primary"
+                        data-hotkey="q"
+                    />
+                    <button special="cancel" string="Cancelar" class="btn-secondary" data-hotkey="x" />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="make_invoice_recurring" model="ir.actions.act_window">
+        <field name="name">Cobro recurrente con Stripe</field>
+        <field name="res_model">stripe.make.recurring</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_invoice_make_recurring_form" />
+        <field name="target">new</field>
+    </record>
+</odoo>
