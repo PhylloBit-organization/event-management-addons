@@ -7,3 +7,6 @@ __pycache__/
 
 # Client database backups: never commit
 database/
+
+# Word lock files of open documents
+~$*

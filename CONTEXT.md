@@ -372,8 +372,10 @@ distintas. Hay que verificarlo en los productos reales: pestaña Ventas, campos
 ## 6. Manuales de usuario en Word
 
 El usuario los pidió **solo en Word**, sobre la plantilla de manual de la
-empresa `docs/Manual_19_EPIs_y_ropa_de_trabajo.docx`. Esa plantilla es un
-manual de otro proyecto: **no se sube al repo** (está sin seguimiento).
+empresa **`docs/Plantilla.docx`** (antes `Manual_19_EPIs_y_ropa_de_trabajo.docx`,
+renombrada el 2026-12-03). Es la plantilla para **todos los manuales
+futuros**. Los manuales van **sin número** en la cabecera (decisión del
+usuario, 2026-12-03).
 
 - Resultado: `docs/manuales/Manual_Liquidacion_de_horas_en_nomina.docx`
   (18 páginas, 16 figuras) y
@@ -391,8 +393,6 @@ manual de otro proyecto: **no se sube al repo** (está sin seguimiento).
     actualiza índice y figuras, guarda y exporta PDF para revisar.
   - Para ver el PDF como imágenes: imagen Docker `poppler` local (Ubuntu +
     poppler-utils, se crea con un Dockerfile de dos líneas).
-- Pendiente de confirmar con el usuario: el número de manual de la cabecera
-  (la plantilla pone «19 · …»; los nuevos no llevan número).
 - Observación de `sale_project_single_project`: si cada plantilla tiene
   etapas propias con el mismo nombre, el proyecto muestra columnas repetidas.
   El manual recomienda compartir etapas; una mejora sería fusionar etapas por
@@ -400,7 +400,7 @@ manual de otro proyecto: **no se sube al repo** (está sin seguimiento).
 
 ## 7. Próximos pasos
 
-1. Confirmar el número de los manuales en la cabecera (§6).
+1. Manuales listos para enviar al cliente, sin número de manual (§6).
 2. `sale_project_single_project`: prueba manual con un pedido de varios
    servicios con plantillas distintas (en la copia del cliente, §2, con sus
    productos reales).
