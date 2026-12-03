@@ -480,7 +480,7 @@ manual de otro proyecto: **no se sube al repo** (está sin seguimiento).
   contenedor (rutas, duplicados, manifests, Python y XML, dependencias de los
   módulos instalados, versiones código/base). En la copia del cliente
   encontró `payment_redsys` duplicado (suelto y dentro de `l10n-spain`).
-- **Revisión del VPS de producción (2026-12-02, Odoo parado):** stack de
+- **Revisión del servidor de pruebas (2026-12-02, Odoo parado; no es producción):** stack de
   Portainer (`aza-odoo-web-1` con `odoo:18.0`, `aza-odoo-db-1` con
   `postgres:15`, red `aza-odoo_default`; sin compose en disco, se usa
   `docker run --volumes-from`, ver la cabecera de `tools/check_addons.py`).
@@ -493,8 +493,9 @@ manual de otro proyecto: **no se sube al repo** (está sin seguimiento).
   que se usa, y en `l10n-spain` 18.0.1.0.2): se deja para otro momento. Los 4
   `stock_picking_section_note*` siguen con `-u` pendiente (ya era así).
 - **Servidor de pruebas** `https://pruebas.azaanimaciones.com` (2026-12-03):
-  copia neutralizada de producción en **otro servidor**; la base también se
-  llama `aza-animaciones`. Ahí prueba el usuario con los manuales. Estado:
+  copia neutralizada de producción en **otro servidor** (es el VPS
+  `debian13-odoo-aza` de la revisión anterior); la base también se llama
+  `aza-animaciones`. Ahí prueba el usuario con los manuales. Estado:
   `sale_project_single_project` y `payroll` instalados; `payroll_timesheet`,
   `hr_timesheet_sheet` y `web_widget_x2many_2d_matrix` en «por instalar»
   porque falta el código del widget (OCA/web 18.0) en ese servidor. Sin
