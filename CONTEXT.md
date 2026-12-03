@@ -139,6 +139,7 @@ Odoo 18.0 Community · Rama `main`, sin remoto configurado.
 | `sale_project_single_project` | Desarrollado en otra sesión | 13/13 tests en verde (§5) |
 | `street_directory` | Ya existía en el repo | Corregido en 18.0.3.1.0 (§8): 6/6 tests en verde |
 | `forcemail_sender`, `sale_brochure`, `stock_return_origin_location` | Ya existían en el repo | No revisados en estas sesiones |
+| `cr_stripe_payment_recurring` | Añadido por el usuario (2026-12-02), igual que la copia de producción (instalado allí, 18.0.1.0.1). Licencia OPL-1, repo privado | 23/26 tests en verde (§8) |
 
 ## 4. `payroll_timesheet`: liquidar horas de partes en nómina
 
@@ -448,3 +449,30 @@ manual de otro proyecto: **no se sube al repo** (está sin seguimiento).
   - No se renombran modelos ni campos técnicos (`af.city`, `x_*`): podría haber
     datos en otra base de producción.
   - Al desplegar, sustituir también la copia suelta por esta versión.
+
+### 8.1 Repo como única fuente de addons propios (2026-12-02)
+
+- El usuario mueve al repo los módulos que estaban sueltos en `extra-addons`
+  y clonará el repo en el servidor (ya añadió su ruta al `odoo.conf` de
+  producción). Al desplegar, **borrar las copias sueltas** de `extra-addons`
+  que ya están en el repo (`cr_stripe_payment_recurring`, `forcemail_sender`,
+  `sale_brochure`, `stock_return_origin_location`, `street_directory`) y el
+  clon antiguo `extra-addons/event-management-addons`, para no tener
+  duplicados.
+- `stock_picking_section_note` **no** va en este repo (decisión del usuario):
+  sigue en su propio repo.
+- Por decisión del usuario, `cr_stripe_payment_recurring` conserva los
+  nombres de cliente de su changelog y de un comentario.
+- Tests de `cr_stripe_payment_recurring` en una base limpia (`generic_coa`,
+  USD): 3 de 26 fallan, por el test o por el entorno de test, no por el
+  comportamiento en producción:
+  - `test_cron_sync`: el cron hace `cr.commit()` salvo si
+    `registry.in_test_mode()`, que en `TransactionCase` es falso. La
+    comprobación habitual es `getattr(threading.current_thread(), "testing",
+    False)`.
+  - `test_start_today_charges_total_with_taxes_n_times`: da por hecho que la
+    moneda es EUR.
+  - `test_branch_customer_is_paid_in_the_branch`: la sucursal creada en el
+    test no puede crear la factura («Any journal item on a receivable account
+    must have a due date…»). Falta ver si es la configuración del test o un
+    fallo real.
