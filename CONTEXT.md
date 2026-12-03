@@ -480,3 +480,16 @@ manual de otro proyecto: **no se sube al repo** (está sin seguimiento).
   contenedor (rutas, duplicados, manifests, Python y XML, dependencias de los
   módulos instalados, versiones código/base). En la copia del cliente
   encontró `payment_redsys` duplicado (suelto y dentro de `l10n-spain`).
+- **Revisión del VPS de producción (2026-12-02, Odoo parado):** stack de
+  Portainer (`aza-odoo-web-1` con `odoo:18.0`, `aza-odoo-db-1` con
+  `postgres:15`, red `aza-odoo_default`; sin compose en disco, se usa
+  `docker run --volumes-from`, ver la cabecera de `tools/check_addons.py`).
+  El repo está clonado en `/odoo/extra-addons/event-management-addons` y en
+  el `addons_path`. Resultado: 218 módulos instalados, ninguno sin código ni
+  en estado pendiente; en producción **no** están instalados `payroll`,
+  `hr_timesheet_sheet` ni `payroll_timesheet` (la instalación a medias de la
+  copia ya no existe allí), y su código tampoco está en el servidor. Único
+  problema: `payment_redsys` duplicado (suelto 18.0.1.0.1, el instalado y el
+  que se usa, y en `l10n-spain` 18.0.1.0.2): se deja para otro momento. Los 4
+  `stock_picking_section_note*` siguen con `-u` pendiente (ya era así).
+
