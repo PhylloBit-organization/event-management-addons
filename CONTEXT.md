@@ -492,4 +492,13 @@ manual de otro proyecto: **no se sube al repo** (está sin seguimiento).
   problema: `payment_redsys` duplicado (suelto 18.0.1.0.1, el instalado y el
   que se usa, y en `l10n-spain` 18.0.1.0.2): se deja para otro momento. Los 4
   `stock_picking_section_note*` siguen con `-u` pendiente (ya era así).
+- **Servidor de pruebas** `https://pruebas.azaanimaciones.com` (2026-12-03):
+  copia neutralizada de producción en **otro servidor**; la base también se
+  llama `aza-animaciones`. Ahí prueba el usuario con los manuales. Estado:
+  `sale_project_single_project` y `payroll` instalados; `payroll_timesheet`,
+  `hr_timesheet_sheet` y `web_widget_x2many_2d_matrix` en «por instalar»
+  porque falta el código del widget (OCA/web 18.0) en ese servidor. Sin
+  estructuras salariales y con 1 contrato en vigor para 8 empleados. Las
+  plantillas de proyecto no comparten etapas («TAREAS/COMPLETADO», «Tarea»,
+  «Tareas»): el proyecto de un pedido mixto tendrá columnas repetidas.
 
