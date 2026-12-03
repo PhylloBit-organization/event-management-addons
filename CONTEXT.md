@@ -502,7 +502,14 @@ manual de otro proyecto: **no se sube al repo** (está sin seguimiento).
   `hr_timesheet_sheet`, el widget, `payroll` y `sale_project_single_project`
   instalados, sin operaciones pendientes; menús y regla en español. Para el
   manual de nómina falta configuración: 0 puestos (roles), 0 hojas de horas,
-  151 líneas de parte, 6 de 8 empleados con usuario. Sin
+  151 líneas de parte, 6 de 8 empleados con usuario.
+  El 2026-12-03 se creó (a petición del usuario) la estructura salarial
+  vacía «Trabajadores por horas» (código HORAS, AZA ANIMACIONES SL., id 1);
+  el usuario añade `PTS_PAY`, contratos y tarifas siguiendo el manual.
+  Etapas de las plantillas: 5 comparten «TAREAS/COMPLETADO» (ids 82/83);
+  «MÁQUINAS DE PERIÓDICOS» usa «Tarea» (97), «PLANTILLA TORO MECÁNICO» usa
+  «Tarea» (96) y «Photocal 360» usa «Tareas» (98). Unificarlas está
+  propuesto, sin hacer. Sin
   estructuras salariales y con 1 contrato en vigor para 8 empleados. Las
   plantillas de proyecto no comparten etapas («TAREAS/COMPLETADO», «Tarea»,
   «Tareas»): el proyecto de un pedido mixto tendrá columnas repetidas.
