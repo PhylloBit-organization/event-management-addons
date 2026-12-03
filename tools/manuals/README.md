@@ -30,7 +30,7 @@ una base de demostración con nombres genéricos.
 2. Word, en Windows:
 
    ```powershell
-   python tools\manuals\build_docx.py <plantilla.docx> payroll_timesheet sale_project_single_project
+   python tools\manuals\build_docx.py docs\Plantilla.docx payroll_timesheet sale_project_single_project
    & tools\manuals\word_export.ps1 docs\manuales\Manual_Liquidacion_de_horas_en_nomina.docx docs\manuales\Manual_Un_proyecto_por_pedido_de_venta.docx
    ```
 
