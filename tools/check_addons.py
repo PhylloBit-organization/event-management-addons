@@ -109,14 +109,15 @@ else:
         import psycopg2
 
         # Like the entrypoint of the official image: the environment
-        # variables HOST, PORT, USER and PASSWORD win over odoo.conf.
+        # variables HOST, PORT, USER and PASSWORD win over odoo.conf, and
+        # default to db:5432 and odoo/odoo.
         env = os.environ
         conn = psycopg2.connect(
             dbname=DB,
-            host=env.get("HOST") or config["db_host"] or None,
-            port=env.get("PORT") or config["db_port"] or None,
-            user=env.get("USER") or config["db_user"] or None,
-            password=env.get("PASSWORD") or config["db_password"] or None,
+            host=env.get("HOST") or config["db_host"] or "db",
+            port=env.get("PORT") or config["db_port"] or 5432,
+            user=env.get("USER") or config["db_user"] or "odoo",
+            password=env.get("PASSWORD") or config["db_password"] or "odoo",
         )
         cur = conn.cursor()
         cur.execute(
