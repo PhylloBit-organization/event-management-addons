@@ -496,9 +496,13 @@ manual de otro proyecto: **no se sube al repo** (está sin seguimiento).
   copia neutralizada de producción en **otro servidor** (es el VPS
   `debian13-odoo-aza` de la revisión anterior); la base también se llama
   `aza-animaciones`. Ahí prueba el usuario con los manuales. Estado:
-  `sale_project_single_project` y `payroll` instalados; `payroll_timesheet`,
-  `hr_timesheet_sheet` y `web_widget_x2many_2d_matrix` en «por instalar»
-  porque falta el código del widget (OCA/web 18.0) en ese servidor. Sin
+  contenedor `aza-test-web-1`, addons en `/aza-test/extra-addons`. El
+  2026-12-03 se copió `web_widget_x2many_2d_matrix` (OCA/web 18.0, 2.1.0) y
+  se terminó la instalación: `payroll_timesheet` 18.0.1.1.1,
+  `hr_timesheet_sheet`, el widget, `payroll` y `sale_project_single_project`
+  instalados, sin operaciones pendientes; menús y regla en español. Para el
+  manual de nómina falta configuración: 0 puestos (roles), 0 hojas de horas,
+  151 líneas de parte, 6 de 8 empleados con usuario. Sin
   estructuras salariales y con 1 contrato en vigor para 8 empleados. Las
   plantillas de proyecto no comparten etapas («TAREAS/COMPLETADO», «Tarea»,
   «Tareas»): el proyecto de un pedido mixto tendrá columnas repetidas.
