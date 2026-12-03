@@ -476,3 +476,7 @@ manual de otro proyecto: **no se sube al repo** (está sin seguimiento).
     test no puede crear la factura («Any journal item on a receivable account
     must have a due date…»). Falta ver si es la configuración del test o un
     fallo real.
+- `tools/check_addons.py`: revisión de solo lectura de los addons dentro del
+  contenedor (rutas, duplicados, manifests, Python y XML, dependencias de los
+  módulos instalados, versiones código/base). En la copia del cliente
+  encontró `payment_redsys` duplicado (suelto y dentro de `l10n-spain`).
