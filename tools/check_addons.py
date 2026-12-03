@@ -1,9 +1,20 @@
 """Read-only integrity check of the Odoo addons (run inside the Odoo container).
 
-Usage, from the folder of docker-compose.yml (the database must be running;
-Odoo does not need to be):
+Usage (the database must be running; Odoo does not need to be):
 
-    docker compose run --rm --no-deps -T -e ODOO_DB=<database>         --entrypoint python3 <odoo service> - < tools/check_addons.py
+* docker compose, from the folder of docker-compose.yml::
+
+    docker compose run --rm --no-deps -T -e ODOO_DB=<database> \
+        --entrypoint python3 <odoo service> - < tools/check_addons.py
+
+* plain docker (e.g. a Portainer stack), with the mounts, network and
+  environment of the stopped Odoo container::
+
+    docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' <odoo> > /tmp/odoo.env
+    docker run --rm -i --volumes-from <odoo> --network <network> \
+        --env-file /tmp/odoo.env -e ODOO_DB=<database> \
+        --entrypoint python3 <image> - < tools/check_addons.py
+    rm /tmp/odoo.env
 
 Reports: missing addons_path entries, duplicated modules, broken manifests,
 Python files that do not compile, XML files that do not parse, missing
@@ -97,12 +108,15 @@ else:
     try:
         import psycopg2
 
+        # Like the entrypoint of the official image: the environment
+        # variables HOST, PORT, USER and PASSWORD win over odoo.conf.
+        env = os.environ
         conn = psycopg2.connect(
             dbname=DB,
-            host=config["db_host"] or None,
-            port=config["db_port"] or None,
-            user=config["db_user"] or None,
-            password=config["db_password"] or None,
+            host=env.get("HOST") or config["db_host"] or None,
+            port=env.get("PORT") or config["db_port"] or None,
+            user=env.get("USER") or config["db_user"] or None,
+            password=env.get("PASSWORD") or config["db_password"] or None,
         )
         cur = conn.cursor()
         cur.execute(
