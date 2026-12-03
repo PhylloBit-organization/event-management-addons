@@ -26,7 +26,7 @@ import os
 import sys
 import xml.etree.ElementTree as ET
 
-CONF = os.environ.get("ODOO_CONF", "/etc/odoo/odoo.conf")
+CONF = os.environ.get("ODOO_CONF") or os.environ.get("ODOO_RC") or "/etc/odoo/odoo.conf"
 DB = os.environ.get("ODOO_DB", "")
 
 from odoo.tools import config  # noqa: E402
