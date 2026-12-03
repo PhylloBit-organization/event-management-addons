@@ -508,8 +508,35 @@ manual de otro proyecto: **no se sube al repo** (está sin seguimiento).
   el usuario añade `PTS_PAY`, contratos y tarifas siguiendo el manual.
   Etapas de las plantillas: 5 comparten «TAREAS/COMPLETADO» (ids 82/83);
   «MÁQUINAS DE PERIÓDICOS» usa «Tarea» (97), «PLANTILLA TORO MECÁNICO» usa
-  «Tarea» (96) y «Photocal 360» usa «Tareas» (98). Unificarlas está
-  propuesto, sin hacer. Sin
+  «Tarea» (96) y «Photocal 360» usa «Tareas» (98).
+
+### 8.2 Etapas de las plantillas de proyecto unificadas (2026-12-03)
+
+Hecho **solo en el servidor de pruebas**, a petición del usuario, para que el
+proyecto de un pedido con servicios de varias plantillas no muestre columnas
+repetidas (ver la limitación de `sale_project_single_project`, §5 y §6).
+
+- Antes: «ALQUILER HINCHABLES», «ALQUILER FOTOMATÓN DE PIE», «ALQUILER
+  REALIDAD VIRTUAL», «ALQUILER JAIMAS 3X3» y «ALQUILER TALLERES» compartían
+  las etapas «TAREAS» (id 82) y «COMPLETADO» (id 83); «PLANTILLA TORO
+  MECÁNICO» (proyecto 44) tenía «Tarea» (96), «MÁQUINAS DE PERIÓDICOS» (45)
+  «Tarea» (97) y «Photocal 360» (46) «Tareas» (98).
+- Cambio en cada una de esas tres plantillas: se añadieron «TAREAS» y
+  «COMPLETADO», todas sus tareas y subtareas (7, 10 y 6) pasaron a «TAREAS»
+  y se quitó su etapa propia de la plantilla.
+- Las etapas 96, 97 y 98 **no se borraron**: siguen en 1, 2 y 4 proyectos ya
+  creados, que no cambian. Solo afecta a los proyectos nuevos.
+- **Para repetirlo en producción** (los ids pueden ser otros): *Proyecto ›
+  Configuración › Proyectos*, abrir la plantilla, en su tablero de tareas
+  añadir las columnas «TAREAS» y «COMPLETADO» existentes, arrastrar las
+  tareas a «TAREAS» y quitar (no borrar) la columna propia; o por RPC:
+  `project.project.write({'type_ids': [(4, TAREAS), (4, COMPLETADO)]})`,
+  `project.task.write({'stage_id': TAREAS})` sobre las tareas de la plantilla
+  y `project.project.write({'type_ids': [(3, etapa_propia)]})`.
+- Regla para plantillas nuevas: usar siempre «TAREAS» y «COMPLETADO».
+- En pruebas, el administrador ya es Responsable de nómina (13 usuarios con
+  ese permiso). No hay puestos de trabajo: el usuario debe crearlos para las
+  tarifas por rol (apartado 7 del manual). Sin
   estructuras salariales y con 1 contrato en vigor para 8 empleados. Las
   plantillas de proyecto no comparten etapas («TAREAS/COMPLETADO», «Tarea»,
   «Tareas»): el proyecto de un pedido mixto tendrá columnas repetidas.
