@@ -166,6 +166,8 @@ prefijo `pts_`.
     esperando *Recalcular tarifa* manual (test 19 y 24).
   - Una nómina creada con el contrato en *Nuevo* queda sin contrato ni
     estructura: hay que crearla de nuevo tras activar el contrato.
+  - Manual en Word actualizado (apartados 5, 9, 10, 14 y preguntas); solo
+    cambió el texto, las capturas son las mismas.
 - Cambios del 2026-12-02 (al hacer los manuales):
   - Las tarifas (`pts_pay_rate`, `pts_hourly_wage`, `pts_default_hourly_rate`,
     `hourly_rate`) llevan `aggregator=None`: las listas agrupadas sumaban

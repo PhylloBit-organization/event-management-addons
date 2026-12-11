@@ -219,8 +219,9 @@ MANUAL = {
         (
             "p",
             "El contrato se busca en la fecha de cada hora, entre los contratos "
-            "**En curso** o **Vencido** de la misma compañía. Si no hay contrato o "
-            "falta la tarifa, la hora queda **Bloqueada**.",
+            "**En curso** o **Vencido** de la misma compañía. Un contrato en "
+            "**Nuevo** no cuenta. Si no hay contrato o falta la tarifa, la hora "
+            "queda **Bloqueada**.",
         ),
         # ------------------------------------------------------------ 6
         ("h1", "Las tarifas del proyecto"),
@@ -326,6 +327,10 @@ MANUAL = {
             ["Motivo del bloqueo", "Qué hacer"],
             [
                 [
+                    "El contrato X sigue en estado Nuevo: pásalo a En curso",
+                    "Abra el contrato y páselo a **En curso**.",
+                ],
+                [
                     "Sin contrato vigente en la fecha de la línea",
                     "Cree o corrija el contrato (fechas, estado, compañía).",
                 ],
@@ -344,9 +349,13 @@ MANUAL = {
             "steps",
             [
                 "Corrija el contrato o el proyecto.",
-                "Vuelva a **Horas bloqueadas**, marque las horas corregidas y pulse "
-                "**Recalcular tarifa** (o **Acciones › Recalcular tarifa**). Solo "
-                "lo puede hacer el **Responsable** de nómina.",
+                "Si va a liquidarlas ya, no hace falta nada más: **Cargar horas "
+                "pendientes** en la nómina (apartado 10) recalcula antes las horas "
+                "bloqueadas del empleado.",
+                "Para recalcular sin nómina, vuelva a **Horas bloqueadas**, marque "
+                "las horas corregidas y pulse **Recalcular tarifa** (o **Acciones › "
+                "Recalcular tarifa**). Solo lo puede hacer el **Responsable** de "
+                "nómina.",
                 "Las horas pasan a **Pendiente**.",
             ],
         ),
@@ -369,8 +378,10 @@ MANUAL = {
                 "**Nuevo**: elija el empleado y el periodo. El contrato y la "
                 "estructura se rellenan solos.",
                 "Pestaña **Horas de partes**: pulse **Cargar horas pendientes**. "
-                "Si el empleado tiene horas bloqueadas, sale un aviso arriba y su "
-                "lista al final de la pestaña: no se pagan hasta corregirlas.",
+                "Antes de cargarlas, recalcula las horas bloqueadas del empleado: "
+                "las que ya tienen contrato y tarifa se cargan también. Si quedan "
+                "horas bloqueadas, sale un aviso arriba y su lista al final de la "
+                "pestaña: no se pagan hasta corregirlas.",
             ],
         ),
         (
@@ -481,7 +492,7 @@ MANUAL = {
                     "Bloqueada",
                     "Aprobar o registrar sin tarifa; horas antiguas al desactivar "
                     "la aprobación",
-                    "Pendiente, con Recalcular tarifa",
+                    "Pendiente, con Recalcular tarifa o al Cargar horas pendientes",
                 ],
                 [
                     "Pendiente",
@@ -569,6 +580,20 @@ MANUAL = {
             "La hoja no está aprobada, las horas no tienen proyecto, son de otra "
             "compañía, posteriores al periodo o ya están en otra nómina abierta del "
             "mismo empleado.",
+        ),
+        (
+            "faq",
+            "He corregido el contrato y la hora sigue bloqueada.",
+            "El bloqueo se fija al aprobar (o registrar) la hora. Pulse Cargar "
+            "horas pendientes en la nómina, o Recalcular tarifa en Horas "
+            "bloqueadas. Las horas que nunca tuvieron tarifa (al instalar o al "
+            "quitar la aprobación) solo se desbloquean con Recalcular tarifa.",
+        ),
+        (
+            "faq",
+            "La nómina no tiene contrato ni estructura.",
+            "Se creó cuando el contrato aún estaba en Nuevo. Pase el contrato a "
+            "En curso y cree la nómina de nuevo.",
         ),
         (
             "faq",
