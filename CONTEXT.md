@@ -522,8 +522,12 @@ usuario, 2026-12-03).
   el usuario añade `PTS_PAY`, contratos y tarifas siguiendo el manual.
   2026-12-11: hay 2 nóminas en espera (SLIP/001 Bruno Hita, SLIP/002 Kevin
   Arteaga, 01–31/12) con líneas bloqueadas porque sus contratos están en
-  *Nuevo*; SLIP/002 no tiene contrato ni estructura. El usuario sube él mismo
-  `payroll_timesheet` 18.0.1.2.0 a pruebas.
+  *Nuevo*; SLIP/002 no tiene contrato ni estructura. El usuario subió
+  `payroll_timesheet` 18.0.1.2.0 a pruebas y se probó (2026-12-11): motivo
+  nuevo en español; contratos de Bruno (id 4) y Kevin (id 5) pasados a *En
+  curso*; SLIP/001 y SLIP/002 canceladas; SLIP/003 (Bruno, 18 h, 252 €) y
+  SLIP/004 (Kevin, 22 h, 242 €) creadas, con horas cargadas y calculadas,
+  **en espera, sin confirmar** (las revisa el usuario).
   Etapas de las plantillas: 5 comparten «TAREAS/COMPLETADO» (ids 82/83);
   «MÁQUINAS DE PERIÓDICOS» usa «Tarea» (97), «PLANTILLA TORO MECÁNICO» usa
   «Tarea» (96) y «Photocal 360» usa «Tareas» (98).
