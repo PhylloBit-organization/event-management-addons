@@ -105,7 +105,8 @@ exige aprobación) se resuelve y congela la tarifa de cada línea con proyecto:
 
 #. Se busca el contrato del empleado vigente en la fecha de la línea (en
    estado *En curso* o *Vencido*) y de la misma compañía que la línea. Si no
-   hay ninguno, la línea queda **bloqueada**.
+   hay ninguno, la línea queda **bloqueada**. Si el contrato existe pero sigue
+   en *Nuevo*, el motivo del bloqueo lo dice.
 #. Si el contrato es *por contrato*, se usa su tarifa por hora. Si es 0, la
    línea queda bloqueada.
 #. Si el contrato es *por proyecto*, se usa la tarifa del proyecto para el rol
@@ -113,8 +114,10 @@ exige aprobación) se resuelve y congela la tarifa de cada línea con proyecto:
    tampoco hay, la línea queda bloqueada.
 
 Un error en una línea no impide aprobar la hoja. Las líneas bloqueadas se
-corrigen añadiendo la tarifa que falta y usando **Recalcular tarifa** (botón de la lista o menú *Acciones*)
-(solo para el responsable de nómina).
+corrigen añadiendo lo que falta y usando **Recalcular tarifa** (botón de la lista o menú *Acciones*,
+solo para el responsable de nómina), o directamente con **Cargar horas
+pendientes** en la nómina, que antes vuelve a calcular las líneas bloqueadas
+con motivo del empleado.
 
 Estados de liquidación
 ----------------------
@@ -136,7 +139,8 @@ Liquidación en la nómina
 ------------------------
 
 #. En la nómina (borrador o en espera), pestaña *Horas de partes*, pulsa
-   **Cargar horas pendientes**. Se seleccionan todas las líneas pendientes del
+   **Cargar horas pendientes**. Primero se recalculan las líneas bloqueadas
+   (con motivo) del empleado. Luego se seleccionan todas las líneas pendientes del
    empleado y de la compañía de la nómina con fecha hasta el final del
    periodo, **incluidas las de periodos anteriores**. Se excluyen las líneas
    ya seleccionadas en otra nómina abierta.

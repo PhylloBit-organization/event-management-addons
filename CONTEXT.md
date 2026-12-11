@@ -135,7 +135,7 @@ Odoo 18.0 Community · Rama `main`, sin remoto configurado.
 
 | Módulo | Origen | Estado |
 | --- | --- | --- |
-| `payroll_timesheet` | Desarrollado en estas sesiones | Funcional, 23/23 tests en verde. Hay decisiones abiertas (§4.7) |
+| `payroll_timesheet` | Desarrollado en estas sesiones | Funcional, 25/25 tests en verde. Hay decisiones abiertas (§4.7) |
 | `sale_project_single_project` | Desarrollado en otra sesión | 13/13 tests en verde (§5) |
 | `street_directory` | Ya existía en el repo | Corregido en 18.0.3.1.0 (§8): 6/6 tests en verde |
 | `forcemail_sender`, `sale_brochure`, `stock_return_origin_location` | Ya existían en el repo | No revisados en estas sesiones |
@@ -151,9 +151,21 @@ prefijo `pts_`.
 
 ### 4.1 Estado
 
-- Versión `18.0.1.1.1`. Instala y actualiza (`-i`/`-u`) sin avisos y con
+- Versión `18.0.1.2.0`. Instala y actualiza (`-i`/`-u`) sin avisos y con
   `es_ES` cargado.
-- 23 tests, todos en verde.
+- 25 tests, todos en verde.
+- Cambios del 2026-12-11 (el usuario no lograba liquidar en pruebas: los
+  contratos de Kevin Arteaga y Bruno Hita estaban en *Nuevo*, las líneas se
+  bloquearon al aprobar las hojas con «Sin contrato vigente» y no se
+  recalculaban solas):
+  - Si hay un contrato en *Nuevo* en la fecha, el motivo lo dice («El contrato
+    X sigue en estado Nuevo: pásalo a En curso»).
+  - *Cargar horas pendientes* recalcula antes las líneas bloqueadas **con
+    motivo** del empleado (`_pts_retry_blocked_lines`). Las nunca congeladas
+    (sin motivo, p. ej. anteriores a desactivar la aprobación) siguen
+    esperando *Recalcular tarifa* manual (test 19 y 24).
+  - Una nómina creada con el contrato en *Nuevo* queda sin contrato ni
+    estructura: hay que crearla de nuevo tras activar el contrato.
 - Cambios del 2026-12-02 (al hacer los manuales):
   - Las tarifas (`pts_pay_rate`, `pts_hourly_wage`, `pts_default_hourly_rate`,
     `hourly_rate`) llevan `aggregator=None`: las listas agrupadas sumaban
@@ -206,7 +218,7 @@ prefijo `pts_`.
 - **Resolución de la tarifa** (`_pts_resolve_pay_rate`): contrato vigente
   (en curso o vencido) de la compañía de la línea → tarifa del contrato, o
   tarifa del proyecto por rol, o tarifa general del proyecto → si no hay,
-  bloqueada con motivo.
+  bloqueada con motivo (distingue contrato en *Nuevo* de sin contrato).
 - **Ajuste por compañía** `pts_require_sheet_approval` (*Liquidar solo partes
   aprobados*, activado por defecto):
   - Activado: la tarifa se congela al aprobar la hoja de `hr_timesheet_sheet`
@@ -506,6 +518,10 @@ usuario, 2026-12-03).
   El 2026-12-03 se creó (a petición del usuario) la estructura salarial
   vacía «Trabajadores por horas» (código HORAS, AZA ANIMACIONES SL., id 1);
   el usuario añade `PTS_PAY`, contratos y tarifas siguiendo el manual.
+  2026-12-11: hay 2 nóminas en espera (SLIP/001 Bruno Hita, SLIP/002 Kevin
+  Arteaga, 01–31/12) con líneas bloqueadas porque sus contratos están en
+  *Nuevo*; SLIP/002 no tiene contrato ni estructura. El usuario sube él mismo
+  `payroll_timesheet` 18.0.1.2.0 a pruebas.
   Etapas de las plantillas: 5 comparten «TAREAS/COMPLETADO» (ids 82/83);
   «MÁQUINAS DE PERIÓDICOS» usa «Tarea» (97), «PLANTILLA TORO MECÁNICO» usa
   «Tarea» (96) y «Photocal 360» usa «Tareas» (98).

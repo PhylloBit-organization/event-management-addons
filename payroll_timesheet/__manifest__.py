@@ -2,7 +2,7 @@
     "name": "Payroll Timesheet Settlement",
     "summary": "Settle approved timesheet hours in OCA payroll payslips "
     "with contract or project/role hourly rates and pending-hours control",
-    "version": "18.0.1.1.1",
+    "version": "18.0.1.2.0",
     "category": "Payroll",
     "license": "LGPL-3",
     "author": "andressmmc",

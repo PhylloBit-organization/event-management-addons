@@ -121,12 +121,16 @@ class AccountAnalyticLine(models.Model):
     # ------------------------------------------------------------------
     # Rate resolution and freezing
     # ------------------------------------------------------------------
-    def _pts_get_contract(self):
+    def _pts_get_contract(self, states=("open", "close")):
         """Return the employee contract running on the line date, restricted
-        to the company of the line."""
+        to the company of the line.
+
+        :param states: contract states to look for; by default running or
+            expired contracts, the only ones that give a pay rate.
+        """
         self.ensure_one()
         contracts = self.employee_id._get_contracts(
-            self.date, self.date, states=["open", "close"]
+            self.date, self.date, states=list(states)
         )
         return contracts.filtered(lambda c: c.company_id == self.company_id)[:1]
 
@@ -142,6 +146,16 @@ class AccountAnalyticLine(models.Model):
         _ = self.env._
         contract = self._pts_get_contract()
         if not contract:
+            draft = self._pts_get_contract(states=["draft"])
+            if draft:
+                return (
+                    0.0,
+                    False,
+                    _(
+                        "Contract %(contract)s is still New: set it to Running",
+                        contract=draft.display_name,
+                    ),
+                )
             return 0.0, False, _("No running contract on the line date")
         if contract.pts_rate_source == "contract":
             if contract.pts_hourly_wage <= 0:

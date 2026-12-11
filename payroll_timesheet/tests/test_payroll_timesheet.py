@@ -539,3 +539,35 @@ class TestPayrollTimesheet(TransactionCase):
         payslip.compute_sheet()
         line = payslip.line_ids.filtered(lambda line: line.code == "PTS_PAY")
         self.assertEqual(line.name, "Horas de partes")
+
+    def test_23_new_contract_reason_and_retry_on_load(self):
+        employee = self._create_employee("New Contract Staff", self.company_a)
+        contract = self._create_contract(employee, self.company_a, "contract", 11.0)
+        contract.state = "draft"
+        _sheet, lines = self._approved_lines(
+            employee,
+            self.project_a,
+            [(date(2025, 3, 3), 6.0), (date(2025, 3, 4), 10.0)],
+        )
+        self.assertEqual(set(lines.mapped("pts_payroll_state")), {"blocked"})
+        for reason in lines.mapped("pts_block_reason"):
+            self.assertIn(contract.display_name, reason)
+            self.assertIn("New", reason)
+        # Fixing the contract is enough: loading the hours retries the lines.
+        contract.state = "open"
+        payslip = self._payslip(employee, date(2025, 3, 1), date(2025, 3, 31))
+        payslip.action_pts_load_pending_hours()
+        self.assertEqual(payslip.pts_timesheet_line_ids, lines)
+        self.assertEqual(payslip.pts_timesheet_amount, 176.0)
+        self.assertFalse(payslip.pts_blocked_line_ids)
+        self.assertFalse(any(lines.mapped("pts_block_reason")))
+
+    def test_24_load_does_not_retry_never_frozen_lines(self):
+        line = self._line(self.emp_contract, self.project_a, date(2025, 3, 3), 4.0)
+        self.company_a.pts_require_sheet_approval = False
+        self.assertEqual(line.pts_payroll_state, "blocked")
+        self.assertFalse(line.pts_block_reason)
+        payslip = self._payslip(self.emp_contract, date(2025, 3, 1), date(2025, 3, 31))
+        payslip.action_pts_load_pending_hours()
+        self.assertFalse(payslip.pts_timesheet_line_ids)
+        self.assertEqual(line.pts_payroll_state, "blocked")

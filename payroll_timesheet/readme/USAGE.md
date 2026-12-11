@@ -126,15 +126,20 @@ cuentan para nómina.
      tarifas.
 4. **Revisa las bloqueadas** en *Nómina > Horas de partes > Horas bloqueadas*.
    La columna *Motivo del bloqueo* dice qué falta:
+   - *El contrato X sigue en estado Nuevo: pásalo a En curso* → abre el
+     contrato y cámbialo a *En curso*. Un contrato en *Nuevo* no cuenta.
    - *Sin contrato vigente en la fecha de la línea* → crea o corrige el
-     contrato.
+     contrato (fechas y compañía).
    - *El contrato no tiene tarifa por hora* → rellena la *Tarifa bruta por
      hora* del contrato.
    - *El proyecto X no tiene tarifa para el rol Y* → añade la tarifa del rol o
      la tarifa general en el proyecto.
-5. **Recalcula.** Marca las líneas corregidas y pulsa **Recalcular tarifa** en
-   la cabecera de la lista (o *Acciones > Recalcular tarifa*). Solo lo puede
-   hacer el *Responsable* de nómina; sirve para líneas bloqueadas y pendientes.
+5. **Recalcula.** No hace falta si vas a liquidar ya: *Cargar horas
+   pendientes* en la nómina vuelve a calcular antes las líneas bloqueadas del
+   empleado. Para recalcular sin nómina, marca las líneas corregidas y pulsa
+   **Recalcular tarifa** en la cabecera de la lista (o *Acciones > Recalcular
+   tarifa*). Solo lo puede hacer el *Responsable* de nómina; sirve para líneas
+   bloqueadas y pendientes.
 
 Una línea con tarifa congelada no se puede editar ni borrar (fecha, horas,
 empleado, proyecto, tarea ni rol). Para corregirla, abre la hoja aprobada y
@@ -151,8 +156,10 @@ hasta el final del periodo, incluidas las de meses anteriores.
 1. *Nómina > Nóminas del empleado > Nuevo*: elige empleado y periodo. El
    contrato y la estructura se rellenan solos.
 2. Pestaña **Horas de partes** > **Cargar horas pendientes** (en *Borrador* o
-   *En espera*). Se excluyen las líneas ya seleccionadas en otra nómina abierta
-   del mismo empleado. También puedes añadir líneas pendientes a mano.
+   *En espera*). Antes vuelve a calcular las líneas bloqueadas del empleado
+   (por si ya corregiste el contrato o la tarifa) y las que se desbloquean
+   entran también. Se excluyen las líneas ya seleccionadas en otra nómina
+   abierta del mismo empleado. También puedes añadir líneas pendientes a mano.
 3. ¿Liquidación parcial? Quita de la lista las líneas que no quieras pagar
    ahora; siguen pendientes para otra nómina. Debajo ves el total de horas e
    importe.
@@ -213,7 +220,8 @@ corrija la tarifa.
 | No encuentro la regla «Horas de partes» | Sin traducciones cargadas se llama *Timesheet hours*; o buscas en la estructura, que solo lista sus reglas | Busca `PTS_PAY` en *Nómina > Configuración > Reglas salariales* o en *Añadir una línea* de la estructura |
 | Menús y campos en inglés | El español no está instalado o no se cargaron las traducciones del módulo | Añade el español en *Ajustes*, sección *Idiomas*, y actualiza las traducciones |
 | La nómina carga horas pero el total no sube | `PTS_PAY` no está en la estructura salarial del contrato | Añádela a la estructura y pulsa *Calcular hoja* |
-| Línea *Bloqueada* | Falta tarifa en el contrato o el proyecto, o no hay contrato vigente en esa fecha y compañía | Corrige según el *Motivo del bloqueo* y usa **Recalcular tarifa** |
+| Línea *Bloqueada* | Falta tarifa en el contrato o el proyecto, el contrato sigue en *Nuevo*, o no hay contrato vigente en esa fecha y compañía | Corrige según el *Motivo del bloqueo* y pulsa *Cargar horas pendientes* en la nómina (o **Recalcular tarifa**) |
+| La nómina no tiene contrato ni estructura | Se creó cuando el contrato aún estaba en *Nuevo* | Pasa el contrato a *En curso*, cancela esa nómina y crea otra |
 | *Cargar horas pendientes* no trae nada | Hoja no aprobada, líneas sin proyecto, de otra compañía, posteriores al periodo o ya en otra nómina abierta | Aprueba la hoja o revisa la otra nómina del empleado |
 | No veo la columna *Rol* | Es una columna opcional | Actívala en el selector de columnas de la lista |
 | No veo la pestaña *Tarifas de personal* o no puedo editarla | Verla requiere grupo de nómina; editarla, *Responsable* | Ajusta el grupo en *Ajustes > Usuarios y compañías > Usuarios* |

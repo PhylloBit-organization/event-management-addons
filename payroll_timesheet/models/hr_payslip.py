@@ -129,6 +129,25 @@ class HrPayslip(models.Model):
             order="date, id",
         )
 
+    def _pts_retry_blocked_lines(self):
+        """Resolve again the rate of the blocked lines of the payslip employee,
+        so that fixing a contract or a project rate is enough before loading.
+
+        Only lines whose rate resolution already failed (with a blocking
+        reason) are retried. Lines never frozen, e.g. recorded before the
+        sheet approval was made optional, still wait for a manual recompute.
+        """
+        self.ensure_one()
+        blocked = self.env["account.analytic.line"].search(
+            self._pts_lines_base_domain()
+            + [
+                ("pts_payroll_state", "=", "blocked"),
+                ("pts_block_reason", "!=", False),
+            ]
+        )
+        blocked._pts_freeze_pay_rate()
+        return True
+
     def _pts_load_pending_hours(self):
         for payslip in self:
             if payslip.state not in OPEN_STATES:
@@ -140,6 +159,7 @@ class HrPayslip(models.Model):
                 )
             if not payslip.employee_id or not payslip.date_to:
                 continue
+            payslip._pts_retry_blocked_lines()
             payslip.pts_timesheet_line_ids = [
                 fields.Command.set(payslip._pts_get_pending_lines().ids)
             ]

@@ -215,6 +215,12 @@ msgstr "Cargar horas pendientes"
 #. module: payroll_timesheet
 #. odoo-python
 #: code:addons/payroll_timesheet/models/account_analytic_line.py:0
+msgid "Contract %(contract)s is still New: set it to Running"
+msgstr "El contrato %(contract)s sigue en estado Nuevo: pásalo a En curso"
+
+#. module: payroll_timesheet
+#. odoo-python
+#: code:addons/payroll_timesheet/models/account_analytic_line.py:0
 msgid "No running contract on the line date"
 msgstr "Sin contrato vigente en la fecha de la línea"
 
