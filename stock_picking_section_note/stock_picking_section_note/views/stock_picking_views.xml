@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Guiovany Abril
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="view_picking_form" model="ir.ui.view">
+        <field name="name">stock.picking.form.section.note</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form" />
+        <field name="arch" type="xml">
+            <!-- Same list as the products, rendered with full-width section and note rows. -->
+            <xpath expr="//field[@name='move_ids_without_package']" position="attributes">
+                <attribute name="widget">stock_move_section_one2many</attribute>
+            </xpath>
+            <xpath expr="//field[@name='move_ids_without_package']/list" position="attributes">
+                <!-- Sections and notes are cancelled moves: do not grey them out. -->
+                <attribute name="decoration-muted">scrapped == True or (state == 'cancel' and not display_type) or (state == 'done' and is_locked == True)</attribute>
+            </xpath>
+            <xpath expr="//field[@name='move_ids_without_package']/list/field[@name='company_id']" position="before">
+                <control>
+                    <create name="add_product_control" string="Añadir un producto" />
+                    <create
+                        name="add_section_control"
+                        string="Añadir una sección"
+                        context="{'default_display_type': 'line_section'}"
+                    />
+                    <create
+                        name="add_note_control"
+                        string="Añadir una nota"
+                        context="{'default_display_type': 'line_note'}"
+                    />
+                </control>
+                <field name="sequence" widget="handle" />
+                <field name="display_type" column_invisible="True" />
+            </xpath>
+            <xpath expr="//field[@name='move_ids_without_package']/list/field[@name='product_id']" position="attributes">
+                <attribute name="required">not display_type</attribute>
+                <!-- The description of the order line below the product, as on the order. -->
+                <attribute name="widget">stock_move_product_description</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

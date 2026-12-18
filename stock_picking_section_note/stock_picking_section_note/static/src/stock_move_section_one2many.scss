@@ -1,0 +1,45 @@
+// Copyright 2026 Guiovany Abril
+// License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+
+// Sections read as headings of the products below them; notes as quiet asides.
+// Only Bootstrap variables, which every backend bundle (light and dark) defines.
+.o_spsn_moves {
+    .o_list_table tr.o_spsn_row > td.o_data_cell {
+        color: $gray-900;
+    }
+
+    .o_list_table tr.o_is_line_section {
+        background-color: $gray-100;
+
+        > td.o_data_cell {
+            font-weight: $font-weight-bold;
+            letter-spacing: 0.01em;
+            border-top: 1px solid $gray-300;
+            // «Campaña / Día 11 / Lugar…»: one line each, as on the order.
+            white-space: pre-wrap !important;
+        }
+
+        // One accent bar at the start of the row (on every cell it showed twice:
+        // next to the drag handle and next to the text).
+        > td:first-child {
+            box-shadow: inset 3px 0 0 $primary;
+        }
+    }
+
+    .o_list_table tr.o_is_line_note > td.o_data_cell {
+        font-style: italic;
+        color: $gray-700;
+        white-space: pre-wrap !important;
+    }
+
+    // Description of the product below its name (stock_move_product_description):
+    // the lines after the first <br>, or below the input while editing.
+    .o_list_table td[name="product_id"] {
+        .o_field_many2one br ~ span,
+        .o_field_many2one_extra span {
+            font-style: italic;
+            font-weight: normal;
+            color: $gray-700;
+        }
+    }
+}

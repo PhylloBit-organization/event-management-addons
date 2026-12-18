@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Copyright 2026 Guiovany Abril
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <!-- One section or note row, across the whole table. -->
+    <template id="report_delivery_display_row">
+        <tr
+            t-att-class="'o_line_section fw-bold' if move.display_type == 'line_section' else 'o_line_note fst-italic'"
+            name="tr_display_row"
+        >
+            <td colspan="99" name="td_display_row">
+                <span t-field="move.name" t-options="{'widget': 'text'}" />
+            </td>
+        </tr>
+    </template>
+
+    <template id="report_delivery_document" inherit_id="stock.report_delivery_document">
+        <!-- Pending transfers: the same rows as stock, with their sections and notes. -->
+        <xpath expr="//table[@name='stock_move_table']//t[@t-set='lines']" position="attributes">
+            <attribute name="t-value">o._get_delivery_slip_rows()</attribute>
+        </xpath>
+        <xpath expr="//table[@name='stock_move_table']/tbody/tr" position="attributes">
+            <attribute name="t-foreach" />
+            <attribute name="t-as" />
+        </xpath>
+        <xpath expr="//table[@name='stock_move_table']/tbody/tr" position="replace">
+            <t t-foreach="lines" t-as="move">
+                <t t-if="move.display_type" t-call="stock_picking_section_note.report_delivery_display_row" />
+                <t t-else="">$0</t>
+            </t>
+        </xpath>
+
+        <!-- Done transfers: stock groups the move lines by product (or package),
+             which would lose the sections. With sections and no packages, print
+             each move in order instead, with the same rows as stock. -->
+        <xpath expr="//table[@name='stock_move_line_table']" position="attributes">
+            <attribute name="t-elif">o.move_line_ids and o.state == 'done' and not o._has_display_moves_to_print()</attribute>
+        </xpath>
+        <xpath expr="//table[@name='stock_move_line_table']" position="after">
+            <table
+                class="table table-borderless mt48"
+                t-elif="o.move_line_ids and o.state == 'done'"
+                name="stock_move_line_section_table"
+            >
+                <t t-set="has_serial_number" t-value="False" />
+                <t
+                    t-set="has_serial_number"
+                    t-value="o.move_line_ids.mapped('lot_id')"
+                    groups="stock.group_lot_on_delivery_slip"
+                />
+                <thead>
+                    <tr>
+                        <th name="th_sml_product">Producto</th>
+                        <th name="th_sml_qty_ordered" class="text-center" t-if="not has_serial_number">Pedido</th>
+                        <th name="lot_serial" t-else="">Lote/Número de serie</th>
+                        <th name="th_sml_quantity" class="text-center">Entregado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <t t-foreach="o._get_delivery_slip_rows(done=True)" t-as="move">
+                        <t t-if="move.display_type" t-call="stock_picking_section_note.report_delivery_display_row" />
+                        <t t-elif="has_serial_number">
+                            <tr t-foreach="move.move_line_ids" t-as="move_line">
+                                <t t-call="stock.stock_report_delivery_has_serial_move_line" />
+                            </tr>
+                        </t>
+                        <t t-else="">
+                            <t
+                                t-set="aggregated_lines"
+                                t-value="move.move_line_ids._get_aggregated_product_quantities()"
+                            />
+                            <t t-call="stock.stock_report_delivery_aggregated_move_lines" />
+                        </t>
+                    </t>
+                </tbody>
+            </table>
+        </xpath>
+    </template>
+</odoo>

@@ -1,0 +1,891 @@
+diff --git a/stock_picking_section_note/__manifest__.py b/stock_picking_section_note/__manifest__.py
+index f3eaaa7..dace7d9 100644
+--- a/stock_picking_section_note/__manifest__.py
++++ b/stock_picking_section_note/__manifest__.py
+@@ -4,7 +4,7 @@
+     "name": "Secciones y notas en albaranes",
+     "summary": "Secciones y notas entre los productos de entregas, recepciones y "
+     "transferencias internas, en pantalla y en el albarán PDF, sin tocar el stock",
+-    "version": "18.0.1.0.0",
++    "version": "18.0.1.0.1",
+     "category": "Inventory/Inventory",
+     "license": "LGPL-3",
+     "author": "Guiovany Abril",
+diff --git a/stock_picking_section_note/migrations/18.0.1.0.1/post-migration.py b/stock_picking_section_note/migrations/18.0.1.0.1/post-migration.py
+new file mode 100644
+index 0000000..562c16e
+--- /dev/null
++++ b/stock_picking_section_note/migrations/18.0.1.0.1/post-migration.py
+@@ -0,0 +1,27 @@
++# Copyright 2026 Guiovany Abril
++# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
++"""Clean the sections and notes created by 18.0.1.0.0.
++
++No column changes. Rows added to a confirmed transfer (by hand, from a sale or
++purchase order, or in a backorder) were saved with ``additional = True``, which
++makes every save of the transfer confirm it again and run the scheduler. Put
++them back to the values they must always have.
++"""
++
++import logging
++
++_logger = logging.getLogger(__name__)
++
++
++def migrate(cr, version):
++    cr.execute(
++        """
++        UPDATE stock_move
++           SET additional = FALSE,
++               picked = FALSE,
++               state = 'cancel'
++         WHERE display_type IS NOT NULL
++           AND (additional OR picked OR state != 'cancel')
++        """
++    )
++    _logger.info("stock_picking_section_note: %s section/note rows cleaned", cr.rowcount)
+diff --git a/stock_picking_section_note/models/stock_move.py b/stock_picking_section_note/models/stock_move.py
+index b5c62d0..9c14903 100644
+--- a/stock_picking_section_note/models/stock_move.py
++++ b/stock_picking_section_note/models/stock_move.py
+@@ -67,6 +67,18 @@ class StockMove(models.Model):
+     def _without_display(self):
+         return self.filtered(lambda move: not move.display_type)
+ 
++    def _unlink_display_moves(self):
++        """Remove mirrored sections and notes.
++
++        Only stock, sale and purchase managers may delete stock moves, while a
++        salesperson or a buyer can edit (and delete) the sections of a
++        confirmed order: the mirrored rows hold no stock data, so they are
++        removed as superuser. Product moves are never touched here.
++        """
++        display = self.filtered("display_type")
++        if display:
++            display.sudo().unlink()
++
+     @api.model
+     def _get_display_uom(self):
+         return self.env.ref("uom.product_uom_unit")
+@@ -97,10 +109,18 @@ class StockMove(models.Model):
+             for vals in vals_list
+         ]
+         moves = super().create(vals_list)
+-        # stock.move.create() marks every move of a done transfer as done.
+-        forced = moves.filtered(lambda move: move.display_type and move.state != "cancel")
++        # stock.move.create() marks every move of a done transfer as done, and
++        # the defaults of stock.move flag any move added to a confirmed transfer
++        # as ``additional`` (which makes each save of the transfer confirm it
++        # again and run the scheduler): both are added after our values.
++        forced = moves.filtered(
++            lambda move: move.display_type
++            and (move.state != "cancel" or move.picked or move.additional)
++        )
+         if forced:
+-            super(StockMove, forced).write({"state": "cancel", "picked": False})
++            super(StockMove, forced).write(
++                {"state": "cancel", "picked": False, "additional": False}
++            )
+         return moves
+ 
+     def write(self, vals):
+diff --git a/stock_picking_section_note/models/stock_picking.py b/stock_picking_section_note/models/stock_picking.py
+index 360cf8a..23ac73a 100644
+--- a/stock_picking_section_note/models/stock_picking.py
++++ b/stock_picking_section_note/models/stock_picking.py
+@@ -4,11 +4,99 @@
+ from collections import defaultdict
+ 
+ from odoo import api, models
++from odoo.tools import float_compare
++from odoo.tools.misc import format_date
++from odoo.tools.translate import get_translation
+ 
+ 
+ class StockPicking(models.Model):
+     _inherit = "stock.picking"
+ 
++    def _has_display_move(self):
++        self.ensure_one()
++        return any(move.display_type for move in self.move_ids)
++
++    # Availability ----------------------------------------------------------
++
++    def _compute_products_availability(self):
++        """Stock compares every move with ``move.product_id.uom_id.rounding``,
++        which is 0.0 without a product: ``float_compare`` then raises
++        "precision_rounding must be positive". The value cannot be filtered
++        before the core loop, so the transfers with sections or notes get the
++        same computation on their product moves only.
++        """
++        with_display = self.filtered(lambda picking: picking._has_display_move())
++        super(StockPicking, self - with_display)._compute_products_availability()
++        if not with_display:
++            return
++
++        def term(source, *args):
++            # The texts are the ones of stock, translated by stock.
++            return get_translation("stock", self.env.lang or "en_US", source, args)
++
++        pickings = with_display.filtered(
++            lambda picking: picking.state in ("waiting", "confirmed", "assigned")
++            and picking.picking_type_code == "outgoing"
++        )
++        pickings.products_availability_state = "available"
++        pickings.products_availability = term("Available")
++        others = with_display - pickings
++        others.products_availability = False
++        others.products_availability_state = False
++
++        all_moves = pickings.move_ids._without_display()
++        all_moves._fields["forecast_availability"].compute_value(all_moves)
++        for picking in pickings:
++            moves = picking.move_ids._without_display()
++            if any(
++                float_compare(
++                    move.forecast_availability,
++                    0 if move.state == "draft" else move.product_qty,
++                    precision_rounding=move.product_id.uom_id.rounding,
++                )
++                == -1
++                for move in moves
++            ):
++                picking.products_availability = term("Not Available")
++                picking.products_availability_state = "late"
++            else:
++                forecast_date = max(
++                    moves.filtered("forecast_expected_date").mapped("forecast_expected_date"),
++                    default=False,
++                )
++                if forecast_date:
++                    picking.products_availability = term(
++                        "Exp %s", format_date(self.env, forecast_date)
++                    )
++                    picking.products_availability_state = (
++                        "late"
++                        if picking.scheduled_date and picking.scheduled_date < forecast_date
++                        else "expected"
++                    )
++
++    def _compute_has_tracking(self):
++        """A move without product has ``has_tracking = False``, which stock reads
++        as "tracked" (``!= 'none'``)."""
++        result = super()._compute_has_tracking()
++        for picking in self.filtered(lambda picking: picking.has_tracking):
++            if picking._has_display_move():
++                picking.has_tracking = any(
++                    move.has_tracking != "none" for move in picking.move_ids._without_display()
++                )
++        return result
++
++    def _compute_show_check_availability(self):
++        """Sections and notes are never picked: they must not keep the "Check
++        availability" button when every product is already picked."""
++        result = super()._compute_show_check_availability()
++        for picking in self.filtered("show_check_availability"):
++            products = picking.move_ids._without_display()
++            if picking._has_display_move() and products and all(
++                move.picked for move in products
++            ):
++                picking.show_check_availability = False
++        return result
++
+     # State -----------------------------------------------------------------
+ 
+     def _compute_state(self):
+@@ -32,6 +120,15 @@ class StockPicking(models.Model):
+                 picking.state = "done"
+         return result
+ 
++    def action_cancel(self):
++        result = super().action_cancel()
++        # Stock only forces the state of transfers without moves; one with
++        # nothing but sections and notes would stay in draft.
++        self.filtered(
++            lambda picking: picking.move_ids and not picking.move_ids._without_display()
++        ).state = "cancel"
++        return result
++
+     # Structure -------------------------------------------------------------
+ 
+     @api.model
+@@ -67,6 +164,14 @@ class StockPicking(models.Model):
+     # Backorders ------------------------------------------------------------
+ 
+     def _create_backorder(self, backorder_moves=None):
++        if backorder_moves:
++            # "Split" passes every move with no quantity, sections and notes
++            # included: they would all leave the original transfer. They are
++            # copied below, by product, like for any backorder.
++            products = backorder_moves._without_display()
++            if not products:
++                return self.browse()
++            backorder_moves = products
+         backorders = super()._create_backorder(backorder_moves=backorder_moves)
+         for backorder in backorders:
+             backorder.backorder_id._copy_display_moves_to(backorder)
+@@ -186,7 +291,7 @@ class StockPicking(models.Model):
+             for line_id, moves in linked.items():
+                 stale |= moves if line_id not in wanted else moves[1:]
+             if stale:
+-                stale.unlink()
++                stale._unlink_display_moves()
+             if created:
+                 rest = picking.move_ids - plan
+                 for position, move in enumerate(plan | rest, start=1):
+diff --git a/stock_picking_section_note/readme/DESCRIPTION.md b/stock_picking_section_note/readme/DESCRIPTION.md
+index 087e801..e0f9e0e 100644
+--- a/stock_picking_section_note/readme/DESCRIPTION.md
++++ b/stock_picking_section_note/readme/DESCRIPTION.md
+@@ -13,7 +13,8 @@ transferencias internas), como en los pedidos de venta.
+   cambian el estado del albarán.
+ - **Entregas parciales:** el pendiente se lleva las secciones (y sus notas) de
+   los productos que pasan a él; el albarán original las conserva.
+-- Al desinstalar se borran estas filas (no tienen producto).
++- **Al desinstalar se borran estas filas** (no tienen producto), también las de
++  albaranes hechos. Para actualizar el módulo usa `-u`; no lo desinstales.
+ 
+ Módulos puente, que se instalan solos si está el módulo correspondiente:
+ 
+diff --git a/stock_picking_section_note/readme/HISTORY.md b/stock_picking_section_note/readme/HISTORY.md
+new file mode 100644
+index 0000000..ff9860d
+--- /dev/null
++++ b/stock_picking_section_note/readme/HISTORY.md
+@@ -0,0 +1,13 @@
++## 18.0.1.0.1
++
++- Corrige «precision_rounding must be positive, got 0.0» al abrir una entrega
++  confirmada con secciones o notas (`products_availability`).
++- «Dividir» un albarán ya no se lleva todas las secciones al nuevo albarán.
++- Un albarán solo con secciones y notas se puede cancelar.
++- El botón «Comprobar disponibilidad» y el indicador de trazabilidad ya no
++  cuentan las secciones y notas.
++- Las secciones añadidas a un albarán confirmado ya no quedan como
++  «adicionales» (cada guardado volvía a confirmar el albarán y lanzaba el
++  planificador). Script de migración que limpia las filas existentes.
++- Un comercial o comprador sin permiso de borrar movimientos de stock puede
++  borrar las secciones de un pedido confirmado.
+diff --git a/stock_picking_section_note/tests/common.py b/stock_picking_section_note/tests/common.py
+index ff0cfc0..6296c98 100644
+--- a/stock_picking_section_note/tests/common.py
++++ b/stock_picking_section_note/tests/common.py
+@@ -57,6 +57,30 @@ class SectionNoteCommon(TransactionCase):
+         self.env["stock.move"].create(vals_list)
+         return picking
+ 
++    def _without_display_rows(self, rows):
++        """The same transfer as ``_picking(rows)``, without its sections and notes."""
++        return self._picking([row for row in rows if row[0] not in (SECTION, NOTE)])
++
++    @staticmethod
++    def _availability(picking):
++        """What the transfer form and list read when they open a transfer."""
++        picking.invalidate_recordset(
++            ["products_availability", "products_availability_state", "show_check_availability"]
++        )
++        return picking.read(
++            [
++                "state",
++                "products_availability",
++                "products_availability_state",
++                "show_check_availability",
++                "has_tracking",
++            ]
++        )[0]
++
++    def _assert_same_availability(self, picking, twin):
++        expected = dict(self._availability(twin), id=picking.id)
++        self.assertEqual(self._availability(picking), expected)
++
+     @staticmethod
+     def _display(picking):
+         return picking.move_ids.filtered("display_type").sorted("sequence")
+diff --git a/stock_picking_section_note/tests/test_stock_picking_section_note.py b/stock_picking_section_note/tests/test_stock_picking_section_note.py
+index 99339b5..3c36c21 100644
+--- a/stock_picking_section_note/tests/test_stock_picking_section_note.py
++++ b/stock_picking_section_note/tests/test_stock_picking_section_note.py
+@@ -68,6 +68,73 @@ class TestStockPickingSectionNote(SectionNoteCommon):
+         self.assertEqual(note.state, "cancel")
+         self.assertEqual(picking.state, "done")
+ 
++    def test_display_rows_added_to_a_confirmed_transfer_are_not_additional(self):
++        picking = self._delivery()
++        picking.action_confirm()
++        note = self.env["stock.move"].create(
++            picking._prepare_display_move_vals(NOTE, "Llamar al llegar")
++        )
++        self.assertEqual(note.state, "cancel")
++        self.assertFalse(note.additional)
++        self.assertFalse(note.picked)
++
++    def test_transfer_with_only_display_rows_can_be_cancelled(self):
++        picking = self._picking([(SECTION, "Zona infantil"), (NOTE, "Sin productos aún")])
++        picking.action_cancel()
++        self.assertEqual(picking.state, "cancel")
++
++    # Availability (production error) -------------------------------------------
++
++    def _rows(self):
++        return [
++            (NOTE, "Entregar antes de las 9:00"),
++            (SECTION, "Zona infantil"),
++            (self.chair, 5),
++            (NOTE, "Montar junto al escenario"),
++            (SECTION, "Zona comedor"),
++            (self.table, 3),
++        ]
++
++    def test_availability_with_display_rows(self):
++        """Opening a confirmed delivery read products_availability, which raised
++        "precision_rounding must be positive, got 0.0"."""
++        picking = self._picking(self._rows())
++        twin = self._without_display_rows(self._rows())
++        for step in ("action_confirm", "action_assign"):
++            getattr(picking, step)()
++            getattr(twin, step)()
++            self._assert_same_availability(picking, twin)
++        self.assertEqual(picking.products_availability_state, "available")
++
++    def test_availability_not_available_with_display_rows(self):
++        lamp = self.env["product.product"].create({"name": "Farol", "is_storable": True})
++        rows = [(SECTION, "Iluminación"), (lamp, 4), (NOTE, "Frágil")]
++        picking = self._picking(rows)
++        twin = self._without_display_rows(rows)
++        (picking | twin).action_confirm()
++        self._assert_same_availability(picking, twin)
++        self.assertEqual(picking.products_availability_state, "late")
++
++    def test_availability_after_editing_a_section(self):
++        picking = self._picking(self._rows())
++        picking.action_confirm()
++        self._display(picking)[1].name = "Zona infantil (patio)"
++        self.assertEqual(self._availability(picking)["products_availability_state"], "available")
++
++    def test_check_availability_button_ignores_display_rows(self):
++        lamp = self.env["product.product"].create({"name": "Farol", "is_storable": True})
++        rows = [(SECTION, "Iluminación"), (lamp, 4)]
++        picking = self._picking(rows)
++        twin = self._without_display_rows(rows)
++        (picking | twin).action_confirm()
++        (picking | twin).move_ids.filtered("product_id").picked = True
++        self._assert_same_availability(picking, twin)
++        self.assertFalse(picking.show_check_availability)
++
++    def test_untracked_transfer_is_not_tracked(self):
++        picking = self._picking(self._rows())
++        self.assertFalse(picking.has_tracking)
++
+     # Backorders --------------------------------------------------------------
+ 
+     def test_backorder_gets_the_sections_of_its_products(self):
+@@ -93,6 +160,62 @@ class TestStockPickingSectionNote(SectionNoteCommon):
+         self.assertEqual(set(self._display(backorder).mapped("state")), {"cancel"})
+         # The original keeps its rows for what it delivered.
+         self.assertEqual(len(self._display(picking)), 4)
++        # The backorder opens without error too.
++        self.assertEqual(self._availability(backorder)["products_availability_state"], "available")
++
++    def test_split_keeps_the_display_rows_of_the_original(self):
++        """«Dividir» passed the sections to the new transfer: the original lost them."""
++        picking = self._delivery()
++        picking.action_confirm()
++        picking.action_assign()
++        picking.move_ids.filtered(lambda m: m.product_id == self.table).quantity = 0
++        picking.action_split_transfer()
++
++        new = picking.backorder_ids
++        self.assertEqual(len(new), 1)
++        self.assertEqual(
++            self._texts(picking.move_ids.sorted(lambda m: (m.sequence, m.id))),
++            [
++                "Entregar antes de las 9:00",
++                "Zona infantil",
++                "Silla plegable",
++                "Montar junto al escenario",
++                "Zona comedor",
++            ],
++        )
++        self.assertEqual(
++            self._texts(new.move_ids.sorted(lambda m: (m.sequence, m.id))),
++            ["Entregar antes de las 9:00", "Zona comedor", "Mesa redonda"],
++        )
++        self.assertEqual(set(self._display(new).mapped("state")), {"cancel"})
++
++    # Returns -------------------------------------------------------------------
++
++    def test_return_ignores_display_rows(self):
++        picking = self._delivery()
++        picking.action_confirm()
++        picking.action_assign()
++        picking.move_ids.filtered("product_id").picked = True
++        picking.button_validate()
++
++        wizard = Form(
++            self.env["stock.return.picking"].with_context(
++                active_id=picking.id, active_model="stock.picking"
++            )
++        ).save()
++        self.assertEqual(
++            wizard.product_return_moves.move_id, picking.move_ids.filtered("product_id")
++        )
++        wizard.product_return_moves.filtered(
++            lambda line: line.product_id == self.chair
++        ).quantity = 2
++        returned = self.env["stock.picking"].browse(wizard.action_create_returns()["res_id"])
++        self.assertFalse(returned.move_ids.filtered("display_type"))
++        self.assertEqual(returned.move_ids.product_id, self.chair)
++        returned.move_ids.picked = True
++        returned.button_validate()
++        self.assertEqual(returned.state, "done")
++        self.assertEqual(picking.state, "done")
+ 
+     # Rules ---------------------------------------------------------------------
+ 
+diff --git a/stock_picking_section_note_sale/__manifest__.py b/stock_picking_section_note_sale/__manifest__.py
+index aa1ff0c..fd698fa 100644
+--- a/stock_picking_section_note_sale/__manifest__.py
++++ b/stock_picking_section_note_sale/__manifest__.py
+@@ -3,7 +3,7 @@
+ {
+     "name": "Secciones y notas en albaranes: ventas",
+     "summary": "Las secciones y notas del pedido de venta pasan a sus entregas",
+-    "version": "18.0.1.0.0",
++    "version": "18.0.1.0.1",
+     "category": "Inventory/Inventory",
+     "license": "LGPL-3",
+     "author": "Guiovany Abril",
+diff --git a/stock_picking_section_note_sale/models/sale_order_line.py b/stock_picking_section_note_sale/models/sale_order_line.py
+index 70fa435..0e4b3ef 100644
+--- a/stock_picking_section_note_sale/models/sale_order_line.py
++++ b/stock_picking_section_note_sale/models/sale_order_line.py
+@@ -39,5 +39,5 @@ class SaleOrderLine(models.Model):
+                     ("sale_display_line_id", "in", display.ids),
+                     ("picking_id.state", "not in", ("done", "cancel")),
+                 ]
+-            ).unlink()
++            )._unlink_display_moves()
+         return super().unlink()
+diff --git a/stock_picking_section_note_sale/readme/HISTORY.md b/stock_picking_section_note_sale/readme/HISTORY.md
+new file mode 100644
+index 0000000..9bc334f
+--- /dev/null
++++ b/stock_picking_section_note_sale/readme/HISTORY.md
+@@ -0,0 +1,4 @@
++## 18.0.1.0.1
++
++- Borrar una sección o nota de un pedido confirmado ya no da error de permisos
++  a los comerciales.
+diff --git a/stock_picking_section_note_sale/tests/test_sale_section_note.py b/stock_picking_section_note_sale/tests/test_sale_section_note.py
+index 261b13e..8f62850 100644
+--- a/stock_picking_section_note_sale/tests/test_sale_section_note.py
++++ b/stock_picking_section_note_sale/tests/test_sale_section_note.py
+@@ -2,7 +2,7 @@
+ # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+ 
+ from odoo import Command
+-from odoo.tests import tagged
++from odoo.tests import Form, new_test_user, tagged
+ 
+ from odoo.addons.stock_picking_section_note.tests.common import (
+     NOTE,
+@@ -104,6 +104,127 @@ class TestSaleSectionNote(SectionNoteCommon):
+         new_section.unlink()
+         self.assertNotIn("Zona VIP", self._rows(picking))
+ 
++    # Production error: «Entregas» -> precision_rounding must be positive ---------
++
++    def _open_deliveries(self, order):
++        """What the «Entregas» button does: open the transfers and read them."""
++        action = order.action_view_delivery()
++        pickings = self.env["stock.picking"].browse(action.get("res_id") or order.picking_ids.ids)
++        self.env.invalidate_all()
++        return pickings, pickings.read(
++            ["name", "state", "products_availability", "products_availability_state"]
++        )
++
++    def test_open_deliveries_with_a_section_and_a_note(self):
++        order = self._order(
++            [(SECTION, "Zona infantil"), (self.chair, 5), (NOTE, "Montar junto al escenario")]
++        )
++        order.action_confirm()
++        pickings, values = self._open_deliveries(order)
++        self.assertEqual(len(pickings), 1)
++        self.assertEqual(values[0]["products_availability_state"], "available")
++        self.assertEqual(len(pickings.move_ids.filtered("display_type")), 2)
++
++    def test_open_deliveries_after_editing_the_section(self):
++        order = self._confirmed()
++        section = order.order_line.filtered(lambda l: l.name == "Zona infantil")
++        section.name = "Zona infantil (patio)"
++        pickings, values = self._open_deliveries(order)
++        self.assertIn("Zona infantil (patio)", self._rows(pickings))
++        self.assertEqual(values[0]["products_availability_state"], "available")
++
++    # Partial delivery, return, cancellation ----------------------------------------
++
++    def test_partial_delivery_with_backorder(self):
++        order = self._confirmed()
++        picking = order.picking_ids
++        picking.move_ids.filtered(lambda m: m.product_id == self.chair).picked = True
++        picking.move_ids.filtered(lambda m: m.product_id == self.table).quantity = 0
++        action = picking.button_validate()
++        Form(self.env[action["res_model"]].with_context(action["context"])).save().process()
++
++        backorder = picking.backorder_ids
++        self.assertEqual(
++            self._rows(backorder),
++            ["Entregar antes de las 9:00", "Zona comedor", "Mesa redonda"],
++        )
++        _pickings, values = self._open_deliveries(order)
++        self.assertEqual(len(values), 2)
++        storable = order.order_line.filtered(lambda l: l.product_id.is_storable)
++        self.assertEqual(storable.mapped("qty_delivered"), [5, 0])
++
++        # The backorder keeps following the order; the done transfer does not.
++        order.order_line.filtered(lambda l: l.name == "Zona comedor").name = "Comedor"
++        self.assertIn("Comedor", self._rows(backorder))
++        self.assertIn("Zona comedor", self._rows(picking))
++
++        backorder.move_ids.filtered("product_id").picked = True
++        self.assertIs(backorder.button_validate(), True)
++        self.assertEqual(storable.mapped("qty_delivered"), [5, 3])
++
++    def test_return_of_a_delivery(self):
++        order = self._confirmed()
++        picking = order.picking_ids
++        picking.move_ids.filtered("product_id").picked = True
++        picking.button_validate()
++
++        wizard = Form(
++            self.env["stock.return.picking"].with_context(
++                active_id=picking.id, active_model="stock.picking"
++            )
++        ).save()
++        for line in wizard.product_return_moves:
++            line.quantity = 1  # to_refund is on by default
++        returned = self.env["stock.picking"].browse(wizard.action_create_returns()["res_id"])
++        self.assertFalse(returned.move_ids.filtered("display_type"))
++        returned.move_ids.picked = True
++        returned.button_validate()
++        storable = order.order_line.filtered(lambda l: l.product_id.is_storable)
++        self.assertEqual(storable.mapped("qty_delivered"), [4, 2])
++
++    def test_cancel_and_duplicate_the_order(self):
++        order = self._confirmed()
++        picking = order.picking_ids
++        order._action_cancel()
++        self.assertEqual(picking.state, "cancel")
++
++        copy = order.copy()
++        copy.action_confirm()
++        self.assertEqual(len(copy.picking_ids), 1)
++        self.assertEqual(
++            self._rows(copy.picking_ids),
++            [
++                "Entregar antes de las 9:00",
++                "Zona infantil",
++                "Silla plegable",
++                "Montar junto al escenario",
++                "Zona comedor",
++                "Mesa redonda",
++            ],
++        )
++        self.assertEqual(
++            copy.picking_ids.move_ids.sale_display_line_id.order_id, copy
++        )
++        # The cancelled transfer of the original is left alone.
++        self.assertEqual(picking.state, "cancel")
++
++    # Access rights --------------------------------------------------------------------
++
++    def test_salesperson_edits_and_deletes_a_section(self):
++        """Only managers may delete stock moves: deleting the section of a
++        confirmed order raised an AccessError for a salesperson."""
++        salesperson = new_test_user(
++            self.env, login="comercial_secciones", groups="sales_team.group_sale_salesman"
++        )
++        order = self._confirmed()
++        order.user_id = salesperson
++        lines = order.order_line.with_user(salesperson)
++        lines.filtered(lambda l: l.name == "Zona comedor").name = "Comedor"
++        lines.filtered(lambda l: l.name == "Comedor").unlink()
++        rows = self._rows(order.picking_ids)
++        self.assertNotIn("Comedor", rows)
++        self.assertIn("Mesa redonda", rows)
++
+     def test_delivery_is_not_affected(self):
+         order = self._confirmed()
+         picking = order.picking_ids
+diff --git a/stock_picking_section_note_purchase/__manifest__.py b/stock_picking_section_note_purchase/__manifest__.py
+index 18f6ce2..d242bdd 100644
+--- a/stock_picking_section_note_purchase/__manifest__.py
++++ b/stock_picking_section_note_purchase/__manifest__.py
+@@ -3,7 +3,7 @@
+ {
+     "name": "Secciones y notas en albaranes: compras",
+     "summary": "Las secciones y notas del pedido de compra pasan a sus recepciones",
+-    "version": "18.0.1.0.0",
++    "version": "18.0.1.0.1",
+     "category": "Inventory/Inventory",
+     "license": "LGPL-3",
+     "author": "Guiovany Abril",
+diff --git a/stock_picking_section_note_purchase/models/purchase_order.py b/stock_picking_section_note_purchase/models/purchase_order.py
+index ddfc38b..b17f3ac 100644
+--- a/stock_picking_section_note_purchase/models/purchase_order.py
++++ b/stock_picking_section_note_purchase/models/purchase_order.py
+@@ -55,5 +55,5 @@ class PurchaseOrderLine(models.Model):
+                     ("purchase_display_line_id", "in", display.ids),
+                     ("picking_id.state", "not in", ("done", "cancel")),
+                 ]
+-            ).unlink()
++            )._unlink_display_moves()
+         return super().unlink()
+diff --git a/stock_picking_section_note_purchase/readme/HISTORY.md b/stock_picking_section_note_purchase/readme/HISTORY.md
+new file mode 100644
+index 0000000..b3b0185
+--- /dev/null
++++ b/stock_picking_section_note_purchase/readme/HISTORY.md
+@@ -0,0 +1,4 @@
++## 18.0.1.0.1
++
++- Borrar una sección o nota de una compra confirmada ya no da error de permisos
++  a los compradores.
+diff --git a/stock_picking_section_note_purchase/tests/test_purchase_section_note.py b/stock_picking_section_note_purchase/tests/test_purchase_section_note.py
+index 59b7baf..36281ca 100644
+--- a/stock_picking_section_note_purchase/tests/test_purchase_section_note.py
++++ b/stock_picking_section_note_purchase/tests/test_purchase_section_note.py
+@@ -2,7 +2,7 @@
+ # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+ 
+ from odoo import Command
+-from odoo.tests import tagged
++from odoo.tests import Form, new_test_user, tagged
+ 
+ from odoo.addons.stock_picking_section_note.tests.common import (
+     NOTE,
+@@ -18,6 +18,63 @@ class TestPurchaseSectionNote(SectionNoteCommon):
+         super().setUpClass()
+         cls.vendor = cls.env["res.partner"].create({"name": "Proveedor de prueba"})
+ 
++    def _confirmed(self):
++        order = self.env["purchase.order"].create(
++            {
++                "partner_id": self.vendor.id,
++                "order_line": [
++                    Command.create({"display_type": SECTION, "name": "Material nuevo", "sequence": 1}),
++                    Command.create({"product_id": self.chair.id, "product_qty": 10, "sequence": 2}),
++                    Command.create({"display_type": NOTE, "name": "Revisar embalaje", "sequence": 3}),
++                    Command.create({"display_type": SECTION, "name": "Reposición", "sequence": 4}),
++                    Command.create({"product_id": self.table.id, "product_qty": 4, "sequence": 5}),
++                ],
++            }
++        )
++        order.button_confirm()
++        return order
++
++    @staticmethod
++    def _rows(picking):
++        moves = picking.move_ids.sorted(lambda m: (m.sequence, m.id))
++        return [m.name if m.display_type else m.product_id.name for m in moves]
++
++    def test_open_receipt(self):
++        receipt = self._confirmed().picking_ids
++        self.env.invalidate_all()
++        values = receipt.read(["state", "products_availability", "show_check_availability"])[0]
++        self.assertEqual(values["state"], "assigned")
++
++    def test_partial_receipt_with_backorder(self):
++        order = self._confirmed()
++        receipt = order.picking_ids
++        receipt.move_ids.filtered(lambda m: m.product_id == self.chair).picked = True
++        receipt.move_ids.filtered(lambda m: m.product_id == self.table).quantity = 0
++        action = receipt.button_validate()
++        Form(self.env[action["res_model"]].with_context(action["context"])).save().process()
++
++        backorder = receipt.backorder_ids
++        self.assertEqual(self._rows(backorder), ["Reposición", "Mesa redonda"])
++        self.assertEqual(order.order_line.filtered("product_id").mapped("qty_received"), [10, 0])
++
++        order.order_line.filtered(lambda l: l.name == "Reposición").name = "Reposición almacén"
++        self.assertEqual(self._rows(backorder), ["Reposición almacén", "Mesa redonda"])
++        self.assertIn("Reposición", self._rows(receipt))
++
++    def test_buyer_edits_and_deletes_a_section(self):
++        """Only purchase managers may delete stock moves: deleting the section of
++        a confirmed purchase raised an AccessError for a buyer."""
++        buyer = new_test_user(
++            self.env, login="comprador_secciones", groups="purchase.group_purchase_user"
++        )
++        order = self._confirmed()
++        lines = order.order_line.with_user(buyer)
++        lines.filtered(lambda l: l.name == "Reposición").name = "Reposición almacén"
++        lines.filtered(lambda l: l.name == "Reposición almacén").unlink()
++        rows = self._rows(order.picking_ids)
++        self.assertNotIn("Reposición almacén", rows)
++        self.assertIn("Mesa redonda", rows)
++
+     def test_receipt_gets_the_sections(self):
+         order = self.env["purchase.order"].create(
+             {
+diff --git a/stock_picking_section_note_invoicing/__init__.py b/stock_picking_section_note_invoicing/__init__.py
+index 0650744..aee8895 100644
+--- a/stock_picking_section_note_invoicing/__init__.py
++++ b/stock_picking_section_note_invoicing/__init__.py
+@@ -1 +1,2 @@
+ from . import models
++from . import wizards
+diff --git a/stock_picking_section_note_invoicing/__manifest__.py b/stock_picking_section_note_invoicing/__manifest__.py
+index cebda15..6fee2d5 100644
+--- a/stock_picking_section_note_invoicing/__manifest__.py
++++ b/stock_picking_section_note_invoicing/__manifest__.py
+@@ -4,7 +4,7 @@
+     "name": "Secciones y notas en albaranes: facturar desde albarán",
+     "summary": "Las secciones y notas del albarán nunca quedan «A facturar» "
+     "(módulo OCA stock_picking_invoicing)",
+-    "version": "18.0.1.0.0",
++    "version": "18.0.1.0.1",
+     "category": "Inventory/Inventory",
+     "license": "LGPL-3",
+     "author": "Guiovany Abril",
+diff --git a/stock_picking_section_note_invoicing/models/stock_move.py b/stock_picking_section_note_invoicing/models/stock_move.py
+index f81fc63..48dc1ea 100644
+--- a/stock_picking_section_note_invoicing/models/stock_move.py
++++ b/stock_picking_section_note_invoicing/models/stock_move.py
+@@ -11,3 +11,13 @@ class StockMove(models.Model):
+         # «Facturar desde albarán» marks every move of the transfer; a section
+         # or note would become an invoice line without product.
+         return super(StockMove, self._without_display())._update_invoice_state(invoice_state)
++
++    def _get_price_unit_invoice(self, inv_type, partner, qty=1):
++        # The wizard prices every move of the transfers when it groups them by
++        # partner (``get_partner_sum``), before keeping the ones to invoice:
++        # without product, ``product.ensure_one()`` raises. Sections and notes
++        # are worth nothing.
++        products = self._without_display()
++        if not products:
++            return 0.0
++        return super(StockMove, products)._get_price_unit_invoice(inv_type, partner, qty=qty)
+diff --git a/stock_picking_section_note_invoicing/readme/HISTORY.md b/stock_picking_section_note_invoicing/readme/HISTORY.md
+new file mode 100644
+index 0000000..6d18b3b
+--- /dev/null
++++ b/stock_picking_section_note_invoicing/readme/HISTORY.md
+@@ -0,0 +1,7 @@
++## 18.0.1.0.1
++
++- Facturar desde albarán agrupando por cliente o por cliente/producto ya no
++  falla con «Expected singleton: product.product()» si el albarán tiene
++  secciones o notas.
++- Las secciones y notas nunca pasan a la factura, aunque una importación o una
++  escritura directa las haya dejado «A facturar».
+diff --git a/stock_picking_section_note_invoicing/tests/test_invoicing_section_note.py b/stock_picking_section_note_invoicing/tests/test_invoicing_section_note.py
+index 835808a..d3082be 100644
+--- a/stock_picking_section_note_invoicing/tests/test_invoicing_section_note.py
++++ b/stock_picking_section_note_invoicing/tests/test_invoicing_section_note.py
+@@ -1,8 +1,11 @@
+ # Copyright 2026 Guiovany Abril
+ # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+ 
+-from odoo.tests import tagged
++from odoo.tests import Form, tagged
+ 
++from odoo.addons.stock_picking_invoicing.tests.common import (
++    TestStockPickingInvoicingCommon,
++)
+ from odoo.addons.stock_picking_section_note.tests.common import (
+     NOTE,
+     SECTION,
+@@ -22,3 +25,66 @@ class TestInvoicingSectionNote(SectionNoteCommon):
+         self.assertEqual(
+             picking.move_ids.filtered("product_id").invoice_state, "2binvoiced"
+         )
++
++
++@tagged("post_install", "-at_install")
++class TestInvoiceFromPickingWithSections(TestStockPickingInvoicingCommon):
++    def _picking_with_sections(self):
++        picking = self.picking_out_2
++        Move = self.env["stock.move"]
++        Move.create(
++            [
++                picking._prepare_display_move_vals(NOTE, "Entregar antes de las 9:00", 1),
++                picking._prepare_display_move_vals(SECTION, "Zona infantil", 2),
++            ]
++        )
++        picking.set_to_be_invoiced()
++        picking.action_confirm()
++        picking.action_assign()
++        for move in picking.move_ids.filtered("product_id"):
++            move.quantity = move.product_uom_qty
++            move.picked = True
++        self.assertIs(picking.button_validate(), True)
++        return picking
++
++    def _invoice(self, picking, group):
++        with Form(
++            self.env["stock.invoice.onshipping"].with_context(
++                active_ids=picking.ids, active_model=picking._name
++            )
++        ) as wizard_form:
++            wizard_form.group = group
++            wizard = wizard_form.save()
++        wizard.action_generate()
++        return picking.invoice_ids
++
++    def _assert_invoiced(self, picking, invoice):
++        self.assertEqual(len(invoice), 1)
++        self.assertEqual(picking.invoice_state, "invoiced")
++        lines = invoice.invoice_line_ids
++        self.assertEqual(set(lines.mapped("display_type")), {"product"})
++        self.assertEqual(
++            lines.product_id, picking.move_ids.filtered("product_id").product_id
++        )
++        self.assertTrue(all(lines.mapped("price_unit")))
++        self.assertFalse(picking.move_ids.filtered("display_type").invoice_line_ids)
++
++    def test_invoice_grouped_by_partner_and_product(self):
++        """Grouping by partner prices every move first: a section raised
++        "Expected singleton: product.product()"."""
++        picking = self._picking_with_sections()
++        self._assert_invoiced(picking, self._invoice(picking, "partner_product"))
++
++    def test_invoice_grouped_by_partner(self):
++        picking = self._picking_with_sections()
++        self._assert_invoiced(picking, self._invoice(picking, "partner"))
++
++    def test_invoice_one_per_picking(self):
++        picking = self._picking_with_sections()
++        self._assert_invoiced(picking, self._invoice(picking, "picking"))
++
++    def test_section_forced_to_be_invoiced_is_skipped(self):
++        picking = self._picking_with_sections()
++        # An import or a direct write bypasses _update_invoice_state.
++        picking.move_ids.filtered("display_type").write({"invoice_state": "2binvoiced"})
++        self._assert_invoiced(picking, self._invoice(picking, "picking"))
+diff --git a/stock_picking_section_note_invoicing/wizards/__init__.py b/stock_picking_section_note_invoicing/wizards/__init__.py
+new file mode 100644
+index 0000000..87b9317
+--- /dev/null
++++ b/stock_picking_section_note_invoicing/wizards/__init__.py
+@@ -0,0 +1 @@
++from . import stock_invoice_onshipping
+diff --git a/stock_picking_section_note_invoicing/wizards/stock_invoice_onshipping.py b/stock_picking_section_note_invoicing/wizards/stock_invoice_onshipping.py
+new file mode 100644
+index 0000000..c5e789c
+--- /dev/null
++++ b/stock_picking_section_note_invoicing/wizards/stock_invoice_onshipping.py
+@@ -0,0 +1,13 @@
++# Copyright 2026 Guiovany Abril
++# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
++
++from odoo import models
++
++
++class StockInvoiceOnshipping(models.TransientModel):
++    _inherit = "stock.invoice.onshipping"
++
++    def _group_moves(self, moves):
++        # Sections and notes never become invoice lines, even if an import or
++        # a direct write left them «A facturar».
++        return super()._group_moves(moves._without_display())
