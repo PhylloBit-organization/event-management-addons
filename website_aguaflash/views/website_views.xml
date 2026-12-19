@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_website_form" model="ir.ui.view">
+        <field name="name">website.form.aguaflash</field>
+        <field name="model">website</field>
+        <field name="inherit_id" ref="website.view_website_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='domain']" position="after">
+                <group name="aguaflash" string="Web Agua Flash">
+                    <field name="aguaflash_design"/>
+                    <field name="aguaflash_zip_prefixes" invisible="not aguaflash_design"/>
+                    <field name="aguaflash_phone" invisible="not aguaflash_design"/>
+                    <field name="aguaflash_instagram" invisible="not aguaflash_design"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

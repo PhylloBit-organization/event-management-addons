@@ -1,0 +1,582 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Estilos y fuentes, solo en las páginas de Agua Flash -->
+    <template id="layout_assets" name="Agua Flash: estilos" inherit_id="website.layout">
+        <xpath expr="//head" position="inside">
+            <t t-if="aguaflash_page">
+                <link rel="preconnect" href="https://fonts.googleapis.com"/>
+                <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@600;700;800&amp;display=swap"/>
+                <link rel="stylesheet" t-attf-href="/website_aguaflash/static/src/css/aguaflash.css?v=#{aguaflash_version}"/>
+                <link t-if="aguaflash_page == 'funnel'" rel="stylesheet" t-attf-href="/website_aguaflash/static/src/css/contratar.css?v=#{aguaflash_version}"/>
+                <meta name="theme-color" content="#0B5FD8"/>
+                <script>document.documentElement.classList.add('af-js');</script>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- Iconos -->
+    <template id="icon_check">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>
+    </template>
+    <template id="icon_instagram">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
+    </template>
+    <template id="icon_chevron">
+        <svg class="af-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>
+    </template>
+
+    <!-- Precio con la tarifa de la web (tachado si hay descuento) -->
+    <template id="price">
+        <s t-if="p['base_price']" class="af-price-old" t-out="p['base_price']" t-options="{'widget': 'monetary', 'display_currency': website.currency_id}"/>
+        <t t-out="p['price']" t-options="{'widget': 'monetary', 'display_currency': website.currency_id}"/>
+    </template>
+
+    <!-- ========================= PORTADA ========================= -->
+    <template id="home" name="Agua Flash: portada">
+        <t t-call="website.layout">
+            <t t-set="no_header" t-value="True"/>
+            <t t-set="no_footer" t-value="True"/>
+            <t t-set="additional_title">Agua mineral a domicilio</t>
+            <t t-set="website_meta_description">Planes mensuales de agua mineral con fuente incluida y packs de Aquadeus y Bezoya. Te llevamos los garrafones a casa o a la oficina. Sin permanencia.</t>
+            <div class="af" id="af">
+
+                <!-- Cabecera -->
+                <header class="af-nav" id="af-nav">
+                    <div class="af-wrap af-nav__in">
+                        <a class="af-brand" href="#inicio" aria-label="Agua Flash, inicio">
+                            <img src="/website_aguaflash/static/src/img/logo-recorte.png" alt="Agua Flash" width="75" height="60"/>
+                        </a>
+                        <nav class="af-nav__links" aria-label="Secciones">
+                            <a href="#planes">Planes</a>
+                            <a href="#packs">Packs</a>
+                            <a href="#como-funciona">Cómo funciona</a>
+                            <a href="#aguas">Nuestras aguas</a>
+                            <a href="#contacto">Contacto</a>
+                        </nav>
+                        <a t-if="af_phone" class="af-nav__phone" t-att-href="af_phone_href">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3h3l1.6 4.4-2 1.3a12 12 0 0 0 6.1 6.1l1.3-2 4.4 1.6v3A2.6 2.6 0 0 1 18.4 20 15.6 15.6 0 0 1 4 5.6 2.6 2.6 0 0 1 6.6 3z"/></svg>
+                            <t t-out="af_phone"/>
+                        </a>
+                        <a t-if="af_instagram" class="af-nav__icon af-nav__insta" t-att-href="af_instagram_url" target="_blank" rel="noopener" aria-label="Instagram de Agua Flash">
+                            <t t-call="website_aguaflash.icon_instagram"/>
+                        </a>
+                        <a class="af-nav__icon af-nav__cart" href="/shop/cart" aria-label="Cesta">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2l2-8H6.2"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/></svg>
+                            <span t-if="af_cart_qty" class="af-nav__badge" t-out="af_cart_qty"/>
+                        </a>
+                        <a class="af-btn af-btn--primary af-nav__cta" href="#planes">Ver planes</a>
+                        <button class="af-nav__toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="af-menu"><span></span><span></span></button>
+                    </div>
+                    <div class="af-menu" id="af-menu">
+                        <nav class="af-wrap" aria-label="Menú">
+                            <a href="#planes" style="--i:0">Planes</a>
+                            <a href="#packs" style="--i:1">Packs</a>
+                            <a href="#como-funciona" style="--i:2">Cómo funciona</a>
+                            <a href="#aguas" style="--i:3">Nuestras aguas</a>
+                            <a href="#contacto" style="--i:4">Contacto</a>
+                            <a t-if="af_instagram" class="af-menu__phone" t-att-href="af_instagram_url" target="_blank" rel="noopener" style="--i:5">Instagram · @<t t-out="af_instagram"/></a>
+                            <a t-if="af_phone" class="af-menu__phone" t-att-href="af_phone_href" style="--i:6">Llamar · <t t-out="af_phone"/></a>
+                        </nav>
+                    </div>
+                </header>
+
+                <div class="af-main">
+
+                    <!-- Portada -->
+                    <section class="af-hero" id="inicio">
+                        <div class="af-wrap af-hero__grid">
+                            <div class="af-hero__text">
+                                <h1 class="af-hero__title">
+                                    <span class="af-line"><span class="af-intro" style="--i:1">Agua de manantial</span></span>
+                                    <span class="af-line"><span class="af-intro" style="--i:2">en casa, sin cargar</span></span>
+                                    <span class="af-line"><span class="af-intro" style="--i:3">ni un botellón.</span></span>
+                                </h1>
+                                <p class="af-hero__sub af-intro" style="--i:4">Elige tu plan mensual: te llevamos los garrafones y la fuente, y nos ocupamos del mantenimiento. Sin permanencia.</p>
+                                <div class="af-hero__ctas af-intro" style="--i:5">
+                                    <a class="af-btn af-btn--primary af-btn--lg" href="#planes">Ver planes <t t-call="website_aguaflash.icon_chevron"/></a>
+                                    <a class="af-btn af-btn--ghost af-btn--lg" href="#packs">Comprar packs</a>
+                                </div>
+                                <ul class="af-hero__chips af-intro" style="--i:6">
+                                    <li><t t-call="website_aguaflash.icon_check"/>Fuente incluida</li>
+                                    <li><t t-call="website_aguaflash.icon_check"/>Sin permanencia</li>
+                                    <li><t t-call="website_aguaflash.icon_check"/>Mantenimiento incluido</li>
+                                </ul>
+                            </div>
+                            <div class="af-hero__art" aria-hidden="true">
+                                <div class="af-orb">
+                                    <svg class="af-orb__water" viewBox="0 0 400 400" preserveAspectRatio="none">
+                                        <defs>
+                                            <linearGradient id="af-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5CC8FF"/><stop offset="1" stop-color="#1679F0"/></linearGradient>
+                                        </defs>
+                                        <g class="af-orb__level">
+                                            <g class="af-orb__bob">
+                                                <path class="af-wave af-wave--far" d="M0 240 Q50 214 100 240 T200 240 T300 240 T400 240 T500 240 T600 240 T700 240 T800 240 V400 H0Z"/>
+                                                <path class="af-wave af-wave--back" d="M0 250 Q50 226 100 250 T200 250 T300 250 T400 250 T500 250 T600 250 T700 250 T800 250 V400 H0Z"/>
+                                                <path class="af-wave af-wave--front" d="M0 262 Q50 238 100 262 T200 262 T300 262 T400 262 T500 262 T600 262 T700 262 T800 262 V400 H0Z"/>
+                                            </g>
+                                        </g>
+                                    </svg>
+                                    <span class="af-bubbles"><i style="--x:12%;--s:8px;--d:5.6s;--dl:.2s"></i><i style="--x:18%;--s:12px;--d:6s;--dl:0s"></i><i style="--x:27%;--s:6px;--d:4.6s;--dl:1.4s"></i><i style="--x:35%;--s:9px;--d:5.2s;--dl:2.8s"></i><i style="--x:44%;--s:13px;--d:6.8s;--dl:.6s"></i><i style="--x:53%;--s:5px;--d:4.2s;--dl:3.4s"></i><i style="--x:62%;--s:8px;--d:5.4s;--dl:2.2s"></i><i style="--x:70%;--s:11px;--d:6.2s;--dl:1.1s"></i><i style="--x:78%;--s:6px;--d:4.8s;--dl:3s"></i><i style="--x:86%;--s:9px;--d:5.8s;--dl:1.8s"></i></span>
+                                    <span class="af-orb__shine"></span>
+                                </div>
+                                <img class="af-hero__dispenser" src="/website_aguaflash/static/src/img/fuente.png" alt="" width="283" height="927"/>
+                                <div class="af-float af-float--a"><b>7 €</b><span>Garrafón extra</span></div>
+                                <div class="af-float af-float--b"><svg viewBox="0 0 24 24"><path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/></svg><span>Mantenimiento y soporte incluidos</span></div>
+                            </div>
+                        </div>
+                        <a class="af-hero__cue" href="#planes" aria-label="Ir a los planes"><span></span></a>
+                    </section>
+                    <!-- La portada entra en cuanto está en la página, sin esperar al resto de scripts -->
+                    <script>requestAnimationFrame(function () { requestAnimationFrame(function () { document.documentElement.classList.add('af-ready'); }); });</script>
+
+                    <!-- Marcas -->
+                    <section class="af-brands" aria-label="Marcas con las que trabajamos">
+                        <p class="af-brands__label">Trabajamos con</p>
+                        <div class="af-marquee" data-marquee="">
+                            <div class="af-marquee__track">
+                                <t t-foreach="['', 'true']" t-as="af_hidden">
+                                    <ul class="af-marquee__group" t-att-aria-hidden="af_hidden or None">
+                                        <t t-foreach="['Aquadeus', 'Bezoya', 'Bejís', 'Aquadeus', 'Bezoya', 'Bejís']" t-as="af_brand">
+                                            <li><span class="af-mark" t-out="af_brand"/></li>
+                                        </t>
+                                    </ul>
+                                </t>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Planes -->
+                    <section t-if="af_plans" class="af-section af-plans" id="planes">
+                        <div class="af-wrap">
+                            <header class="af-head af-head--center" data-reveal="">
+                                <span class="af-eyebrow">Planes mensuales</span>
+                                <h2 class="af-h2">Elige cuántos botellones <br/>necesitas al mes.</h2>
+                                <p class="af-lead">Todos incluyen la fuente, el mantenimiento y el soporte. Sin permanencia: cambia de plan o cancela cuando quieras.</p>
+                            </header>
+                            <div class="af-plans__grid">
+                                <t t-foreach="af_plans" t-as="p">
+                                    <article t-attf-class="af-plan #{'af-plan--featured' if p['tmpl'].aguaflash_featured else ''}" data-reveal="" t-attf-style="--i:#{p_index}">
+                                        <span t-if="p['tmpl'].aguaflash_tagline" class="af-plan__tag" t-out="p['tmpl'].aguaflash_tagline"/>
+                                        <h3 t-out="p['title']"/>
+                                        <div t-if="p['jugs']" class="af-plan__jugs" t-attf-aria-label="#{p['jugs']} botellones al mes"><t t-foreach="range(p['jugs'])" t-as="j"><i></i></t></div>
+                                        <p t-if="p['jugs']" class="af-plan__count"><b t-out="p['jugs']"/> botellones al mes</p>
+                                        <p class="af-plan__price"><b><t t-call="website_aguaflash.price"/></b><span>/mes</span></p>
+                                        <ul class="af-plan__list">
+                                            <li>Fuente incluida</li><li>Sin permanencia</li><li>Garrafón extra por solo 7 €</li><li>Mantenimiento y soporte</li>
+                                        </ul>
+                                        <a t-attf-class="af-btn #{'af-btn--primary' if p['tmpl'].aguaflash_featured else 'af-btn--soft'} af-plan__cta" t-attf-href="/contratar?plan=#{p['tmpl'].id}">Elegir plan</a>
+                                    </article>
+                                </t>
+                            </div>
+                            <p class="af-plans__note" data-reveal="">Precios con IVA incluido · Garrafón extra por solo 7 €</p>
+                        </div>
+                    </section>
+
+                    <!-- Cómo funciona -->
+                    <section class="af-section af-how" id="como-funciona">
+                        <div class="af-wrap af-how__grid">
+                            <div class="af-how__photo" data-reveal="">
+                                <img src="/website_aguaflash/static/src/img/hero-reparto.webp" alt="Un repartidor de Agua Flash entrega un botellón en una cocina" loading="lazy"/>
+                                <div class="af-how__badge"><svg viewBox="0 0 24 40" aria-hidden="true"><path d="M14 1 3 23h8l-3 16 13-24h-8l5-14z"/></svg>Sin cargar peso: nosotros lo llevamos</div>
+                            </div>
+                            <div class="af-how__text">
+                                <header class="af-head" data-reveal="">
+                                    <span class="af-eyebrow">Cómo funciona</span>
+                                    <h2 class="af-h2">Tener agua de calidad en casa: cómodo, rápido y sencillo.</h2>
+                                </header>
+                                <ol class="af-steps" data-progress="">
+                                    <li class="af-step"><span class="af-step__n">1</span><div><h3>Elige tu plan o tu pack</h3><p>Plan mensual con fuente incluida, o packs de botellas de Aquadeus y Bezoya.</p></div></li>
+                                    <li class="af-step"><span class="af-step__n">2</span><div><h3>Te lo llevamos</h3><p>A tu casa o a tu oficina, sin que cargues peso. Nos adaptamos a tu rutina.</p></div></li>
+                                    <li class="af-step"><span class="af-step__n">3</span><div><h3>Disfruta y repite</h3><p>Cada mes, tus botellones. ¿Necesitas más? Garrafón extra por solo 7 €.</p></div></li>
+                                </ol>
+                                <p class="af-notice" data-reveal=""><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>En edificios sin ascensor, las entregas se realizan hasta la segunda planta.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Packs -->
+                    <section t-if="af_packs" class="af-section af-packs" id="packs">
+                        <div class="af-wrap">
+                            <header class="af-head af-head--split" data-reveal="">
+                                <div>
+                                    <span class="af-eyebrow">Packs de agua</span>
+                                    <h2 class="af-h2">Agua embotellada, <br/>sin salir de casa.</h2>
+                                </div>
+                                <div class="af-filter" role="tablist" aria-label="Filtrar por marca">
+                                    <button class="is-on" type="button" data-filter="all" role="tab" aria-selected="true">Todos</button>
+                                    <button type="button" data-filter="aquadeus" role="tab" aria-selected="false">Aquadeus</button>
+                                    <button type="button" data-filter="bezoya" role="tab" aria-selected="false">Bezoya</button>
+                                </div>
+                            </header>
+                            <div class="af-packs__grid">
+                                <t t-foreach="af_packs" t-as="p">
+                                    <article t-attf-class="af-pack #{'af-pack--wide' if p['tmpl'].aguaflash_featured else ''}" t-att-data-brand="p['tmpl'].aguaflash_brand or 'other'" data-reveal="" t-attf-style="--i:#{p_index}">
+                                        <span t-if="p['tmpl'].aguaflash_badge" class="af-pack__badge" t-out="p['tmpl'].aguaflash_badge"/>
+                                        <img t-attf-src="/web/image/product.template/#{p['tmpl'].id}/image_512" t-att-alt="p['title']" loading="lazy"/>
+                                        <div class="af-pack__body">
+                                            <h3 t-out="p['title']"/>
+                                            <p t-if="p['tmpl'].aguaflash_tagline" t-out="p['tmpl'].aguaflash_tagline"/>
+                                            <div class="af-pack__foot">
+                                                <b><t t-call="website_aguaflash.price"/></b>
+                                                <a t-attf-class="af-btn #{'af-btn--primary' if p['tmpl'].aguaflash_featured else 'af-btn--soft'} af-btn--sm" t-attf-href="/contratar?pack=#{p['tmpl'].id}">Comprar</a>
+                                            </div>
+                                        </div>
+                                    </article>
+                                </t>
+                            </div>
+                            <p class="af-packs__more" data-reveal=""><a href="/shop">Ver toda la tienda <t t-call="website_aguaflash.icon_chevron"/></a></p>
+                        </div>
+                    </section>
+
+                    <!-- Instagram -->
+                    <section t-if="af_instagram" class="af-section af-insta" id="instagram" aria-label="Instagram de Agua Flash">
+                        <div class="af-wrap af-insta__grid">
+                            <div class="af-insta__text" data-reveal="">
+                                <span class="af-eyebrow">Síguenos en Instagram</span>
+                                <h2 class="af-h2">Ofertas exclusivas y el día a día de Agua Flash.</h2>
+                                <p class="af-lead">Las promociones salen antes en Instagram. Síguenos para no perderte ninguna.</p>
+                                <a class="af-btn af-btn--insta af-btn--lg" t-att-href="af_instagram_url" target="_blank" rel="noopener">
+                                    <t t-call="website_aguaflash.icon_instagram"/>
+                                    Seguir a @<t t-out="af_instagram"/>
+                                </a>
+                            </div>
+                            <div class="af-phone-wrap" data-reveal="" style="--i:1">
+                                <div class="af-phone">
+                                    <span class="af-phone__notch" aria-hidden="true"></span>
+                                    <div class="af-phone__screen">
+                                        <iframe t-attf-src="https://www.instagram.com/#{af_instagram}/embed" title="Publicaciones de Agua Flash en Instagram" loading="lazy" scrolling="no"></iframe>
+                                        <div class="af-phone__more">
+                                            <span class="af-hearts" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                                            <p>Más ofertas y novedades cada semana</p>
+                                            <a class="af-phone__follow" t-att-href="af_instagram_url" target="_blank" rel="noopener">Ver perfil completo</a>
+                                        </div>
+                                        <div class="af-phone__tabs" aria-hidden="true">
+                                            <svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>
+                                            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+                                            <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M12 8.5v7M8.5 12h7"/></svg>
+                                            <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M4 9h16M9 4l2.5 5M14 4l2.5 5M10.5 12.5v4l3.5-2z"/></svg>
+                                            <svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+                                        </div>
+                                    </div>
+                                </div>
+                                <span class="af-phone__badge af-phone__badge--a" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Ofertas exclusivas</span>
+                                <span class="af-phone__badge af-phone__badge--b" aria-hidden="true"><t t-call="website_aguaflash.icon_instagram"/>@<t t-out="af_instagram"/></span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Nuestras aguas: escena del manantial -->
+                    <section class="af-spring" id="aguas" aria-label="Nuestras aguas" data-spring="">
+                        <svg class="af-spring__edge af-spring__edge--top" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true">
+                            <path class="e2" d="M0 0 H2880 V70 Q2700 30 2520 70 T2160 70 T1800 70 T1440 70 T1080 70 T720 70 T360 70 T0 70 Z"/>
+                            <path class="e1" d="M0 0 H2880 V48 Q2700 88 2520 48 T2160 48 T1800 48 T1440 48 T1080 48 T720 48 T360 48 T0 48 Z"/>
+                        </svg>
+                        <div class="af-spring__sticky">
+                            <div class="af-spring__scene" aria-hidden="true">
+                                <div class="af-spring__rays"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                                <div class="af-spring__motes"></div>
+                                <div class="af-spring__glow"></div>
+                                <div class="af-spring__stream"></div>
+                                <div class="af-spring__burst"></div>
+                                <svg class="af-spring__rocks" viewBox="0 0 1440 260" preserveAspectRatio="none">
+                                    <path class="r1" d="M0 260 V150 C80 120 140 170 220 140 C300 110 360 150 430 130 C520 105 580 160 640 185 C670 198 690 214 700 260 Z"/>
+                                    <path class="r1" d="M1440 260 V140 C1360 110 1300 160 1220 130 C1140 100 1080 150 1010 125 C920 100 860 150 800 180 C770 195 750 214 740 260 Z"/>
+                                    <path class="r2" d="M0 260 V205 C120 182 220 216 330 200 C440 186 520 222 600 232 C650 238 690 246 706 260 Z"/>
+                                    <path class="r2" d="M1440 260 V198 C1320 176 1220 214 1110 198 C1000 184 920 220 840 232 C790 238 750 246 734 260 Z"/>
+                                </svg>
+                            </div>
+                            <div class="af-wrap af-spring__content">
+                                <header class="af-spring__head">
+                                    <span class="af-eyebrow">Nuestras aguas</span>
+                                    <h2 class="af-h2">La pureza y la frescura del agua <br/>son nuestra prioridad.</h2>
+                                </header>
+                                <div class="af-spring__items">
+                                    <article class="af-spring__item is-on">
+                                        <span class="af-spring__num">01</span>
+                                        <h3 class="af-spring__name">Aquadeus</h3>
+                                        <p>Reconocida internacionalmente por su calidad y pureza, ha conseguido premios como el «Grand Gold Quality Award» de Monde Selection y medallas en concursos internacionales de aguas gourmet en París. Un agua equilibrada, suave y con minerales ideales para el día a día.</p>
+                                    </article>
+                                    <article class="af-spring__item">
+                                        <span class="af-spring__num">02</span>
+                                        <h3 class="af-spring__name">Bezoya</h3>
+                                        <p>De mineralización muy débil, con solo 27 mg/l de residuo seco, una de las más bajas de España. Muy ligera, baja en sodio e ideal para bebés, dietas suaves y personas que buscan una hidratación pura.</p>
+                                    </article>
+                                    <article class="af-spring__item">
+                                        <span class="af-spring__num">03</span>
+                                        <h3 class="af-spring__name">Bejís</h3>
+                                        <p>Nace en el manantial Los Cloticos, en plena naturaleza de Castellón, tras un filtrado natural a través de la montaña durante años. Destaca por su pureza, baja mineralización y sabor fresco, muy apreciada para el consumo diario y la alimentación infantil.</p>
+                                    </article>
+                                </div>
+                                <div class="af-spring__nav">
+                                    <button type="button" class="is-on" data-go="0"><span>Aquadeus</span><i><b></b></i></button>
+                                    <button type="button" data-go="1"><span>Bezoya</span><i><b></b></i></button>
+                                    <button type="button" data-go="2"><span>Bejís</span><i><b></b></i></button>
+                                </div>
+                            </div>
+                        </div>
+                        <svg class="af-spring__edge af-spring__edge--bottom" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true">
+                            <path class="e2" d="M0 100 H2880 V30 Q2700 70 2520 30 T2160 30 T1800 30 T1440 30 T1080 30 T720 30 T360 30 T0 30 Z"/>
+                            <path class="e1" d="M0 100 H2880 V52 Q2700 12 2520 52 T2160 52 T1800 52 T1440 52 T1080 52 T720 52 T360 52 T0 52 Z"/>
+                        </svg>
+                    </section>
+
+                    <!-- Ventajas -->
+                    <section class="af-section af-why">
+                        <div class="af-wrap af-why__grid">
+                            <div class="af-why__item" data-reveal="" style="--i:0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v8H3zM14 10h4l3 3v2h-7z"/><circle cx="7" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/></svg><h3>Entregas cómodas</h3><p>Te lo llevamos a casa o a la oficina; tú no cargas peso.</p></div>
+                            <div class="af-why__item" data-reveal="" style="--i:1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><h3>Atención personalizada</h3><p>Buen servicio y un trato cercano en cada pedido.</p></div>
+                            <div class="af-why__item" data-reveal="" style="--i:2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg><h3>Sin permanencia</h3><p>Cambia de plan o cancélalo cuando quieras.</p></div>
+                            <div class="af-why__item" data-reveal="" style="--i:3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg><h3>Mantenimiento y soporte</h3><p>Incluidos en todos los planes mensuales.</p></div>
+                        </div>
+                    </section>
+
+                    <!-- Contacto -->
+                    <section class="af-cta" id="contacto">
+                        <svg class="af-cta__waves" viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true">
+                            <path class="w3" d="M0 104 Q180 40 360 104 T720 104 T1080 104 T1440 104 T1800 104 T2160 104 T2520 104 T2880 104 V200 H0Z"/>
+                            <path class="w2" d="M0 122 Q180 66 360 122 T720 122 T1080 122 T1440 122 T1800 122 T2160 122 T2520 122 T2880 122 V200 H0Z"/>
+                            <path class="w1" d="M0 140 Q180 96 360 140 T720 140 T1080 140 T1440 140 T1800 140 T2160 140 T2520 140 T2880 140 V200 H0Z"/>
+                        </svg>
+                        <div class="af-cta__splash" aria-hidden="true">
+                            <i style="--x:12%;--dx:-34px;--s:7px;--dl:0s"></i><i style="--x:12%;--dx:-12px;--s:5px;--dl:.05s"></i><i style="--x:12%;--dx:16px;--s:8px;--dl:.1s"></i><i style="--x:12%;--dx:36px;--s:4px;--dl:.02s"></i>
+                            <i style="--x:36%;--dx:-30px;--s:5px;--dl:.9s"></i><i style="--x:36%;--dx:-8px;--s:8px;--dl:.95s"></i><i style="--x:36%;--dx:18px;--s:6px;--dl:1s"></i><i style="--x:36%;--dx:40px;--s:4px;--dl:.92s"></i>
+                            <i style="--x:63%;--dx:-38px;--s:6px;--dl:1.7s"></i><i style="--x:63%;--dx:-14px;--s:4px;--dl:1.75s"></i><i style="--x:63%;--dx:10px;--s:8px;--dl:1.8s"></i><i style="--x:63%;--dx:32px;--s:5px;--dl:1.72s"></i>
+                            <i style="--x:87%;--dx:-28px;--s:8px;--dl:2.5s"></i><i style="--x:87%;--dx:-6px;--s:5px;--dl:2.55s"></i><i style="--x:87%;--dx:20px;--s:6px;--dl:2.6s"></i><i style="--x:87%;--dx:38px;--s:4px;--dl:2.52s"></i>
+                        </div>
+                        <div class="af-cta__bubbles" aria-hidden="true">
+                            <i style="--x:6%;--s:12px;--d:8s;--dl:0s"></i><i style="--x:18%;--s:7px;--d:6s;--dl:2s"></i><i style="--x:29%;--s:10px;--d:7.5s;--dl:4s"></i><i style="--x:72%;--s:9px;--d:6.5s;--dl:1s"></i><i style="--x:83%;--s:13px;--d:8.5s;--dl:3s"></i><i style="--x:94%;--s:7px;--d:6s;--dl:5s"></i>
+                        </div>
+                        <div class="af-wrap af-cta__in" data-reveal="">
+                            <h2 class="af-h2">Solicita tu entrega.</h2>
+                            <p class="af-lead">Llámanos o escríbenos y te ayudamos a elegir el plan o el pack para tu casa o tu oficina.</p>
+                            <div class="af-cta__btns">
+                                <a t-if="af_phone" class="af-btn af-btn--light af-btn--lg" t-att-href="af_phone_href">Llamar · <t t-out="af_phone"/></a>
+                                <a t-if="af_email" class="af-btn af-btn--glass af-btn--lg" t-attf-href="mailto:#{af_email}" t-out="af_email"/>
+                            </div>
+                            <p t-if="af_address" class="af-cta__addr" t-out="af_address"/>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Pie -->
+                <footer class="af-footer">
+                    <div class="af-wrap af-footer__top">
+                        <div class="af-footer__brand">
+                            <img src="/website_aguaflash/static/src/img/logo-blanco.webp" alt="Agua Flash" width="120" loading="lazy"/>
+                            <p>Agua mineral a domicilio: planes mensuales con fuente incluida y packs de Aquadeus y Bezoya.</p>
+                        </div>
+                        <nav class="af-footer__col" aria-label="Tienda">
+                            <h4>Tienda</h4>
+                            <a href="#planes">Planes mensuales</a>
+                            <a href="#packs">Packs de agua</a>
+                            <a href="/shop">Toda la tienda</a>
+                        </nav>
+                        <nav class="af-footer__col" aria-label="Información">
+                            <h4>Información</h4>
+                            <a href="#como-funciona">Cómo funciona</a>
+                            <a href="/contactus">Contacto</a>
+                            <a href="/cookie-policy">Política de cookies</a>
+                        </nav>
+                        <div class="af-footer__col">
+                            <h4>Contacto</h4>
+                            <a t-if="af_phone" t-att-href="af_phone_href" t-out="af_phone"/>
+                            <a t-if="af_email" t-attf-href="mailto:#{af_email}" t-out="af_email"/>
+                            <a t-if="af_instagram" t-att-href="af_instagram_url" target="_blank" rel="noopener">Instagram @<t t-out="af_instagram"/></a>
+                        </div>
+                    </div>
+                    <div class="af-wrap af-footer__bottom">
+                        <span>© <t t-out="af_year"/> <t t-out="af_legal_name"/> · Agua Flash</span>
+                        <span t-if="af_address" t-out="af_address"/>
+                    </div>
+                </footer>
+            </div>
+            <script t-attf-src="/website_aguaflash/static/src/js/aguaflash.js?v=#{aguaflash_version}" async="async"></script>
+        </t>
+    </template>
+
+    <!-- ===================== CONTRATAR / COMPRAR ===================== -->
+    <template id="funnel" name="Agua Flash: contratar">
+        <t t-call="website.layout">
+            <t t-set="no_header" t-value="True"/>
+            <t t-set="no_footer" t-value="True"/>
+            <t t-set="additional_title" t-value="'Comprar packs' if af_mode == 'pack' else 'Contratar plan'"/>
+            <div class="af fx" id="af">
+                <header class="fx-top">
+                    <div class="af-wrap fx-top__in">
+                        <a class="af-brand" href="/" aria-label="Agua Flash, volver al inicio">
+                            <img src="/website_aguaflash/static/src/img/logo-recorte.png" alt="Agua Flash" width="60" height="48"/>
+                        </a>
+                        <ol class="fx-steps" aria-label="Pasos">
+                            <li class="is-on" data-dot="1"><span>1</span><b t-out="'Packs' if af_mode == 'pack' else 'Plan'"/></li>
+                            <li data-dot="2"><span>2</span><b>Entrega</b></li>
+                            <li data-dot="3"><span>3</span><b>Tus datos</b></li>
+                            <li data-dot="4"><span>4</span><b>Confirmar</b></li>
+                        </ol>
+                        <a class="fx-exit" href="/">Salir <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+                    </div>
+                    <div class="fx-bar" aria-hidden="true"><i></i></div>
+                </header>
+
+                <div class="af-wrap fx-main">
+                    <form class="fx-form" id="fx-form" novalidate="novalidate" t-att-data-mode="af_mode" t-att-data-logged="'1' if af_logged else None" t-att-data-selected="af_selected or ''" t-att-data-zip-prefixes="af_zip_prefixes" t-att-data-zip-area="af_zip_area" t-att-data-phone="af_phone" t-att-data-phone-href="af_phone_href" data-endpoint="/aguaflash/pedido">
+
+                        <!-- Paso 1 · Plan -->
+                        <section t-if="af_mode == 'plan'" class="fx-step is-active" data-step="1" aria-labelledby="fx-t1">
+                            <h1 class="fx-title" id="fx-t1" tabindex="-1">Elige el plan para tu casa u oficina</h1>
+                            <p class="fx-sub">Todos incluyen la fuente, el mantenimiento y el soporte. Sin permanencia.</p>
+                            <button class="fx-calc-toggle" type="button" aria-expanded="false" aria-controls="fx-calc">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7h7M8.5 11h1M12 11h1M8.5 14.5h1M12 14.5h1M8.5 18h1M12 18h1M15.5 14.5V18"/></svg>
+                                ¿No sabes cuál elegir? Calcula tu consumo
+                            </button>
+                            <div class="fx-calc" id="fx-calc" hidden="hidden">
+                                <p class="fx-calc__q">¿Cuántas personas beberán agua?</p>
+                                <div class="fx-seg" role="group" aria-label="Número de personas">
+                                    <button type="button" data-people="2">1 o 2</button>
+                                    <button type="button" data-people="3">3</button>
+                                    <button type="button" data-people="4">4</button>
+                                    <button type="button" data-people="5">5 o más</button>
+                                </div>
+                                <p class="fx-calc__out" aria-live="polite"></p>
+                            </div>
+                            <div class="fx-plans" role="radiogroup" aria-label="Planes">
+                                <t t-foreach="af_products" t-as="p">
+                                    <label class="fx-plan" t-att-data-plan="p['tmpl'].id" t-att-data-jugs="p['jugs']" t-att-data-name="p['title']" t-att-data-cents="p['cents']">
+                                        <input type="radio" name="plan" t-att-value="p['tmpl'].id"/>
+                                        <span class="fx-plan__card">
+                                            <span class="fx-plan__rec">Recomendado para ti</span>
+                                            <span t-if="p['tmpl'].aguaflash_tagline" class="fx-plan__tag" t-out="p['tmpl'].aguaflash_tagline"/>
+                                            <span class="fx-plan__name" t-out="p['title']"/>
+                                            <span t-if="p['jugs']" class="fx-jugs"><t t-foreach="range(p['jugs'])" t-as="j"><i></i></t></span>
+                                            <span t-if="p['jugs']" class="fx-plan__count"><b t-out="p['jugs']"/> botellones al mes</span>
+                                            <span class="fx-plan__price"><b class="fx-price"><t t-call="website_aguaflash.price"/></b>/mes</span>
+                                        </span>
+                                    </label>
+                                </t>
+                            </div>
+                        </section>
+
+                        <!-- Paso 1 · Packs -->
+                        <section t-if="af_mode == 'pack'" class="fx-step is-active" data-step="1" aria-labelledby="fx-t1p">
+                            <h1 class="fx-title" id="fx-t1p" tabindex="-1">Elige tus packs de agua</h1>
+                            <p class="fx-sub">Botellas de Aquadeus y Bezoya, sin cargar peso: nosotros te lo llevamos.</p>
+                            <div class="fx-filter" role="group" aria-label="Filtrar por marca">
+                                <button type="button" class="is-on" data-brand="all">Todos</button>
+                                <button type="button" data-brand="aquadeus">Aquadeus</button>
+                                <button type="button" data-brand="bezoya">Bezoya</button>
+                            </div>
+                            <div class="fx-packs">
+                                <t t-foreach="af_products" t-as="p">
+                                    <div class="fx-pack" t-att-data-pack="p['tmpl'].id" t-att-data-brand="p['tmpl'].aguaflash_brand or 'other'" t-att-data-max="p['max_qty']" t-att-data-name="p['title']" t-att-data-cents="p['cents']">
+                                        <img t-attf-src="/web/image/product.template/#{p['tmpl'].id}/image_128" alt="" width="72" height="72"/>
+                                        <span class="fx-pack__info">
+                                            <span class="fx-pack__name"><t t-out="p['title']"/><em t-if="p['tmpl'].aguaflash_badge" t-out="p['tmpl'].aguaflash_badge"/></span>
+                                            <span t-if="p['tmpl'].aguaflash_tagline" class="fx-pack__desc" t-out="p['tmpl'].aguaflash_tagline"/>
+                                            <span class="fx-pack__price"><t t-call="website_aguaflash.price"/></span>
+                                        </span>
+                                        <span class="fx-qty" role="group" t-attf-aria-label="Cantidad de #{p['title']}"><button type="button" data-dec="" aria-label="Quitar uno">−</button><output>0</output><button type="button" data-inc="" aria-label="Añadir uno">+</button></span>
+                                    </div>
+                                </t>
+                            </div>
+                            <p class="fx-hint">¿Bebes agua todos los meses? Con un <a href="/contratar">plan mensual</a> tienes fuente incluida y sin permanencia.</p>
+                        </section>
+
+                        <!-- Paso 2 · Entrega -->
+                        <section class="fx-step" data-step="2" aria-labelledby="fx-t2">
+                            <h1 class="fx-title" id="fx-t2" tabindex="-1">¿Dónde te lo llevamos?</h1>
+                            <p class="fx-sub">Comprobamos que llegamos a tu zona y cómo es tu edificio.</p>
+                            <label class="fx-field fx-cp" data-field="cp">
+                                Código postal
+                                <input name="cp" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="03009"/>
+                                <span class="fx-field__err">Escribe los 5 números de tu código postal.</span>
+                            </label>
+                            <p class="fx-cp-msg" aria-live="polite"></p>
+                            <fieldset class="fx-q">
+                                <legend>¿Tu edificio tiene ascensor?</legend>
+                                <div class="fx-choices">
+                                    <label class="fx-choice"><input type="radio" name="lift" value="si"/><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12 3v18M8.5 9.5 10 8l1.5 1.5M12.5 14.5 14 16l1.5-1.5"/></svg>Sí, tiene</span></label>
+                                    <label class="fx-choice"><input type="radio" name="lift" value="no"/><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4v-4h4v-4h4V8h4"/></svg>No, escaleras</span></label>
+                                </div>
+                            </fieldset>
+                            <fieldset class="fx-q" data-floor="" hidden="hidden">
+                                <legend>¿En qué planta?</legend>
+                                <div class="fx-pills">
+                                    <label class="fx-pill"><input type="radio" name="floor" value="Bajo"/><span>Bajo</span></label>
+                                    <label class="fx-pill"><input type="radio" name="floor" value="1ª planta"/><span>1ª</span></label>
+                                    <label class="fx-pill"><input type="radio" name="floor" value="2ª planta"/><span>2ª</span></label>
+                                    <label class="fx-pill"><input type="radio" name="floor" value="3ª planta o más"/><span>3ª o más</span></label>
+                                </div>
+                            </fieldset>
+                            <p class="af-notice fx-warn" data-floor-warn="" hidden="hidden"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>En edificios sin ascensor, las entregas se realizan solo hasta la segunda planta.</p>
+                        </section>
+
+                        <!-- Paso 3 · Datos -->
+                        <section class="fx-step" data-step="3" aria-labelledby="fx-t3">
+                            <h1 class="fx-title" id="fx-t3" tabindex="-1">Tus datos</h1>
+                            <t t-if="af_logged">
+                                <p class="fx-sub">Has iniciado sesión: usaremos el nombre, el teléfono y la dirección de tu cuenta.</p>
+                                <p class="af-notice fx-account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>En el siguiente paso puedes revisarlos o cambiar la dirección de entrega antes de pagar.</p>
+                            </t>
+                            <p t-else="" class="fx-sub">Para la entrega y para avisarte de cada reparto.</p>
+                            <div t-if="not af_logged" class="fx-grid">
+                                <label class="fx-field" data-field="name">Nombre<input name="name" autocomplete="given-name" required="required"/><span class="fx-field__err">Escribe tu nombre.</span></label>
+                                <label class="fx-field" data-field="surname">Apellidos<input name="surname" autocomplete="family-name" required="required"/><span class="fx-field__err">Escribe tus apellidos.</span></label>
+                                <label class="fx-field" data-field="phone">Teléfono<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="600 000 000" required="required"/><span class="fx-field__err">Escribe un teléfono de 9 números.</span></label>
+                                <label class="fx-field" data-field="email">Correo electrónico<input name="email" type="email" autocomplete="email" placeholder="nombre@correo.es" required="required"/><span class="fx-field__err">Revisa el correo.</span></label>
+                                <label class="fx-field fx-field--full" data-field="street">Dirección (calle y número)<input name="street" autocomplete="address-line1" required="required"/><span class="fx-field__err">Escribe la calle y el número.</span></label>
+                                <label class="fx-field" data-field="door"><span>Piso y puerta <small>(opcional)</small></span><input name="door" autocomplete="address-line2"/></label>
+                                <label class="fx-field" data-field="city">Población<input name="city" autocomplete="address-level2" required="required"/><span class="fx-field__err">Escribe la población.</span></label>
+                            </div>
+                        </section>
+
+                        <!-- Paso 4 · Confirmar -->
+                        <section class="fx-step" data-step="4" aria-labelledby="fx-t4">
+                            <h1 class="fx-title" id="fx-t4" tabindex="-1">Revisa y confirma</h1>
+                            <p class="fx-sub">Comprueba que todo está bien. En el siguiente paso eliges la entrega y pagas con tarjeta.</p>
+                            <ul class="fx-review">
+                                <li><span t-out="'Pedido' if af_mode == 'pack' else 'Plan'"/><b data-r="plan"></b><button type="button" class="fx-edit" data-go="1">Cambiar</button></li>
+                                <li><span>Entrega</span><b data-r="delivery"></b><button type="button" class="fx-edit" data-go="2">Cambiar</button></li>
+                                <li><span>Datos</span><b data-r="contact"></b><button type="button" class="fx-edit" data-go="3">Cambiar</button></li>
+                            </ul>
+                            <label class="fx-check" data-field="terms">
+                                <input type="checkbox" name="terms"/>
+                                <span>Acepto la política de privacidad y las condiciones del servicio.</span>
+                            </label>
+                            <p class="fx-pay"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span t-if="af_mode == 'pack'">Pagas con tarjeta de forma segura. Es un pago único: no se repite cada mes.</span><span t-else="">Pagas con tarjeta de forma segura. Sin permanencia: puedes cancelar cuando quieras.</span></p>
+                            <p class="fx-error" role="alert" hidden="hidden"></p>
+                        </section>
+
+                        <div class="fx-nav">
+                            <button type="button" class="af-btn af-btn--ghost" data-back="">
+                                <svg class="af-chev fx-chev-back" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>Atrás
+                            </button>
+                            <button type="button" class="af-btn af-btn--primary af-btn--lg" data-next="">
+                                <span data-next-label="">Continuar</span><t t-call="website_aguaflash.icon_chevron"/>
+                            </button>
+                        </div>
+                    </form>
+
+                    <aside class="fx-summary" aria-live="polite">
+                        <p class="fx-summary__label" t-out="'Tu pedido' if af_mode == 'pack' else 'Tu plan'"/>
+                        <div class="fx-summary__empty" data-s-empty="" t-out="'Elige tus packs para empezar.' if af_mode == 'pack' else 'Elige un plan para empezar.'"/>
+                        <div class="fx-summary__cart" hidden="hidden">
+                            <ul class="fx-cart" data-s-cart=""></ul>
+                            <p class="fx-cart__total"><span>Total</span><b data-s-total=""></b></p>
+                            <p class="fx-summary__note">IVA incluido</p>
+                        </div>
+                        <div class="fx-summary__body" hidden="hidden">
+                            <span class="fx-jugs fx-jugs--big" data-s-jugs=""></span>
+                            <h2 data-s-name=""></h2>
+                            <p class="fx-summary__price"><b data-s-price=""></b><span>/mes</span></p>
+                            <ul class="af-plan__list">
+                                <li>Fuente incluida</li><li>Sin permanencia</li><li>Garrafón extra por solo 7 €</li><li>Mantenimiento y soporte</li>
+                            </ul>
+                            <p class="fx-summary__note">IVA incluido</p>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+            <script t-attf-src="/website_aguaflash/static/src/js/contratar.js?v=#{aguaflash_version}" async="async"></script>
+        </t>
+    </template>
+</odoo>
