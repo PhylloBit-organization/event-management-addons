@@ -6,7 +6,7 @@
 > los próximos pasos. Lo que ya está en el código, el git log o los README no se
 > copia aquí: solo el estado, las decisiones y lo pendiente.
 
-Última actualización: 2026-12-21 · Repo: `D:\GitHub\event-management-addons` ·
+Última actualización: 2026-12-22 · Repo: `D:\GitHub\event-management-addons` ·
 Odoo 18.0 Community · Rama `main`, sin remoto configurado.
 
 ## 1. Reglas de trabajo (acordadas con el usuario)
@@ -140,7 +140,7 @@ Odoo 18.0 Community · Rama `main`, sin remoto configurado.
 | `street_directory` | Ya existía en el repo | Corregido en 18.0.3.1.0 (§8): 6/6 tests en verde |
 | `forcemail_sender`, `sale_brochure`, `stock_return_origin_location` | Ya existían en el repo | No revisados en estas sesiones |
 | `cr_stripe_payment_recurring` | Añadido por el usuario (2026-12-02), igual que la copia de producción (instalado allí, 18.0.1.0.1). Licencia OPL-1, repo privado | 23/26 tests en verde (§8) |
-| `website_aguaflash` | Añadido por el usuario (b38149a) | 18.0.1.0.3 (2026-12-21): botón «Iniciar sesión» (o «Mi cuenta» si ya ha entrado) con efecto de agua, «Tienda» en lugar de «Packs» en el menú, logo más grande que ya no encoge al bajar y efecto de llenado en «sin cargar». Solo QWeb y CSS: basta con actualizar el módulo |
+| `website_aguaflash` | Añadido por el usuario (b38149a) | 18.0.1.0.4 (2026-12-22): logo de 132 px arriba que baja a 92 px al hacer scroll. 18.0.1.0.3 (2026-12-21): botón «Iniciar sesión» (o «Mi cuenta» si ya ha entrado) con efecto de agua, «Tienda» en lugar de «Packs» en el menú, logo más grande que ya no encoge al bajar y efecto de llenado en «sin cargar». Solo QWeb y CSS: basta con actualizar el módulo |
 
 ## 4. `payroll_timesheet`: liquidar horas de partes en nómina
 

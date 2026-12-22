@@ -23,7 +23,7 @@ ZIP_STATE_CODES = {
 FLOORS = ("Bajo", "1ª planta", "2ª planta", "3ª planta o más")
 MAX_QTY = 20
 EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]{2,}$")
-VERSION = "3"
+VERSION = "4"
 
 
 def _aguaflash_website():
