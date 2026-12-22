@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 Guiovany Abril
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<templates xml:space="preserve">
+    <t t-name="stock_picking_nfc.WriteDialog">
+        <Dialog title="title" size="'md'" contentClass="'o_nfc_dialog o_nfc_write_dialog'" bodyClass="'o_nfc_body'">
+            <div class="o_nfc_write_product">
+                <span class="o_nfc_write_name" t-esc="info.name"/>
+                <span t-if="info.summary" class="o_nfc_write_summary">
+                    <NfcIcon/>
+                    <span t-esc="info.summary"/>
+                </span>
+            </div>
+
+            <div t-if="info.problem" class="o_nfc_banner o_nfc_banner_warn">
+                <span class="o_nfc_banner_icon" aria-hidden="true">!</span>
+                <div class="o_nfc_banner_text"><span t-esc="info.message"/></div>
+            </div>
+            <t t-else="">
+                <div class="o_nfc_tag_card" t-att-class="{ o_nfc_listening: state.phase === 'waiting', o_nfc_tag_card_done: state.phase === 'written' }">
+                    <div class="o_nfc_radar">
+                        <NfcIcon cls="'o_nfc_radar_icon'"/>
+                    </div>
+                    <div class="o_nfc_tag_card_text">
+                        <span class="o_nfc_tag_card_label">The tag will hold</span>
+                        <span class="o_nfc_tag_card_code" t-esc="info.code"/>
+                    </div>
+                </div>
+
+                <div t-if="!supported" class="o_nfc_banner o_nfc_banner_warn">
+                    <span class="o_nfc_banner_icon" aria-hidden="true">!</span>
+                    <div class="o_nfc_banner_text"><span>Writing tags needs Chrome on an Android phone with NFC turned on. Open this product there.</span></div>
+                </div>
+                <div t-elif="state.phase === 'waiting'" class="o_nfc_write_status">
+                    <strong>Hold the tag to the back of the phone</strong>
+                    <span t-if="state.written">Use the tag of the next piece: each piece has its own.</span>
+                    <span>Keep it still until the phone vibrates.</span>
+                </div>
+                <div t-elif="state.phase === 'written'" class="o_nfc_banner o_nfc_banner_ok">
+                    <span class="o_nfc_banner_icon" aria-hidden="true">✓</span>
+                    <div class="o_nfc_banner_text">
+                        <strong>Tag written: it now reads <t t-esc="info.code"/></strong>
+                        <span t-if="chipText" t-esc="chipText"/>
+                        <span t-if="previousText" t-esc="previousText"/>
+                        <span t-if="state.written > 1"><t t-esc="state.written"/> tags written in a row.</span>
+                    </div>
+                </div>
+                <div t-elif="state.phase === 'failed'" class="o_nfc_banner o_nfc_banner_error">
+                    <span class="o_nfc_banner_icon" aria-hidden="true">✕</span>
+                    <div class="o_nfc_banner_text">
+                        <strong>The tag was not written</strong>
+                        <span t-esc="state.error"/>
+                    </div>
+                </div>
+                <ol t-else="" class="o_nfc_write_steps">
+                    <li>Tap “Write”.</li>
+                    <li>Hold the tag to the back of the phone and keep it still until it vibrates.</li>
+                </ol>
+            </t>
+
+            <t t-set-slot="footer">
+                <button t-if="state.phase === 'waiting'" class="btn btn-secondary" type="button" t-on-click="cancel">Stop</button>
+                <button t-elif="!info.problem and supported" class="btn btn-primary o_nfc_scan_button" type="button" t-on-click="write">
+                    <NfcIcon/>
+                    <span t-if="state.phase === 'written'">Write another tag</span>
+                    <span t-elif="state.phase === 'failed'">Try again</span>
+                    <span t-else="">Write</span>
+                </button>
+                <button type="button" class="btn btn-secondary" t-on-click="() => this.props.close()">Close</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>

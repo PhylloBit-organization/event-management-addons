@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_stock_picking_nfc_scan_internal,stock.picking.nfc.scan internal,model_stock_picking_nfc_scan,base.group_user,1,0,0,0
+access_stock_picking_nfc_scan_user,stock.picking.nfc.scan user,model_stock_picking_nfc_scan,stock.group_stock_user,1,1,1,0
+access_stock_picking_nfc_scan_manager,stock.picking.nfc.scan manager,model_stock_picking_nfc_scan,stock.group_stock_manager,1,1,1,1
+access_product_nfc_tag_internal,product.nfc.tag internal,model_product_nfc_tag,base.group_user,1,0,0,0
+access_product_nfc_tag_user,product.nfc.tag user,model_product_nfc_tag,stock.group_stock_user,1,1,1,0
+access_product_nfc_tag_manager,product.nfc.tag manager,model_product_nfc_tag,stock.group_stock_manager,1,1,1,1

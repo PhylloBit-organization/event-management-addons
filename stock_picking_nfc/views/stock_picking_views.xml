@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 Guiovany Abril
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<odoo>
+    <record id="view_picking_form_nfc" model="ir.ui.view">
+        <field name="name">stock.picking.form.nfc</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='button_validate'][last()]" position="after">
+                <widget name="nfc_scan_button"
+                        invisible="state in ('done', 'cancel')"
+                        groups="stock.group_stock_user"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_nfc_scans" type="object" class="oe_stat_button"
+                        icon="fa-wifi" invisible="not nfc_scan_count">
+                    <field name="nfc_scan_count" string="NFC scans" widget="statinfo"/>
+                </button>
+            </xpath>
+            <!-- On the phone the header buttons go into a menu: a big button
+                 stays at the bottom of the screen instead. -->
+            <xpath expr="//notebook" position="before">
+                <widget name="nfc_scan_button" mobile_bar="1"
+                        invisible="state in ('done', 'cancel')"
+                        groups="stock.group_stock_user"/>
+            </xpath>
+            <xpath expr="//field[@name='move_ids_without_package']/list/field[@name='quantity']"
+                   position="after">
+                <field name="nfc_progress_state" column_invisible="True"/>
+                <field name="nfc_progress" string="Scanned" widget="badge" optional="show"
+                       column_invisible="parent.state in ('draft', 'done', 'cancel')"
+                       decoration-success="nfc_progress_state == 'done'"
+                       decoration-warning="nfc_progress_state == 'partial'"
+                       decoration-danger="nfc_progress_state == 'over'"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

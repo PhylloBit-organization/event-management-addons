@@ -1,0 +1,805 @@
+// Copyright 2026 Guiovany Abril
+// License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+//
+// Only CSS custom properties (from Bootstrap, with fallbacks): no Odoo SCSS
+// variables, so the file compiles alone and follows the colours of the theme.
+
+.o_nfc_dialog,
+.o_nfc_scan_bar,
+.o_nfc_scan_button {
+    --nfc-accent: var(--bs-primary, #714b67);
+    --nfc-ok: var(--bs-success, #28a745);
+    --nfc-warn: var(--bs-warning, #e99d00);
+    --nfc-error: var(--bs-danger, #d44c59);
+    --nfc-info: var(--bs-info, #17a2b8);
+    --nfc-ink: var(--bs-body-color, #212529);
+    --nfc-muted: var(--bs-secondary-color, #6c757d);
+    --nfc-surface: var(--bs-body-bg, #ffffff);
+    --nfc-line: var(--bs-border-color, #dee2e6);
+    --nfc-soft: color-mix(in srgb, var(--nfc-ink) 4%, var(--nfc-surface));
+    --nfc-radius: 0.875rem;
+}
+
+.o_nfc_icon {
+    flex: none;
+    width: 1.15em;
+    height: 1.15em;
+    vertical-align: -0.2em;
+}
+
+// Buttons -----------------------------------------------------------------
+
+.o_nfc_scan_button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+// Inside the actions menu of the form on a phone.
+.o_nfc_menu_button {
+    width: 100%;
+    justify-content: flex-start;
+    color: inherit;
+    text-decoration: none;
+}
+
+// Phone: the big button that stays at the bottom of the transfer.
+.o_nfc_scan_bar {
+    position: fixed;
+    z-index: 20;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--nfc-surface) 88%, transparent);
+    border-top: 1px solid var(--nfc-line);
+    box-shadow: 0 -0.5rem 1.5rem rgba(0, 0, 0, 0.08);
+    backdrop-filter: saturate(1.4) blur(10px);
+}
+
+.o_nfc_scan_bar_button {
+    width: 100%;
+    min-height: 3.25rem;
+    justify-content: center;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border-radius: 0.9rem;
+    box-shadow: 0 0.4rem 1rem color-mix(in srgb, var(--nfc-accent) 35%, transparent);
+
+    .o_nfc_icon {
+        width: 1.4em;
+        height: 1.4em;
+    }
+}
+
+// Room for the bar at the end of the page, so it never covers the chatter.
+.o_content:has(.o_nfc_scan_bar) {
+    padding-bottom: 5.5rem;
+}
+
+// Dialogs -----------------------------------------------------------------
+
+.o_nfc_dialog {
+    .o_nfc_body {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        color: var(--nfc-ink);
+    }
+
+    strong {
+        font-weight: 600;
+    }
+}
+
+// Listening animation: the waves of the icon in a circle, with rings.
+.o_nfc_radar {
+    position: relative;
+    display: grid;
+    flex: none;
+    width: 4rem;
+    height: 4rem;
+    place-items: center;
+    color: var(--nfc-accent);
+    background: color-mix(in srgb, var(--nfc-accent) 12%, var(--nfc-surface));
+    border-radius: 50%;
+    transition:
+        color 0.3s,
+        background-color 0.3s;
+
+    &::before,
+    &::after {
+        position: absolute;
+        inset: 0;
+        border: 2px solid currentColor;
+        border-radius: 50%;
+        opacity: 0;
+        content: "";
+    }
+}
+
+.o_nfc_radar_icon {
+    width: 2rem;
+    height: 2rem;
+}
+
+.o_nfc_listening .o_nfc_radar {
+    &::before {
+        animation: o_nfc_ring 2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+    }
+
+    &::after {
+        animation: o_nfc_ring 2s cubic-bezier(0.2, 0.6, 0.3, 1) 1s infinite;
+    }
+}
+
+.o_nfc_busy .o_nfc_radar {
+    animation: o_nfc_breathe 0.9s ease-in-out infinite;
+}
+
+.o_nfc_head_off .o_nfc_radar {
+    color: var(--nfc-muted);
+    background: var(--nfc-soft);
+}
+
+.o_nfc_head {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.1rem;
+    background: var(--nfc-soft);
+    border: 1px solid var(--nfc-line);
+    border-radius: var(--nfc-radius);
+}
+
+.o_nfc_head_text {
+    min-width: 0;
+}
+
+.o_nfc_head_title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.o_nfc_head_hint {
+    margin-top: 0.15rem;
+    color: var(--nfc-muted);
+}
+
+.o_nfc_head_meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.5rem;
+}
+
+.o_nfc_chip {
+    padding: 0.1rem 0.55rem;
+    font-size: 0.78rem;
+    color: var(--nfc-muted);
+    background: var(--nfc-surface);
+    border: 1px solid var(--nfc-line);
+    border-radius: 999px;
+}
+
+.o_nfc_chip_free {
+    color: var(--nfc-accent);
+    border-color: color-mix(in srgb, var(--nfc-accent) 30%, transparent);
+}
+
+.o_nfc_head_button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.75rem;
+}
+
+// Question (not in the order, more than ordered) and results of the scans.
+.o_nfc_live {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.o_nfc_question {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.75rem 1rem;
+    align-items: start;
+    padding: 1rem 1.1rem;
+    background: color-mix(in srgb, var(--nfc-warn) 12%, var(--nfc-surface));
+    border: 1px solid color-mix(in srgb, var(--nfc-warn) 45%, transparent);
+    border-radius: var(--nfc-radius);
+    animation: o_nfc_in 0.25s ease-out;
+}
+
+.o_nfc_question_icon {
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    font-weight: 700;
+    color: #fff;
+    background: var(--nfc-warn);
+    border-radius: 50%;
+}
+
+.o_nfc_question_text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.o_nfc_question_buttons {
+    display: flex;
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+    gap: 0.5rem;
+
+    .btn {
+        min-width: 7rem;
+        min-height: 2.75rem;
+    }
+}
+
+.o_nfc_feed {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.o_nfc_banner {
+    --nfc-tone: var(--nfc-info);
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem 0.9rem;
+    background: color-mix(in srgb, var(--nfc-tone) 10%, var(--nfc-surface));
+    border: 1px solid color-mix(in srgb, var(--nfc-tone) 35%, transparent);
+    border-radius: 0.75rem;
+    animation: o_nfc_in 0.28s cubic-bezier(0.2, 0.8, 0.3, 1);
+    transition: opacity 0.3s;
+}
+
+.o_nfc_banner_ok {
+    --nfc-tone: var(--nfc-ok);
+}
+
+.o_nfc_banner_warn {
+    --nfc-tone: var(--nfc-warn);
+}
+
+.o_nfc_banner_error {
+    --nfc-tone: var(--nfc-error);
+}
+
+.o_nfc_banner_icon {
+    display: grid;
+    flex: none;
+    width: 1.6rem;
+    height: 1.6rem;
+    place-items: center;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #fff;
+    background: var(--nfc-tone);
+    border-radius: 50%;
+}
+
+.o_nfc_banner_text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+
+    span {
+        color: var(--nfc-muted);
+    }
+}
+
+.o_nfc_feed .o_nfc_banner:first-child {
+    padding: 0.9rem 1rem;
+    box-shadow: 0 0.4rem 1.1rem color-mix(in srgb, var(--nfc-tone) 18%, transparent);
+
+    strong {
+        font-size: 1.05rem;
+    }
+}
+
+.o_nfc_feed .o_nfc_banner:not(:first-child) {
+    opacity: 0.6;
+}
+
+// Everything scanned.
+.o_nfc_complete {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.1rem;
+    background: color-mix(in srgb, var(--nfc-ok) 12%, var(--nfc-surface));
+    border: 1px solid color-mix(in srgb, var(--nfc-ok) 40%, transparent);
+    border-radius: var(--nfc-radius);
+    animation: o_nfc_in 0.3s ease-out;
+}
+
+.o_nfc_complete_check {
+    flex: none;
+    width: 3rem;
+    height: 3rem;
+    fill: none;
+    stroke: var(--nfc-ok);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    circle {
+        stroke-dasharray: 145;
+        stroke-dashoffset: 145;
+        animation: o_nfc_draw 0.6s ease-out forwards;
+    }
+
+    path {
+        stroke-dasharray: 40;
+        stroke-dashoffset: 40;
+        animation: o_nfc_draw 0.35s 0.45s ease-out forwards;
+    }
+}
+
+.o_nfc_complete_text {
+    display: flex;
+    flex-direction: column;
+
+    strong {
+        font-size: 1.1rem;
+    }
+
+    span {
+        color: var(--nfc-muted);
+    }
+}
+
+// Progress of the transfer.
+.o_nfc_progress_row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    color: var(--nfc-muted);
+
+    strong {
+        font-size: 1rem;
+        font-variant-numeric: tabular-nums;
+        color: var(--nfc-ink);
+    }
+}
+
+.o_nfc_bar {
+    height: 0.5rem;
+    margin-top: 0.4rem;
+    overflow: hidden;
+    background: var(--nfc-soft);
+    border: 1px solid var(--nfc-line);
+    border-radius: 999px;
+}
+
+.o_nfc_bar_fill {
+    height: 100%;
+    background: var(--nfc-accent);
+    border-radius: inherit;
+    transition: width 0.45s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+// Lines of the transfer.
+.o_nfc_lines {
+    display: flex;
+    flex-direction: column;
+    max-height: 22rem;
+    overflow: hidden auto;
+    border: 1px solid var(--nfc-line);
+    border-radius: var(--nfc-radius);
+    overscroll-behavior: contain;
+}
+
+.o_nfc_line {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 0.9rem;
+    background: var(--nfc-surface);
+    border-top: 1px solid var(--nfc-line);
+    transition: background-color 0.3s;
+
+    &:first-child {
+        border-top: 0;
+    }
+}
+
+.o_nfc_line_mark {
+    display: grid;
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    place-items: center;
+    border: 2px dashed color-mix(in srgb, var(--nfc-muted) 60%, transparent);
+    border-radius: 50%;
+
+    svg {
+        width: 0.95rem;
+        height: 0.95rem;
+        fill: none;
+        stroke: #fff;
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        opacity: 0;
+    }
+}
+
+.o_nfc_line_partial .o_nfc_line_mark {
+    background: var(--nfc-warn);
+    border: 2px solid var(--nfc-warn);
+    box-shadow: inset 0 0 0 0.25rem var(--nfc-surface);
+}
+
+.o_nfc_line_done,
+.o_nfc_line_over {
+    background: color-mix(in srgb, var(--nfc-ok) 6%, var(--nfc-surface));
+
+    .o_nfc_line_mark {
+        background: var(--nfc-ok);
+        border: 0;
+        animation: o_nfc_pop 0.3s ease-out;
+
+        svg {
+            opacity: 1;
+        }
+    }
+
+    .o_nfc_line_count b {
+        color: var(--nfc-ok);
+    }
+}
+
+.o_nfc_line_over .o_nfc_line_mark {
+    background: var(--nfc-warn);
+}
+
+.o_nfc_line_name {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.o_nfc_line_product {
+    overflow: hidden;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.o_nfc_line_code {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--nfc-muted);
+}
+
+.o_nfc_line_tag {
+    padding: 0 0.45rem;
+    font-size: 0.72rem;
+    color: var(--nfc-accent);
+    white-space: nowrap;
+    background: color-mix(in srgb, var(--nfc-accent) 12%, var(--nfc-surface));
+    border-radius: 999px;
+}
+
+.o_nfc_line_count {
+    flex: none;
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+
+    b {
+        font-weight: 700;
+    }
+}
+
+.o_nfc_line_partial .o_nfc_line_count b {
+    color: color-mix(in srgb, var(--nfc-warn) 65%, var(--nfc-ink));
+}
+
+.o_nfc_line_of {
+    margin-left: 0.2rem;
+    font-size: 0.9rem;
+    color: var(--nfc-muted);
+}
+
+.o_nfc_flash_a {
+    animation: o_nfc_flash_a 1.2s ease-out;
+}
+
+.o_nfc_flash_b {
+    animation: o_nfc_flash_b 1.2s ease-out;
+}
+
+.o_nfc_empty {
+    padding: 1.25rem;
+    color: var(--nfc-muted);
+    text-align: center;
+}
+
+// Last scans, with their undo button.
+.o_nfc_section_title {
+    margin-bottom: 0.35rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--nfc-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.o_nfc_recent_row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.15rem 0;
+    border-bottom: 1px dashed var(--nfc-line);
+
+    &:last-child {
+        border-bottom: 0;
+    }
+}
+
+.o_nfc_recent_name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.o_nfc_recent_progress {
+    font-variant-numeric: tabular-nums;
+    color: var(--nfc-muted);
+}
+
+.o_nfc_undo {
+    padding: 0.45rem 0.65rem;
+    color: var(--nfc-muted);
+
+    &:hover,
+    &:focus-visible {
+        color: var(--nfc-error);
+    }
+}
+
+// Typing the reference when a tag is damaged (or on a computer).
+.o_nfc_manual_open {
+    padding: 0;
+    font-size: 0.9rem;
+}
+
+.o_nfc_manual_form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+
+    .form-control {
+        flex: 1 1 12rem;
+        min-height: 2.75rem;
+    }
+
+    .btn {
+        min-width: 6rem;
+        min-height: 2.75rem;
+    }
+}
+
+.o_nfc_manual_serial {
+    font-family: var(--bs-font-monospace, monospace);
+}
+
+.o_nfc_validate {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.o_nfc_footer_progress {
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+    color: var(--nfc-muted);
+}
+
+// «Write NFC tag».
+.o_nfc_write_product {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.o_nfc_write_name {
+    font-size: 1.15rem;
+    font-weight: 600;
+}
+
+.o_nfc_write_summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.9rem;
+    color: var(--nfc-muted);
+}
+
+.o_nfc_tag_card {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    padding: 1.25rem;
+    background: var(--nfc-surface);
+    border: 1px solid var(--nfc-line);
+    border-radius: 1.1rem;
+    box-shadow: 0 0.6rem 1.8rem rgba(0, 0, 0, 0.06);
+    transition: border-color 0.3s;
+}
+
+.o_nfc_tag_card_done {
+    border-color: color-mix(in srgb, var(--nfc-ok) 45%, transparent);
+
+    .o_nfc_radar {
+        color: var(--nfc-ok);
+        background: color-mix(in srgb, var(--nfc-ok) 12%, var(--nfc-surface));
+    }
+}
+
+.o_nfc_tag_card_text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.o_nfc_tag_card_label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--nfc-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.o_nfc_tag_card_code {
+    font-family: var(--bs-font-monospace, monospace);
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    word-break: break-all;
+}
+
+.o_nfc_write_status {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15rem;
+    text-align: center;
+
+    span {
+        color: var(--nfc-muted);
+    }
+}
+
+.o_nfc_write_steps {
+    padding-left: 1.2rem;
+    margin: 0;
+    color: var(--nfc-muted);
+
+    li + li {
+        margin-top: 0.25rem;
+    }
+}
+
+// Phone: the dialog takes the whole screen; the last result stays in view.
+@media (max-width: 767.98px) {
+    .o_nfc_dialog {
+        .o_nfc_body {
+            gap: 0.85rem;
+        }
+
+        .o_nfc_head {
+            padding: 0.85rem;
+        }
+
+        .o_nfc_radar {
+            width: 3.4rem;
+            height: 3.4rem;
+        }
+
+        .o_nfc_live {
+            position: sticky;
+            z-index: 2;
+            top: 0;
+            padding: 0.35rem 0;
+            background: var(--nfc-surface);
+        }
+
+        .o_nfc_feed .o_nfc_banner:not(:first-child) {
+            display: none;
+        }
+
+        .o_nfc_lines {
+            max-height: none;
+            overflow: visible;
+        }
+
+        .o_nfc_line {
+            min-height: 3.5rem;
+            scroll-margin-top: 6rem;
+        }
+
+        .o_nfc_tag_card_code {
+            font-size: 1.35rem;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .o_nfc_dialog *,
+    .o_nfc_dialog *::before,
+    .o_nfc_dialog *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+
+    .o_nfc_complete_check circle,
+    .o_nfc_complete_check path {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes o_nfc_ring {
+    0% {
+        opacity: 0.55;
+        transform: scale(0.7);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1.9);
+    }
+}
+
+@keyframes o_nfc_breathe {
+    50% {
+        transform: scale(0.93);
+    }
+}
+
+@keyframes o_nfc_in {
+    from {
+        opacity: 0;
+        transform: translateY(-0.4rem);
+    }
+}
+
+@keyframes o_nfc_pop {
+    from {
+        transform: scale(0.4);
+    }
+}
+
+@keyframes o_nfc_draw {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes o_nfc_flash_a {
+    from {
+        background-color: color-mix(in srgb, var(--nfc-ok) 30%, var(--nfc-surface));
+    }
+}
+
+@keyframes o_nfc_flash_b {
+    from {
+        background-color: color-mix(in srgb, var(--nfc-ok) 30%, var(--nfc-surface));
+    }
+}

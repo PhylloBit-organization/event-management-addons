@@ -141,6 +141,7 @@ Odoo 18.0 Community · Rama `main`, sin remoto configurado.
 | `forcemail_sender`, `sale_brochure`, `stock_return_origin_location` | Ya existían en el repo | No revisados en estas sesiones |
 | `cr_stripe_payment_recurring` | Añadido por el usuario (2026-12-02), igual que la copia de producción (instalado allí, 18.0.1.0.1). Licencia OPL-1, repo privado | 23/26 tests en verde (§8) |
 | `website_aguaflash` | Añadido por el usuario (b38149a) | 18.0.1.0.4 (2026-12-22): logo de 132 px arriba que baja a 92 px al hacer scroll. 18.0.1.0.3 (2026-12-21): botón «Iniciar sesión» (o «Mi cuenta» si ya ha entrado) con efecto de agua, «Tienda» en lugar de «Packs» en el menú, logo más grande que ya no encoge al bajar y efecto de llenado en «sin cargar». Solo QWeb y CSS: basta con actualizar el módulo |
+| `stock_picking_nfc` | Desarrollado por el usuario (repo propio, traído aquí el 2026-12-22) | 18.0.1.1.0 (2026-12-22): menú Inventario › Productos › Tarjetas NFC (producto, texto, chip, fecha, autor), botón en la ficha del producto, dar de baja/recuperar tarjetas (una dada de baja no cuenta al escanear) y el chip grabado en la ventana de grabar. Instalado en pruebas en 18.0.1.0.1: hace falta `-u` (modelo y vistas nuevos). Tests Odoo sin ejecutar aquí (no hay Docker); probado a mano en pruebas |
 
 ## 4. `payroll_timesheet`: liquidar horas de partes en nómina
 
