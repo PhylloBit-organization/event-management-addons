@@ -49,7 +49,7 @@
                         </a>
                         <nav class="af-nav__links" aria-label="Secciones">
                             <a href="#planes">Planes</a>
-                            <a href="#packs">Packs</a>
+                            <a href="#packs">Tienda</a>
                             <a href="#como-funciona">Cómo funciona</a>
                             <a href="#aguas">Nuestras aguas</a>
                             <a href="#contacto">Contacto</a>
@@ -65,18 +65,24 @@
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2l2-8H6.2"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/></svg>
                             <span t-if="af_cart_qty" class="af-nav__badge" t-out="af_cart_qty"/>
                         </a>
+                        <a class="af-login" t-att-href="'/my' if af_logged else '/web/login'" t-att-aria-label="'Mi cuenta' if af_logged else 'Iniciar sesión'">
+                            <span class="af-login__water" aria-hidden="true"></span>
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.6 20a7.4 7.4 0 0 1 14.8 0"/></svg>
+                            <span class="af-login__txt" t-out="'Mi cuenta' if af_logged else 'Iniciar sesión'"/>
+                        </a>
                         <a class="af-btn af-btn--primary af-nav__cta" href="#planes">Ver planes</a>
                         <button class="af-nav__toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="af-menu"><span></span><span></span></button>
                     </div>
                     <div class="af-menu" id="af-menu">
                         <nav class="af-wrap" aria-label="Menú">
                             <a href="#planes" style="--i:0">Planes</a>
-                            <a href="#packs" style="--i:1">Packs</a>
+                            <a href="#packs" style="--i:1">Tienda</a>
                             <a href="#como-funciona" style="--i:2">Cómo funciona</a>
                             <a href="#aguas" style="--i:3">Nuestras aguas</a>
                             <a href="#contacto" style="--i:4">Contacto</a>
-                            <a t-if="af_instagram" class="af-menu__phone" t-att-href="af_instagram_url" target="_blank" rel="noopener" style="--i:5">Instagram · @<t t-out="af_instagram"/></a>
-                            <a t-if="af_phone" class="af-menu__phone" t-att-href="af_phone_href" style="--i:6">Llamar · <t t-out="af_phone"/></a>
+                            <a class="af-menu__login" t-att-href="'/my' if af_logged else '/web/login'" style="--i:5"><t t-out="'Mi cuenta' if af_logged else 'Iniciar sesión'"/></a>
+                            <a t-if="af_instagram" class="af-menu__phone" t-att-href="af_instagram_url" target="_blank" rel="noopener" style="--i:6">Instagram · @<t t-out="af_instagram"/></a>
+                            <a t-if="af_phone" class="af-menu__phone" t-att-href="af_phone_href" style="--i:7">Llamar · <t t-out="af_phone"/></a>
                         </nav>
                     </div>
                 </header>
@@ -89,7 +95,7 @@
                             <div class="af-hero__text">
                                 <h1 class="af-hero__title">
                                     <span class="af-line"><span class="af-intro" style="--i:1">Agua de manantial</span></span>
-                                    <span class="af-line"><span class="af-intro" style="--i:2">en casa, sin cargar</span></span>
+                                    <span class="af-line af-line--fill"><span class="af-intro" style="--i:2">en casa, <em class="af-fill" data-text="sin cargar">sin cargar</em></span></span>
                                     <span class="af-line"><span class="af-intro" style="--i:3">ni un botellón.</span></span>
                                 </h1>
                                 <p class="af-hero__sub af-intro" style="--i:4">Elige tu plan mensual: te llevamos los garrafones y la fuente, y nos ocupamos del mantenimiento. Sin permanencia.</p>

@@ -5,7 +5,7 @@
     "summary": "Portada nueva de Agua Flash y flujo de contratación de planes y "
     "compra de packs (código postal, ascensor y planta) que termina en el pago de "
     "la tienda",
-    "version": "18.0.1.0.2",
+    "version": "18.0.1.0.3",
     "category": "Website/Website",
     "license": "LGPL-3",
     "author": "Guiovany Abril",
