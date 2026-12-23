@@ -587,7 +587,14 @@ Versión 18.0.1.1.1. 15 tests en verde con y sin `website_sale`; `-u` desde
   desde 18.0.1.1.1 también `header_spacing` a 0, sin configurarlo a mano) y
   al imprimir varios pedidos se superponían. Para probar el PDF hace falta un
   servidor Odoo activo (`report.url`); si no, wkhtmltopdf no carga el CSS.
+- **Guía rápida** (2 páginas, plantilla de Phyllobit, sin portada ni índice):
+  `docs/manuales/Guia_rapida_Presentacion_comercial.docx`. Se genera con
+  `build_docx.py` y `"quick_guide": True` (ver `tools/manuals/README.md`).
+- El 2026-12-23 el servidor de pruebas seguía con `sale_brochure` 18.0.1.0.0
+  y sus vistas antiguas: falta desplegar y hacer `-u sale_brochure`.
 - **Pendiente:** revisar en el servidor de pruebas las plantillas reales: los
   fondos ahora llegan al borde de la hoja y todo sale un 25 % más grande.
 - En `oca/` del equipo local solo está `web`: faltan `payroll` y `timesheet`,
-  necesarios para los tests de `payroll_timesheet`.
+  necesarios para los tests de `payroll_timesheet`. Además, sin esas carpetas
+  el Odoo del puerto 8069 da error 500 en `/web/static` (iconos y algunas
+  pantallas): hay que clonarlas o quitarlas del `addons_path`.

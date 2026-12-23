@@ -5,6 +5,9 @@ Sale Brochure
 Genera una presentación comercial en PDF (A4 horizontal) con los productos de
 un presupuesto y la adjunta al correo con el que se envía.
 
+Guía rápida para usuarios, en Word:
+``docs/manuales/Guia_rapida_Presentacion_comercial.docx``.
+
 Configuración
 =============
 
