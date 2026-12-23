@@ -157,6 +157,11 @@ class TestSaleBrochure(TransactionCase):
         # Cover, company and product + cover and product
         self.assertEqual(PdfFileReader(io.BytesIO(content)).getNumPages(), 5)
 
+    def test_paperformat(self):
+        paperformat = self.env.ref("sale_brochure.paperformat_brochure_landscape")
+        self.assertEqual(paperformat.header_spacing, 0)
+        self.assertTrue(paperformat.disable_shrinking)
+
     def test_product_images(self):
         self.assertEqual(len(self.product._get_brochure_images()), 1)
         if "product_template_image_ids" in self.env["product.template"]._fields:

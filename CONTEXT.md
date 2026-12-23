@@ -138,7 +138,7 @@ Odoo 18.0 Community · Rama `main`, sin remoto configurado.
 | `payroll_timesheet` | Desarrollado en estas sesiones | Funcional, 25/25 tests en verde. Hay decisiones abiertas (§4.7) |
 | `sale_project_single_project` | Desarrollado en otra sesión | 13/13 tests en verde (§5) |
 | `street_directory` | Ya existía en el repo | Corregido en 18.0.3.1.0 (§8): 6/6 tests en verde |
-| `sale_brochure` | Ya existía en el repo | Corregido en 18.0.1.1.0 (§9): 14/14 tests en verde |
+| `sale_brochure` | Ya existía en el repo | Corregido en 18.0.1.1.1 (§9): 15/15 tests en verde |
 | `forcemail_sender`, `stock_return_origin_location` | Ya existían en el repo | No revisados en estas sesiones |
 | `cr_stripe_payment_recurring` | Añadido por el usuario (2026-12-02), igual que la copia de producción (instalado allí, 18.0.1.0.1). Licencia OPL-1, repo privado | 23/26 tests en verde (§8) |
 | `website_aguaflash` | Añadido por el usuario (b38149a) | 18.0.1.0.4 (2026-12-22): logo de 132 px arriba que baja a 92 px al hacer scroll. 18.0.1.0.3 (2026-12-21): botón «Iniciar sesión» (o «Mi cuenta» si ya ha entrado) con efecto de agua, «Tienda» en lugar de «Packs» en el menú, logo más grande que ya no encoge al bajar y efecto de llenado en «sin cargar». Solo QWeb y CSS: basta con actualizar el módulo |
@@ -568,7 +568,7 @@ repetidas (ver la limitación de `sale_project_single_project`, §5 y §6).
 
 ## 9. `sale_brochure`: presentación comercial (2026-12-23)
 
-Versión 18.0.1.1.0. 14 tests en verde con y sin `website_sale`; `-u` desde
+Versión 18.0.1.1.1. 15 tests en verde con y sin `website_sale`; `-u` desde
 18.0.1.0.0 probado con datos. Uso en `sale_brochure/README.rst`.
 
 - **Errores corregidos:** el envío de varios pedidos desde la lista fallaba
@@ -583,7 +583,8 @@ Versión 18.0.1.1.0. 14 tests en verde con y sin `website_sale`; `-u` desde
 - **Decisiones:** galería de `website_sale` opcional (sin dependencia);
   plantilla sin compañía = común a todas; los comerciales solo leen las
   plantillas, las gestionan los responsables de ventas.
-- **Maquetación:** el PDF ocupaba el 80 % de la hoja (`disable_shrinking`) y
+- **Maquetación:** el PDF ocupaba el 80 % de la hoja (`disable_shrinking`;
+  desde 18.0.1.1.1 también `header_spacing` a 0, sin configurarlo a mano) y
   al imprimir varios pedidos se superponían. Para probar el PDF hace falta un
   servidor Odoo activo (`report.url`); si no, wkhtmltopdf no carga el CSS.
 - **Pendiente:** revisar en el servidor de pruebas las plantillas reales: los

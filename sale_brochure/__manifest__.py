@@ -1,6 +1,6 @@
 {
     "name": "Sale Brochure",
-    "version": "18.0.1.1.0",
+    "version": "18.0.1.1.1",
     "category": "Sales",
     "summary": "Sales presentation in PDF built from the quoted products",
     "author": "andressmmc",
