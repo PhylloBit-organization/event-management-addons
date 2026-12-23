@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 Guiovany Abril
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<templates xml:space="preserve">
+    <t t-name="stock_picking_nfc.ScanDialog">
+        <Dialog title="title" size="'lg'" contentClass="'o_nfc_dialog'" bodyClass="'o_nfc_body'">
+            <section class="o_nfc_head"
+                     t-att-class="{ o_nfc_listening: state.mode === 'listening' and !picking.closed, o_nfc_busy: state.busy, o_nfc_head_off: state.mode === 'off' or state.mode === 'error' or picking.closed }">
+                <div class="o_nfc_radar">
+                    <NfcIcon cls="'o_nfc_radar_icon'"/>
+                </div>
+                <div class="o_nfc_head_text">
+                    <div class="o_nfc_head_title" t-esc="headline"/>
+                    <div t-if="hint" class="o_nfc_head_hint" t-esc="hint"/>
+                    <div class="o_nfc_head_meta">
+                        <span class="o_nfc_chip" t-esc="picking.type"/>
+                        <span t-if="picking.origin" class="o_nfc_chip" t-esc="picking.origin"/>
+                        <span t-if="!picking.has_order" class="o_nfc_chip o_nfc_chip_free">Without an order: each tag adds its product</span>
+                    </div>
+                    <button t-if="state.mode === 'tap' and !picking.closed" class="btn btn-primary o_nfc_head_button" type="button" t-on-click="start">
+                        <NfcIcon/>
+                        <span>Start scanning</span>
+                    </button>
+                    <button t-if="state.mode === 'error' and !picking.closed" class="btn btn-secondary o_nfc_head_button" type="button" t-on-click="start">Try again</button>
+                </div>
+            </section>
+
+            <div t-if="state.pending or state.feed.length" class="o_nfc_live">
+                <section t-if="state.pending" class="o_nfc_question" role="alertdialog" aria-live="assertive">
+                    <span class="o_nfc_question_icon" aria-hidden="true">?</span>
+                    <div class="o_nfc_question_text">
+                        <strong t-esc="state.pending.title"/>
+                        <span t-esc="state.pending.message"/>
+                    </div>
+                    <div class="o_nfc_question_buttons">
+                        <button class="btn btn-secondary" type="button" t-on-click="reject">Do not add</button>
+                        <button class="btn btn-primary" type="button" t-on-click="accept">Add</button>
+                    </div>
+                </section>
+                <section t-if="state.feed.length" class="o_nfc_feed" aria-live="polite">
+                    <t t-foreach="state.feed" t-as="item" t-key="item.id">
+                        <div class="o_nfc_banner" t-attf-class="o_nfc_banner_{{ item.kind }}">
+                            <span class="o_nfc_banner_icon" aria-hidden="true">
+                                <t t-if="item.kind === 'ok'">✓</t>
+                                <t t-elif="item.kind === 'error'">✕</t>
+                                <t t-elif="item.kind === 'warn'">!</t>
+                                <t t-else="">↺</t>
+                            </span>
+                            <div class="o_nfc_banner_text">
+                                <strong t-esc="item.title"/>
+                                <span t-if="item.message" t-esc="item.message"/>
+                            </div>
+                        </div>
+                    </t>
+                </section>
+            </div>
+
+            <section t-if="picking.complete" class="o_nfc_complete">
+                <svg class="o_nfc_complete_check" viewBox="0 0 52 52" aria-hidden="true">
+                    <circle cx="26" cy="26" r="23"/>
+                    <path d="M15 27.5l7.5 7.5L37.5 19"/>
+                </svg>
+                <div class="o_nfc_complete_text">
+                    <strong>Everything scanned · <t t-esc="picking.total_scanned"/> / <t t-esc="picking.total_demand"/></strong>
+                    <span>Validate the transfer to finish.</span>
+                </div>
+            </section>
+
+            <section t-elif="!picking.draft and picking.lines.length" class="o_nfc_progress">
+                <div class="o_nfc_progress_row">
+                    <span>Scanned</span>
+                    <strong><t t-esc="picking.total_scanned"/> / <t t-esc="picking.total_demand"/></strong>
+                </div>
+                <div class="o_nfc_bar" role="progressbar" t-att-aria-valuenow="picking.percent" aria-valuemin="0" aria-valuemax="100">
+                    <div class="o_nfc_bar_fill" t-attf-style="width: {{ picking.percent }}%"/>
+                </div>
+            </section>
+
+            <section class="o_nfc_lines" t-ref="lines">
+                <t t-foreach="picking.lines" t-as="line" t-key="line.move_id">
+                    <div class="o_nfc_line" t-att-class="lineClass(line)">
+                        <span class="o_nfc_line_mark" aria-hidden="true">
+                            <svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg>
+                        </span>
+                        <span class="o_nfc_line_name">
+                            <span class="o_nfc_line_product" t-esc="line.name"/>
+                            <small t-if="line.code or line.added" class="o_nfc_line_code">
+                                <t t-esc="line.code"/>
+                                <span t-if="line.added" class="o_nfc_line_tag">added by NFC</span>
+                            </small>
+                        </span>
+                        <span class="o_nfc_line_count">
+                            <t t-if="picking.draft"><t t-esc="line.demand"/></t>
+                            <t t-else=""><b t-esc="line.scanned"/><span class="o_nfc_line_of">/ <t t-esc="line.demand"/></span></t>
+                        </span>
+                    </div>
+                </t>
+                <div t-if="!picking.lines.length" class="o_nfc_empty">The transfer is empty: each tag you scan adds its product.</div>
+            </section>
+
+            <section t-if="picking.recent.length" class="o_nfc_recent">
+                <div class="o_nfc_section_title">Last scans</div>
+                <t t-foreach="picking.recent" t-as="scan" t-key="scan.id">
+                    <div class="o_nfc_recent_row">
+                        <span class="o_nfc_recent_name" t-esc="scan.name"/>
+                        <span class="o_nfc_recent_progress" t-esc="scan.progress"/>
+                        <span t-if="scan.added_line" class="o_nfc_line_tag">new line</span>
+                        <button class="btn btn-link o_nfc_undo" type="button" t-att-disabled="picking.closed or state.validating" t-on-click="() => this.undo(scan)" title="Undo this scan" aria-label="Undo this scan">
+                            <i class="fa fa-undo" aria-hidden="true"/>
+                        </button>
+                    </div>
+                </t>
+            </section>
+
+            <section t-if="!picking.closed" class="o_nfc_manual">
+                <button t-if="!state.manualOpen" class="btn btn-link o_nfc_manual_open" type="button" t-on-click="openManual">Tag damaged or missing? Type the reference</button>
+                <form t-else="" class="o_nfc_manual_form" t-on-submit.prevent="submitManual">
+                    <input class="form-control" type="text" t-ref="manualInput" t-model="state.manualText" placeholder="Internal reference or name, e.g. HIN-001" autocomplete="off" enterkeyhint="send" aria-label="Internal reference or name"/>
+                    <input t-if="env.debug" class="form-control o_nfc_manual_serial" type="text" t-model="state.manualSerial" placeholder="Chip serial number (test)" autocomplete="off" aria-label="Chip serial number (test)"/>
+                    <button class="btn btn-secondary" type="submit" t-att-disabled="!state.manualText.trim()">Count it</button>
+                </form>
+            </section>
+
+            <t t-set-slot="footer">
+                <button t-if="picking.complete" class="btn btn-success o_nfc_validate" type="button" t-att-disabled="state.validating" t-on-click="validate">
+                    <i class="fa fa-check" aria-hidden="true"/>
+                    <span>Validate</span>
+                </button>
+                <button t-attf-class="btn {{ picking.complete ? 'btn-secondary' : 'btn-primary' }}" type="button" t-att-disabled="state.validating" t-on-click="() => this.props.close()">Finish</button>
+                <span t-if="!picking.draft and picking.lines.length" class="o_nfc_footer_progress"><t t-esc="picking.total_scanned"/> / <t t-esc="picking.total_demand"/></span>
+                <span t-elif="picking.lines.length" class="o_nfc_footer_progress" t-esc="linesLabel"/>
+            </t>
+        </Dialog>
+    </t>
+</templates>

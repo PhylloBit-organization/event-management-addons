@@ -5,8 +5,8 @@
 
 /* ---------- cabecera con pasos ---------- */
 .fx-top { position: sticky; top: 0; z-index: 20; background: rgba(255, 255, 255, .94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
-.fx-top__in { display: flex; align-items: center; gap: 24px; height: 72px; }
-.fx-top .af-brand img { height: 48px; width: auto; }
+.fx-top__in { display: flex; align-items: center; gap: 24px; height: 80px; }
+.fx-top .af-brand img { height: 60px; width: auto; }
 .fx-steps { display: flex; align-items: center; gap: 10px; list-style: none; margin: 0 auto; padding: 0; }
 .fx-steps li { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; font-weight: 600; transition: color .3s; }
 .fx-steps li + li::before { content: ""; width: 32px; height: 2px; border-radius: 2px; background: var(--line); margin-right: 2px; transition: background .4s; }
@@ -213,8 +213,8 @@
 }
 
 @media (max-width: 560px) {
-  .fx-top__in { gap: 12px; height: 64px; }
-  .fx-top .af-brand img { height: 40px; }
+  .fx-top__in { gap: 12px; height: 68px; }
+  .fx-top .af-brand img { height: 50px; }
   .fx-exit { font-size: 0; gap: 0; }
   .fx-exit svg { width: 20px; height: 20px; }
   .fx-form { padding: 26px 18px; border-radius: 22px; min-height: 0; }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 Guiovany Abril
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<templates xml:space="preserve">
+    <t t-name="stock_picking_nfc.WriteButton">
+        <button t-attf-class="btn {{ env.isSmall ? 'btn-link o_nfc_menu_button' : 'btn-secondary' }} o_nfc_write_button" type="button" t-on-click="open">
+            <NfcIcon/>
+            <span>Write NFC tag</span>
+        </button>
+    </t>
+</templates>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 Guiovany Abril
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<templates xml:space="preserve">
+    <t t-name="stock_picking_nfc.ScanButton">
+        <t t-if="props.bar">
+            <div t-if="env.isSmall" class="o_nfc_scan_bar">
+                <button class="btn btn-primary o_nfc_scan_button o_nfc_scan_bar_button" type="button" t-on-click="open">
+                    <NfcIcon/>
+                    <span>Scan NFC</span>
+                </button>
+            </div>
+        </t>
+        <button t-elif="env.isSmall" class="btn btn-link o_nfc_scan_button o_nfc_menu_button" type="button" t-on-click="open">
+            <NfcIcon/>
+            <span>Scan NFC</span>
+        </button>
+        <button t-else="" class="btn btn-primary o_nfc_scan_button" type="button" t-on-click="open">
+            <NfcIcon/>
+            <span>Scan NFC</span>
+        </button>
+    </t>
+</templates>
