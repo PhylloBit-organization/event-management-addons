@@ -1,0 +1,271 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* sale_brochure
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-23 14:33+0000\n"
+"PO-Revision-Date: 2026-12-23 14:33+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: sale_brochure
+#: model:ir.actions.report,print_report_name:sale_brochure.action_report_sale_brochure
+msgid "'Presentation - %s' % (object.name)"
+msgstr "'Presentación - %s' % (object.name)"
+
+#. module: sale_brochure
+#: model:ir.model.fields,field_description:sale_brochure.field_sale_brochure_template__about_image
+msgid "About Us (A4 landscape)"
+msgstr "Nuestra empresa (A4 horizontal)"
+
+#. module: sale_brochure
+#: model:ir.model.fields,field_description:sale_brochure.field_sale_brochure_template__accent_color
+msgid "Accent Color"
+msgstr "Color de acento"
+
+#. module: sale_brochure
+#: model:ir.model.fields,field_description:sale_brochure.field_sale_brochure_template__active
+msgid "Active"
+msgstr "Activo"
+
+#. module: sale_brochure
+#: model:ir.model.fields,field_description:sale_brochure.field_sale_order__attach_brochure_to_mail
+msgid "Attach Presentation to Email"
+msgstr "Adjuntar presentación al correo"
+
+#. module: sale_brochure
+#: model_terms:ir.ui.view,arch_db:sale_brochure.product_template_form_view_inherit_brochure
+msgid "Attractive sales description for the customer..."
+msgstr "Descripción comercial atractiva para el cliente..."
+
+#. module: sale_brochure
+#: model:ir.model.fields,field_description:sale_brochure.field_product_product__brochure_benefits
+#: model:ir.model.fields,field_description:sale_brochure.field_product_template__brochure_benefits
+msgid "Benefits and Specifications (Presentation)"
+msgstr "Beneficios y especificaciones (presentación)"
+
+#. module: sale_brochure
+#: model:ir.model.fields,help:sale_brochure.field_sale_brochure_template__accent_color
+msgid "Border of the benefits block."
+msgstr "Borde del bloque de beneficios."
+
+#. module: sale_brochure
+#. odoo-python
+#: code:addons/sale_brochure/models/brochure_template.py:0
+msgid "Colors must use the #RRGGBB format, e.g. #1B365D."
+msgstr "Los colores deben tener el formato #RRGGBB, p. ej. #1B365D."
+
+#. module: sale_brochure
+#: model:ir.model.fields,field_description:sale_brochure.field_sale_brochure_template__company_id
+msgid "Company"
+msgstr "Compañía"
+
+#. module: sale_brochure
+#: model_terms:ir.ui.view,arch_db:sale_brochure.product_template_form_view_inherit_brochure
+msgid "Content for the Sales Presentation"
+msgstr "Contenido para la presentación comercial"
+
+#. module: sale_brochure
+#: model:ir.model.fields,field_description:sale_brochure.field_sale_brochure_template__cover_image
+msgid "Cover (A4 landscape)"
+msgstr "Portada (A4 horizontal)"
+
+#. module: sale_brochure
+#: model_terms:ir.ui.view,arch_db:sale_brochure.view_sale_brochure_template_form
+msgid "Cover and Company"
+msgstr "Portada y empresa"
+
+#. module: sale_brochure
+#: model:ir.model.fields,field_description:sale_brochure.field_sale_brochure_template__create_uid
+msgid "Created by"
+msgstr "Creado por"
+
+#. module: sale_brochure
+#: model:ir.model.fields,field_description:sale_brochure.field_sale_brochure_template__create_date
+msgid "Created on"
+msgstr "Creado el"
+
+#. module: sale_brochure
+#: model:ir.model.fields,field_description:sale_brochure.field_sale_brochure_template__map_image
+msgid "Customer Map (A4 landscape)"
+msgstr "Mapa de clientes (A4 horizontal)"
+
+#. module: sale_brochure
+#: model_terms:ir.ui.view,arch_db:sale_brochure.report_brochure_order
+msgid "Date:"
+msgstr "Fecha:"
+
+#. module: sale_brochure
+#: model:ir.model.fields,help:sale_brochure.field_sale_order__brochure_template_id
+msgid "Design of the sales presentation of this quotation."
+msgstr "Diseño de la presentación comercial de este presupuesto."
+
+#. module: sale_brochure
+#: model:ir.model.fields,field_description:sale_brochure.field_sale_brochure_template__display_name
+msgid "Display Name"
+msgstr "Nombre mostrado"
+
+#. module: sale_brochure
+#: model:ir.model,name:sale_brochure.model_mail_template
+msgid "Email Templates"
+msgstr "Plantillas de correo electrónico"
+
+#. module: sale_brochure
+#: model:ir.model.fields,help:sale_brochure.field_sale_order__attach_brochure_to_mail
+msgid ""
+"Generate the sales presentation in PDF and attach it when the quotation is "
+"sent by email."
+msgstr "Genera la presentación comercial en PDF y la adjunta al enviar el presupuesto por correo."
+
+#. module: sale_brochure
+#: model:ir.model.fields,help:sale_brochure.field_sale_brochure_template__primary_color
+msgid "Headings, and cover background when there is no cover image."
+msgstr "Títulos, y fondo de la portada cuando no tiene imagen."
+
+#. module: sale_brochure
+#: model:ir.model.fields,field_description:sale_brochure.field_sale_brochure_template__id
+msgid "ID"
+msgstr "ID"
+
+#. module: sale_brochure
+#: model_terms:ir.ui.view,arch_db:sale_brochure.product_template_form_view_inherit_brochure
+msgid "Key benefits, certifications, technical details..."
+msgstr "Beneficios clave, certificaciones, detalles técnicos..."
+
+#. module: sale_brochure
+#: model:ir.model.fields,field_description:sale_brochure.field_sale_brochure_template__write_uid
+msgid "Last Updated by"
+msgstr "Última actualización por"
+
+#. module: sale_brochure
+#: model:ir.model.fields,field_description:sale_brochure.field_sale_brochure_template__write_date
+msgid "Last Updated on"
+msgstr "Última actualización el"
+
+#. module: sale_brochure
+#: model:ir.model.fields,help:sale_brochure.field_sale_brochure_template__company_id
+msgid "Leave empty to share the template between all companies."
+msgstr "Déjelo vacío para compartir la plantilla entre todas las compañías."
+
+#. module: sale_brochure
+#: model_terms:ir.ui.view,arch_db:sale_brochure.view_sale_brochure_template_form
+msgid "Pages without an image are left out of the presentation."
+msgstr "Las páginas sin imagen no se incluyen en la presentación."
+
+#. module: sale_brochure
+#: model_terms:ir.ui.view,arch_db:sale_brochure.report_brochure_order
+msgid "Prepared for:"
+msgstr "Preparado para:"
+
+#. module: sale_brochure
+#: model_terms:ir.ui.view,arch_db:sale_brochure.product_template_form_view_inherit_brochure
+msgid "Presentation"
+msgstr "Presentación"
+
+#. module: sale_brochure
+#: model_terms:ir.ui.view,arch_db:sale_brochure.view_sale_brochure_template_form
+msgid "Presentation Pages"
+msgstr "Páginas de la presentación"
+
+#. module: sale_brochure
+#: model:ir.model.fields,field_description:sale_brochure.field_sale_order__brochure_template_id
+msgid "Presentation Template"
+msgstr "Plantilla de presentación"
+
+#. module: sale_brochure
+#: model:ir.actions.act_window,name:sale_brochure.action_sale_brochure_template
+#: model:ir.ui.menu,name:sale_brochure.menu_sale_brochure_template
+msgid "Presentation Templates"
+msgstr "Plantillas de presentación"
+
+#. module: sale_brochure
+#: model:ir.model.fields,field_description:sale_brochure.field_sale_brochure_template__primary_color
+msgid "Primary Color"
+msgstr "Color principal"
+
+#. module: sale_brochure
+#: model:ir.model,name:sale_brochure.model_product_template
+msgid "Product"
+msgstr "Producto"
+
+#. module: sale_brochure
+#: model:ir.model,name:sale_brochure.model_product_product
+msgid "Product Variant"
+msgstr "Variante de producto"
+
+#. module: sale_brochure
+#: model:ir.model.fields,field_description:sale_brochure.field_sale_brochure_template__products_image
+msgid "Products Background (A4 landscape)"
+msgstr "Fondo de productos (A4 horizontal)"
+
+#. module: sale_brochure
+#: model_terms:ir.ui.view,arch_db:sale_brochure.view_sale_brochure_template_form
+msgid "Products, Warranty and Closing"
+msgstr "Productos, garantía y cierre"
+
+#. module: sale_brochure
+#: model_terms:ir.ui.view,arch_db:sale_brochure.report_brochure_order
+msgid "Quotation:"
+msgstr "Presupuesto:"
+
+#. module: sale_brochure
+#: model_terms:ir.ui.view,arch_db:sale_brochure.report_brochure_order
+msgid "Quoted Products"
+msgstr "Productos cotizados"
+
+#. module: sale_brochure
+#: model:ir.model.fields,field_description:sale_brochure.field_product_product__brochure_description
+#: model:ir.model.fields,field_description:sale_brochure.field_product_template__brochure_description
+msgid "Sales Description (Presentation)"
+msgstr "Descripción comercial (presentación)"
+
+#. module: sale_brochure
+#: model:ir.model,name:sale_brochure.model_sale_order
+msgid "Sales Order"
+msgstr "Pedido de venta"
+
+#. module: sale_brochure
+#: model:ir.actions.report,name:sale_brochure.action_report_sale_brochure
+msgid "Sales Presentation"
+msgstr "Presentación comercial"
+
+#. module: sale_brochure
+#: model:ir.model,name:sale_brochure.model_sale_brochure_template
+msgid "Sales Presentation Template"
+msgstr "Plantilla de presentación comercial"
+
+#. module: sale_brochure
+#: model_terms:ir.ui.view,arch_db:sale_brochure.view_order_form_inherit_brochure
+msgid "Select a design..."
+msgstr "Seleccione un diseño..."
+
+#. module: sale_brochure
+#: model:ir.model.fields,field_description:sale_brochure.field_sale_brochure_template__name
+msgid "Template Name"
+msgstr "Nombre de la plantilla"
+
+#. module: sale_brochure
+#. odoo-python
+#: code:addons/sale_brochure/models/sale_order.py:0
+msgid ""
+"The sales presentation of %(order)s could not be generated: %(error)s\n"
+"\n"
+"To send the email without it, uncheck \"Attach Presentation to Email\" in the order."
+msgstr "No se pudo generar la presentación comercial de %(order)s: %(error)s\n\nPara enviar el correo sin ella, desmarque \"Adjuntar presentación al correo\" en el pedido."
+
+#. module: sale_brochure
+#: model:ir.model.fields,field_description:sale_brochure.field_sale_brochure_template__warranty_image
+msgid "Warranty (A4 landscape)"
+msgstr "Garantía (A4 horizontal)"
+
+#. module: sale_brochure
+#: model_terms:ir.ui.view,arch_db:sale_brochure.view_sale_brochure_template_form
+msgid "e.g. Corporate presentation"
+msgstr "p. ej. Presentación corporativa"

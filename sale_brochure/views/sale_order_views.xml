@@ -1,13 +1,20 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8" ?>
 <odoo>
     <record id="view_order_form_inherit_brochure" model="ir.ui.view">
         <field name="name">sale.order.form.inherit.brochure</field>
         <field name="model">sale.order</field>
-        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="inherit_id" ref="sale.view_order_form" />
         <field name="arch" type="xml">
             <xpath expr="//field[@name='payment_term_id']" position="after">
-                <field name="brochure_template_id" options="{'no_create': True}" placeholder="Selecciona un diseño corporativo..."/>
-                <field name="attach_brochure_to_mail" string="Adjuntar presentación comercial al correo" invisible="not brochure_template_id"/>
+                <field
+                    name="brochure_template_id"
+                    options="{'no_create': True}"
+                    placeholder="Select a design..."
+                />
+                <field
+                    name="attach_brochure_to_mail"
+                    invisible="not brochure_template_id"
+                />
             </xpath>
         </field>
     </record>
