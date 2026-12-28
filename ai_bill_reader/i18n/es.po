@@ -1,0 +1,1290 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* ai_bill_reader
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Language: es\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/account_move.py:0
+msgid "%(bill)s: %(state)s."
+msgstr "%(bill)s: %(state)s."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/account_move.py:0
+msgid "%(count)s bill(s) queued: you will be notified when they are read. Skipped (not draft or without PDF): %(skipped)s."
+msgstr "%(count)s factura(s) en cola: te avisaremos cuando estén leídas. Omitidas (no son borradores o no tienen PDF): %(skipped)s."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/account_move.py:0
+msgid "%(count)s bills read with AI: %(detail)s."
+msgstr "%(count)s facturas leídas con IA: %(detail)s."
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.js:0
+msgid "%s electronic invoice(s) filled with their own data: they are in Bills."
+msgstr "%s factura(s) electrónica(s) rellenadas con sus propios datos: están en Facturas."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/account_move_desk.py:0
+msgid "%s has no purchase journal: create it first."
+msgstr "%s no tiene diario de compras: créalo primero."
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,help:ai_bill_reader.field_ai_bill_reader_usage__pass_number
+msgid "1 for the first reading of a PDF, 2 for the second, more careful one made when the numbers of the first did not add up."
+msgstr "1 para la primera lectura de un PDF; 2 para la segunda, más cuidadosa, que se hace cuando las cifras de la primera no cuadran."
+
+#. module: ai_bill_reader
+#: model_terms:ir.ui.view,arch_db:ai_bill_reader.view_move_form
+msgid "<i class=\"fa fa-circle-o-notch fa-spin\" title=\"Reading\"/>\n                    <span>Reading the PDF with AI… The bill refreshes by itself when it is done.</span>"
+msgstr "<i class=\"fa fa-circle-o-notch fa-spin\" title=\"Leyendo\"/>\n                    <span>Leyendo el PDF con IA… La factura se actualiza sola al terminar.</span>"
+
+#. module: ai_bill_reader
+#: model_terms:ir.ui.view,arch_db:ai_bill_reader.view_move_form
+msgid "<i class=\"fa fa-magic text-primary\" title=\"AI\"/>\n                        <span class=\"fw-bold\">AI reading</span>"
+msgstr "<i class=\"fa fa-magic text-primary\" title=\"IA\"/>\n                        <span class=\"fw-bold\">Lectura con IA</span>"
+
+#. module: ai_bill_reader
+#: model_terms:ir.ui.view,arch_db:ai_bill_reader.view_invoice_tree
+msgid "AI"
+msgstr "IA"
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/account_move.py:0
+#: model_terms:ir.ui.view,arch_db:ai_bill_reader.res_config_settings_view_form
+msgid "AI Bill Reader"
+msgstr "Lector de facturas con IA"
+
+#. module: ai_bill_reader
+#: model:ir.model,name:ai_bill_reader.model_ai_bill_reader_usage
+msgid "AI Bill Reader Usage"
+msgstr "Consumo del lector de facturas con IA"
+
+#. module: ai_bill_reader
+#: model:ir.actions.server,name:ai_bill_reader.ir_cron_ai_reader
+msgid "AI Bill Reader: read queued bills"
+msgstr "Lector de facturas con IA: leer las facturas en cola"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_ai_bill_reader_usage__model
+#: model:ir.model.fields,field_description:ai_bill_reader.field_res_config_settings__ai_reader_model
+msgid "AI Model"
+msgstr "Modelo de IA"
+
+#. module: ai_bill_reader
+#: model_terms:ir.ui.view,arch_db:ai_bill_reader.res_config_settings_view_form
+msgid "AI model"
+msgstr "Modelo de IA"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_res_config_settings__ai_reader_second_model
+msgid "AI Model of the Second Reading"
+msgstr "Modelo de IA de la segunda lectura"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_account_move__ai_reader_attempts
+msgid "Ai Reader Attempts"
+msgstr "Intentos de lectura"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_res_config_settings__ai_reader_auto
+msgid "Ai Reader Auto"
+msgstr "Lectura automática"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_account_move__ai_reader_can_read
+msgid "Ai Reader Can Read"
+msgstr "Se puede leer"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_res_config_settings__ai_reader_create_partner
+msgid "Ai Reader Create Partner"
+msgstr "Crear proveedor"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_account_move__ai_reader_line_mode
+#: model:ir.model.fields,field_description:ai_bill_reader.field_res_config_settings__ai_reader_line_mode
+msgid "Ai Reader Line Mode"
+msgstr "Líneas de la lectura"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_res_config_settings__ai_reader_monthly_limit
+msgid "Ai Reader Monthly Limit"
+msgstr "Límite mensual de lecturas"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_account_move__ai_reader_next_try
+msgid "Ai Reader Next Try"
+msgstr "Próximo intento de lectura"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_account_move__ai_reader_state
+msgid "AI Reading"
+msgstr "Lectura con IA"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_account_move__ai_reader_summary
+msgid "AI Reading Checks"
+msgstr "Comprobaciones de la lectura"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_account_move__ai_reader_data
+msgid "AI Reading Data"
+msgstr "Datos de la lectura"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_account_move__ai_reader_note
+msgid "AI Reading Note"
+msgstr "Nota de la lectura"
+
+#. module: ai_bill_reader
+#: model:ir.actions.act_window,name:ai_bill_reader.action_ai_bill_reader_usage
+#: model:ir.ui.menu,name:ai_bill_reader.menu_ai_bill_reader_usage
+msgid "AI Reading Usage"
+msgstr "Consumo de la lectura con IA"
+
+#. module: ai_bill_reader
+#: model_terms:ir.ui.view,arch_db:ai_bill_reader.view_account_invoice_filter
+msgid "AI: being read"
+msgstr "IA: leyéndose"
+
+#. module: ai_bill_reader
+#: model_terms:ir.ui.view,arch_db:ai_bill_reader.view_account_invoice_filter
+msgid "AI: to review"
+msgstr "IA: para revisar"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_res_config_settings__ai_reader_api_key
+msgid "Anthropic API Key"
+msgstr "Clave de API de Anthropic"
+
+#. module: ai_bill_reader
+#: model_terms:ir.ui.view,arch_db:ai_bill_reader.res_config_settings_view_form
+msgid "Anthropic API key"
+msgstr "Clave de API de Anthropic"
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/account_move.py:0
+msgid "Attach the PDF of the invoice to %s first."
+msgstr "Adjunta primero el PDF de la factura a %s."
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.xml:0
+msgid "Bank account"
+msgstr "Cuenta bancaria"
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "Bank account %(iban)s added to the supplier: check it before paying."
+msgstr "Cuenta bancaria %(iban)s añadida al proveedor: compruébala antes de pagar."
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.js:0
+msgid "Being read"
+msgstr "Leyéndose"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_ai_bill_reader_usage__move_id
+msgid "Bill"
+msgstr "Factura"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_res_company__ai_reader_line_mode
+msgid "Bill Lines"
+msgstr "Líneas de la factura"
+
+#. module: ai_bill_reader
+#: model_terms:ir.ui.view,arch_db:ai_bill_reader.res_config_settings_view_form
+msgid "Bill lines"
+msgstr "Líneas de la factura"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_res_partner__ai_reader_line_mode
+msgid "Bill Lines (AI)"
+msgstr "Líneas de la factura (IA)"
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: model:ir.actions.client,name:ai_bill_reader.action_ai_reader_desk
+#: model:ir.ui.menu,name:ai_bill_reader.menu_ai_reader_desk
+#: code:addons/ai_bill_reader/static/src/desk/desk.xml:0
+msgid "Bill reader"
+msgstr "Lector de facturas"
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.js:0
+msgid "Bills to confirm"
+msgstr "Facturas por confirmar"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_ai_bill_reader_usage__cache_read_tokens
+msgid "Cache Read Tokens"
+msgstr "Tokens leídos de la caché"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_ai_bill_reader_usage__cache_write_tokens
+msgid "Cache Write Tokens"
+msgstr "Tokens escritos en la caché"
+
+#. module: ai_bill_reader
+#: model_terms:ir.ui.view,arch_db:ai_bill_reader.view_move_form
+msgid "Check beside the PDF"
+msgstr "Comprobar junto al PDF"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields.selection,name:ai_bill_reader.selection__account_move__ai_reader_state__verified
+msgid "Checked"
+msgstr "Verificada"
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.js:0
+msgid "Checked, to confirm"
+msgstr "Verificadas, por confirmar"
+
+#. module: ai_bill_reader
+#: model_terms:ir.ui.view,arch_db:ai_bill_reader.res_config_settings_view_form
+msgid "Claude Haiku is fast and cheap and reads most invoices well. A second, more careful reading is made only when the numbers of the first one do not add up."
+msgstr "Claude Haiku es rápido y económico y lee bien la mayoría de las facturas. Solo se hace una segunda lectura, más cuidadosa, cuando las cifras de la primera no cuadran."
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_ai_bill_reader_usage__company_id
+#: model_terms:ir.ui.view,arch_db:ai_bill_reader.ai_bill_reader_usage_view_search
+msgid "Company"
+msgstr "Compañía"
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/account_move_desk.py:0
+msgid "Confirmed"
+msgstr "Confirmada"
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.js:0
+msgid "Confirmed bills"
+msgstr "Confirmadas"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_ai_bill_reader_usage__cost
+msgid "Cost (USD)"
+msgstr "Coste (USD)"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_res_config_settings__ai_reader_month_cost
+msgid "Cost This Month (USD)"
+msgstr "Coste de este mes (USD)"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_res_company__ai_reader_create_partner
+msgid "Create New Suppliers"
+msgstr "Crear proveedores nuevos"
+
+#. module: ai_bill_reader
+#: model_terms:ir.ui.view,arch_db:ai_bill_reader.res_config_settings_view_form
+msgid "Create the contact (with its address and bank account) of a supplier that is not in the database."
+msgstr "Crea el contacto (con su dirección y su cuenta bancaria) de un proveedor que no está en la base de datos."
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,help:ai_bill_reader.field_res_company__ai_reader_create_partner
+msgid "Create the contact of a supplier that is not in the database, with the data of its invoice."
+msgstr "Crea el contacto de un proveedor que no está en la base de datos con los datos de su factura."
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_ai_bill_reader_usage__create_uid
+msgid "Created by"
+msgstr "Creado por"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_ai_bill_reader_usage__create_date
+msgid "Created on"
+msgstr "Creado el"
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.xml:0
+msgid "Credit note"
+msgstr "Factura rectificativa"
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "Credit note of %(name)s."
+msgstr "Rectificativa de %(name)s."
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:ai_bill_reader.ai_bill_reader_usage_view_list
+#: code:addons/ai_bill_reader/static/src/desk/desk.xml:0
+msgid "Date"
+msgstr "Fecha"
+
+#. module: ai_bill_reader
+#: model_terms:ir.ui.view,arch_db:ai_bill_reader.res_config_settings_view_form
+msgid "Default for new suppliers; each supplier keeps the one used on its last bill."
+msgstr "Valor para los proveedores nuevos; cada proveedor conserva el de su última factura."
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,help:ai_bill_reader.field_res_company__ai_reader_line_mode
+msgid "Default for the suppliers that have none: one line per item of the invoice, or one line per tax rate. Each supplier keeps the one used on its last bill."
+msgstr "Valor para los proveedores que no tienen ninguno: una línea por artículo de la factura o una línea por tipo de IVA. Cada proveedor conserva el de su última factura."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "delivery note"
+msgstr "albarán"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_ai_bill_reader_usage__display_name
+msgid "Display Name"
+msgstr "Nombre para mostrar"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_res_config_settings__ai_reader_month_documents
+msgid "Documents Read This Month"
+msgstr "Documentos leídos este mes"
+
+#. module: ai_bill_reader
+#: model_terms:ir.ui.view,arch_db:ai_bill_reader.res_config_settings_view_form
+msgid "documents,"
+msgstr "documentos,"
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.xml:0
+msgid "Drop the invoices here, or choose them"
+msgstr "Suelta aquí las facturas o elígelas"
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.xml:0
+msgid "Drop the PDFs to read them"
+msgstr "Suelta los PDF para leerlos"
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.xml:0
+msgid "Due date"
+msgstr "Vencimiento"
+
+#. module: ai_bill_reader
+#: model_terms:ir.ui.view,arch_db:ai_bill_reader.view_partner_form
+msgid "E.g. The invoice number is the one after «Doc. nº»."
+msgstr "P. ej.: el número de factura es el que va después de «Doc. nº»."
+
+#. module: ai_bill_reader
+#: model_terms:ir.actions.act_window,help:ai_bill_reader.action_ai_bill_reader_usage
+msgid "Each reading of a PDF appears here with its tokens and its cost."
+msgstr "Cada lectura de un PDF aparece aquí con sus tokens y su coste."
+
+#. module: ai_bill_reader
+#: model:ir.model.fields.selection,name:ai_bill_reader.selection__account_move__ai_reader_state__error
+msgid "Error"
+msgstr "Error"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,help:ai_bill_reader.field_ai_bill_reader_usage__cost
+msgid "Estimate from the tokens and the list prices of the model; the invoice of Anthropic is the reference."
+msgstr "Estimación según los tokens y los precios públicos del modelo; la referencia es la factura de Anthropic."
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_ai_bill_reader_usage__file_name
+msgid "File"
+msgstr "Archivo"
+
+#. module: ai_bill_reader
+#: model_terms:ir.ui.view,arch_db:ai_bill_reader.ai_bill_reader_usage_view_search
+msgid "Group By"
+msgstr "Agrupar por"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,help:ai_bill_reader.field_res_partner__ai_reader_line_mode
+msgid "How the AI reader fills this supplier's bills; it remembers the one used on the last bill."
+msgstr "Cómo rellena el lector las facturas de este proveedor; recuerda el modo de la última factura."
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_ai_bill_reader_usage__id
+msgid "ID"
+msgstr "ID"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,help:ai_bill_reader.field_ai_bill_reader_usage__request_id
+msgid "Identifier of the request at Anthropic, for support."
+msgstr "Identificador de la petición en Anthropic, para soporte."
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_ai_bill_reader_usage__input_tokens
+msgid "Input Tokens"
+msgstr "Tokens de entrada"
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/account_move.py:0
+msgid "Invoice %(number)s: %(count)s items"
+msgstr "Factura %(number)s: %(count)s artículos"
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/account_move.py:0
+msgid "Invoice %s"
+msgstr "Factura %s"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields.selection,name:ai_bill_reader.selection__account_move__ai_reader_state__own_invoice
+msgid "Issued by your company"
+msgstr "Emitida por tu empresa"
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "It will be read again in a few minutes."
+msgstr "Se volverá a leer en unos minutos."
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_ai_bill_reader_usage__write_uid
+msgid "Last Updated by"
+msgstr "Última actualización por"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_ai_bill_reader_usage__write_date
+msgid "Last Updated on"
+msgstr "Última actualización el"
+
+#. module: ai_bill_reader
+#: model_terms:ir.ui.view,arch_db:ai_bill_reader.res_config_settings_view_form
+msgid "Limits"
+msgstr "Límites"
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.xml:0
+msgid "Lines"
+msgstr "Líneas"
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.xml:0
+msgid "Lines of the bill"
+msgstr "Líneas de la factura"
+
+#. module: ai_bill_reader
+#: model_terms:ir.ui.view,arch_db:ai_bill_reader.ai_bill_reader_usage_view_search
+msgid "Month"
+msgstr "Mes"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_res_company__ai_reader_monthly_limit
+msgid "Monthly Limit"
+msgstr "Límite mensual"
+
+#. module: ai_bill_reader
+#: model_terms:ir.ui.view,arch_db:ai_bill_reader.res_config_settings_view_form
+msgid "Most documents read per month in this company (0: no limit) and most pages per PDF."
+msgstr "Máximo de documentos leídos al mes en esta compañía (0: sin límite) y máximo de páginas por PDF."
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,help:ai_bill_reader.field_res_company__ai_reader_monthly_limit
+msgid "Most documents read with AI per month in this company (0: no limit)."
+msgstr "Máximo de documentos leídos con IA al mes en esta compañía (0: sin límite)."
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_res_config_settings__ai_reader_max_pages
+msgid "Most Pages per PDF"
+msgstr "Máximo de páginas por PDF"
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "New supplier created from the invoice: %(name)s."
+msgstr "Proveedor nuevo creado con los datos de la factura: %(name)s."
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.xml:0
+msgid "Next bill"
+msgstr "Factura siguiente"
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.js:0
+msgid "No bill is being read."
+msgstr "No se está leyendo ninguna factura."
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.js:0
+msgid "No bill read here has been confirmed yet."
+msgstr "Todavía no se ha confirmado ninguna factura leída aquí."
+
+#. module: ai_bill_reader
+#: model_terms:ir.actions.act_window,help:ai_bill_reader.action_ai_bill_reader_usage
+msgid "No bill read with AI yet"
+msgstr "Todavía no se ha leído ninguna factura con IA"
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.js:0
+msgid "No bills waiting. Drop a PDF above to start."
+msgstr "No hay facturas pendientes. Suelta un PDF arriba para empezar."
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.js:0
+msgid "No checked bills waiting."
+msgstr "No hay facturas verificadas pendientes."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "No connection with the AI service."
+msgstr "No hay conexión con el servicio de IA."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "No lines could be read."
+msgstr "No se ha podido leer ninguna línea."
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.xml:0
+msgid "No supplier"
+msgstr "Sin proveedor"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields.selection,name:ai_bill_reader.selection__account_move__ai_reader_state__not_invoice
+msgid "Not an invoice"
+msgstr "No es una factura"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields.selection,name:ai_bill_reader.selection__account_move__ai_reader_state__failed
+msgid "Not read"
+msgstr "Sin leer"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_res_partner__ai_reader_hints
+msgid "Notes for the AI Reader"
+msgstr "Notas para el lector"
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.js:0
+msgid "Nothing matches. Try the supplier or the number of the invoice."
+msgstr "No hay resultados. Prueba con el proveedor o el número de la factura."
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.js:0
+msgid "Nothing to review."
+msgstr "No hay nada que revisar."
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.xml:0
+msgid "Number"
+msgstr "Número"
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "Odoo did not accept the tax id %(vat)s: the supplier was created without it."
+msgstr "Odoo no ha aceptado el NIF %(vat)s: el proveedor se ha creado sin él."
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.xml:0
+msgid "on"
+msgstr "sobre"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields.selection,name:ai_bill_reader.selection__account_move__ai_reader_line_mode__detail
+#: model:ir.model.fields.selection,name:ai_bill_reader.selection__res_company__ai_reader_line_mode__detail
+#: model:ir.model.fields.selection,name:ai_bill_reader.selection__res_partner__ai_reader_line_mode__detail
+#: model_terms:ir.ui.view,arch_db:ai_bill_reader.view_move_form
+msgid "One line per item"
+msgstr "Una línea por artículo"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields.selection,name:ai_bill_reader.selection__account_move__ai_reader_line_mode__summary
+#: model:ir.model.fields.selection,name:ai_bill_reader.selection__res_company__ai_reader_line_mode__summary
+#: model:ir.model.fields.selection,name:ai_bill_reader.selection__res_partner__ai_reader_line_mode__summary
+#: model_terms:ir.ui.view,arch_db:ai_bill_reader.view_move_form
+msgid "One line per tax rate"
+msgstr "Una línea por tipo de IVA"
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "One line per tax rate: the detail of the lines did not add up."
+msgstr "Una línea por tipo de IVA: el detalle de las líneas no cuadraba."
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.xml:0
+msgid "One or several PDFs. Scanned ones too."
+msgstr "Uno o varios PDF, también escaneados."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/account_move.py:0
+msgid "Only draft bills are filled from the PDF."
+msgstr "Solo se rellenan desde el PDF las facturas en borrador."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/account_move.py:0
+msgid "Only draft vendor bills are read with AI."
+msgstr "Solo se leen con IA las facturas de proveedor en borrador."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/account_move_desk.py:0
+msgid "Only PDF files are read."
+msgstr "Solo se leen archivos PDF."
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.js:0
+msgid "Only PDF files are read. The others were left out."
+msgstr "Solo se leen archivos PDF. Los demás se han descartado."
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.xml:0
+msgid "Open Settings"
+msgstr "Abrir Ajustes"
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.xml:0
+msgid "Open the bill"
+msgstr "Abrir la factura"
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "other document"
+msgstr "otro documento"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_ai_bill_reader_usage__output_tokens
+msgid "Output Tokens"
+msgstr "Tokens de salida"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_ai_bill_reader_usage__pages
+msgid "Pages"
+msgstr "Páginas"
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.xml:0
+msgid "Payment reference"
+msgstr "Referencia de pago"
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.xml:0
+msgid "PDF of the invoice"
+msgstr "PDF de la factura"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_account_move__ai_reader_attachment_id
+msgid "PDF Read"
+msgstr "PDF leído"
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.xml:0
+msgid "Per item"
+msgstr "Por artículo"
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.xml:0
+msgid "Per tax rate"
+msgstr "Por tipo de IVA"
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.xml:0
+msgid "Previous bill"
+msgstr "Factura anterior"
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "Quantity × price does not give the amount on line(s) %(lines)s: those lines keep the amount of the invoice."
+msgstr "Cantidad × precio no da el importe en la(s) línea(s) %(lines)s: esas líneas conservan el importe de la factura."
+
+#. module: ai_bill_reader
+#: model:ir.model.fields.selection,name:ai_bill_reader.selection__account_move__ai_reader_state__queued
+msgid "Queued"
+msgstr "En cola"
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "quote or pro-forma"
+msgstr "presupuesto o proforma"
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: model_terms:ir.ui.view,arch_db:ai_bill_reader.view_move_form
+#: code:addons/ai_bill_reader/static/src/desk/desk.js:0
+#: code:addons/ai_bill_reader/static/src/desk/desk.xml:0
+msgid "Read again"
+msgstr "Volver a leer"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_res_company__ai_reader_auto
+msgid "Read Bills with AI"
+msgstr "Leer las facturas con IA"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,help:ai_bill_reader.field_res_company__ai_reader_auto
+msgid "Read the PDF of the vendor bills with AI when they are uploaded, dropped on the chatter or received by email."
+msgstr "Lee con IA el PDF de las facturas de proveedor al subirlas, soltarlas en el chatter o recibirlas por correo."
+
+#. module: ai_bill_reader
+#: model_terms:ir.ui.view,arch_db:ai_bill_reader.res_config_settings_view_form
+msgid "Read the PDF when a bill is uploaded, dropped on its chatter or received by email. «Read with AI» is always on the bill and in the Actions of the list."
+msgstr "Lee el PDF cuando una factura se sube, se suelta en su chatter o llega por correo. «Leer con IA» está siempre en la factura y en las acciones de la lista."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "Read twice: the first reading did not add up."
+msgstr "Leída dos veces: la primera lectura no cuadraba."
+
+#. module: ai_bill_reader
+#: model_terms:ir.ui.view,arch_db:ai_bill_reader.view_move_form
+#: model:ir.actions.server,name:ai_bill_reader.action_ai_reader_queue
+msgid "Read with AI"
+msgstr "Leer con IA"
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/account_move.py:0
+msgid "Read with AI from «%(file)s»: %(state)s, %(lines)s line(s)."
+msgstr "Leída con IA de «%(file)s»: %(state)s, %(lines)s línea(s)."
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_ai_bill_reader_usage__pass_number
+msgid "Reading"
+msgstr "Lectura"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_account_move__ai_reader_user_id
+msgid "Reading Requested By"
+msgstr "Lectura solicitada por"
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.xml:0
+msgid "Reading the PDF. This page updates by itself."
+msgstr "Leyendo el PDF. Esta página se actualiza sola."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "receipt"
+msgstr "recibo"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_ai_bill_reader_usage__request_id
+msgid "Request ID"
+msgstr "ID de la petición"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_ai_bill_reader_usage__result
+#: model_terms:ir.ui.view,arch_db:ai_bill_reader.ai_bill_reader_usage_view_search
+msgid "Result"
+msgstr "Resultado"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_res_config_settings__ai_reader_second_pass
+msgid "Second Reading"
+msgstr "Segunda lectura"
+
+#. module: ai_bill_reader
+#: model_terms:ir.ui.view,arch_db:ai_bill_reader.ai_bill_reader_usage_view_search
+msgid "Second readings"
+msgstr "Segundas lecturas"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_ai_bill_reader_usage__seconds
+msgid "Seconds"
+msgstr "Segundos"
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.xml:0
+msgid "Show more"
+msgstr "Ver más"
+
+#. module: ai_bill_reader
+#: model_terms:ir.ui.view,arch_db:ai_bill_reader.res_config_settings_view_form
+msgid "sk-ant-..."
+msgstr "sk-ant-..."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "statement"
+msgstr "extracto"
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.xml:0
+msgid "Supplier or number"
+msgstr "Proveedor o número"
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/account_move_desk.py:0
+msgid "Surcharge %s %%"
+msgstr "Recargo %s %%"
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "Tax %(rate)s %%: %(base)s × %(rate)s %% is %(expected)s, not %(amount)s."
+msgstr "IVA %(rate)s %%: %(base)s × %(rate)s %% son %(expected)s, no %(amount)s."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/account_move_desk.py:0
+msgid "Tax %s %%"
+msgstr "Impuesto %s %%"
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "Tax adjusted by %(amount)s to the invoice's (rounding difference)."
+msgstr "Impuesto ajustado en %(amount)s al de la factura (diferencia de redondeo)."
+
+#. module: ai_bill_reader
+#: model_terms:ir.ui.view,arch_db:ai_bill_reader.res_config_settings_view_form
+msgid "Test the key"
+msgstr "Probar la clave"
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "The AI could not give the data in the expected form."
+msgstr "La IA no ha podido dar los datos en la forma esperada."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/account_move.py:0
+msgid "The AI could not read «%(file)s»: %(reason)s"
+msgstr "La IA no ha podido leer «%(file)s»: %(reason)s"
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "The AI declined to read this document."
+msgstr "La IA no ha querido leer este documento."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "The AI noted: %(notes)s"
+msgstr "Observación de la IA: %(notes)s"
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "The AI service did not answer in time."
+msgstr "El servicio de IA no ha respondido a tiempo."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "The AI service is busy."
+msgstr "El servicio de IA está ocupado."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "The answer of the AI could not be understood."
+msgstr "No se ha podido interpretar la respuesta de la IA."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "The Anthropic account has no credit left: add credit at platform.claude.com."
+msgstr "La cuenta de Anthropic no tiene saldo: añádelo en platform.claude.com."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "The Anthropic API key is not valid: check it in Settings."
+msgstr "La clave de API de Anthropic no es válida: compruébala en Ajustes."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "The API key is not allowed to use this model."
+msgstr "La clave de API no tiene permiso para usar este modelo."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "The bill already had lines: they were kept and nothing was filled."
+msgstr "La factura ya tenía líneas: se han conservado y no se ha rellenado nada."
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.xml:0
+msgid "The bill has no PDF."
+msgstr "La factura no tiene PDF."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "The currency %(currency)s is unknown."
+msgstr "La moneda %(currency)s no existe en Odoo."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "The due date %(due_date)s is before the invoice date."
+msgstr "El vencimiento %(due_date)s es anterior a la fecha de la factura."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "The due date could not be understood."
+msgstr "No se ha podido interpretar el vencimiento."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "The file is not a PDF."
+msgstr "El archivo no es un PDF."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "The IBAN of the invoice (%(iban)s) is not one of the supplier's bank accounts: check it before paying."
+msgstr "El IBAN de la factura (%(iban)s) no es ninguna de las cuentas del proveedor: compruébalo antes de pagar."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "The IBAN printed on the invoice is not valid."
+msgstr "El IBAN impreso en la factura no es válido."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "The invoice date %(date)s is in the future."
+msgstr "La fecha de la factura, %(date)s, es posterior a hoy."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "The invoice date could not be read."
+msgstr "No se ha podido leer la fecha de la factura."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "The invoice date could not be understood."
+msgstr "No se ha podido interpretar la fecha de la factura."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "The invoice is addressed to another company (tax id %(vat)s)."
+msgstr "La factura va dirigida a otra empresa (NIF %(vat)s)."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "The invoice is in %(currency)s, a currency that is not active: activate it and read the bill again."
+msgstr "La factura está en %(currency)s, una moneda sin activar: actívala y vuelve a leer la factura."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "The invoice is too long to be read in one go."
+msgstr "La factura es demasiado larga para leerla de una vez."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "The invoice number could not be read."
+msgstr "No se ha podido leer el número de la factura."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/res_config_settings.py:0
+msgid "The key works with %s."
+msgstr "La clave funciona con %s."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "The lines add up to %(lines_total)s, but the untaxed amount is %(untaxed)s."
+msgstr "Las líneas suman %(lines_total)s, pero la base imponible es %(untaxed)s."
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.js:0
+msgid "The lines of the bill will be replaced by a new reading of the PDF."
+msgstr "Las líneas de la factura se sustituirán por una nueva lectura del PDF."
+
+#. module: ai_bill_reader
+#: model_terms:ir.ui.view,arch_db:ai_bill_reader.view_move_form
+msgid "The lines of the bill will be replaced by a new reading of the PDF. Continue?"
+msgstr "Las líneas de la factura se sustituirán por una nueva lectura del PDF. ¿Continuar?"
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "The model is not available for this API key."
+msgstr "El modelo no está disponible para esta clave de API."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "The monthly limit of %(limit)s documents read with AI is reached (Settings)."
+msgstr "Se ha alcanzado el límite mensual de %(limit)s documentos leídos con IA (Ajustes)."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "The PDF could not be read (damaged or protected with a password?)."
+msgstr "No se ha podido leer el PDF (¿está dañado o protegido con contraseña?)."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "The PDF has %(pages)s pages and the limit is %(limit)s (Settings)."
+msgstr "El PDF tiene %(pages)s páginas y el límite es %(limit)s (Ajustes)."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "The PDF holds %(count)s invoices: only the first one was read."
+msgstr "El PDF contiene %(count)s facturas: solo se ha leído la primera."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "The PDF is too large to be read."
+msgstr "El PDF es demasiado grande para leerlo."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "The Python library «anthropic» is not installed on the server."
+msgstr "La librería de Python «anthropic» no está instalada en el servicio de Odoo."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "The supplier %(name)s is not in your contacts: choose it (new suppliers are not created, see Settings)."
+msgstr "El proveedor %(name)s no está en tus contactos: elígelo (no se crean proveedores nuevos, según Ajustes)."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "The supplier could not be read."
+msgstr "No se ha podido leer el proveedor."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "The tax bases add up to %(bases)s, but the untaxed amount is %(untaxed)s."
+msgstr "Las bases de los impuestos suman %(bases)s, pero la base imponible es %(untaxed)s."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "The total in Odoo is %(odoo)s and the total of the invoice is %(pdf)s."
+msgstr "El total en Odoo es %(odoo)s y el de la factura, %(pdf)s."
+
+#. module: ai_bill_reader
+#: model_terms:ir.ui.view,arch_db:ai_bill_reader.res_config_settings_view_form
+msgid "The vendor bills are read by Claude with your own key: create it at platform.claude.com (API keys) and add some credit. About 0.002 USD per bill with Claude Haiku."
+msgstr "Claude lee las facturas de proveedor con tu propia clave: créala en platform.claude.com (API keys) y añade algo de saldo. Unos 0,002 USD por factura con Claude Haiku."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "There is already a bill of this supplier with this number."
+msgstr "Ya hay una factura de este proveedor con este número."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "There is no Anthropic API key in the Settings of Invoicing."
+msgstr "Falta la clave de API de Anthropic en los ajustes de Facturación."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "There is no purchase tax at %(rate)s %%: set the tax of the lines."
+msgstr "No hay ningún impuesto de compra al %(rate)s %%: indica el impuesto de las líneas."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "This document is not an invoice (%(type)s): nothing was filled."
+msgstr "Este documento no es una factura (%(type)s): no se ha rellenado nada."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "This invoice was issued by your company: nothing was filled."
+msgstr "Esta factura la ha emitido tu empresa: no se ha rellenado nada."
+
+#. module: ai_bill_reader
+#: model_terms:ir.ui.view,arch_db:ai_bill_reader.ai_bill_reader_usage_view_search
+#: model_terms:ir.ui.view,arch_db:ai_bill_reader.res_config_settings_view_form
+msgid "This month"
+msgstr "Este mes"
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: model:ir.model.fields.selection,name:ai_bill_reader.selection__account_move__ai_reader_state__review
+#: code:addons/ai_bill_reader/static/src/desk/desk.js:0
+msgid "To review"
+msgstr "Para revisar"
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "Too many readings at once."
+msgstr "Demasiadas lecturas a la vez."
+
+#. module: ai_bill_reader
+#: model_terms:ir.ui.view,arch_db:ai_bill_reader.ai_bill_reader_usage_view_list
+msgid "Total"
+msgstr "Total"
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.xml:0
+msgid "Total in Odoo"
+msgstr "Total en Odoo"
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.xml:0
+msgid "Total of the PDF"
+msgstr "Total del PDF"
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "Unexpected error: %(detail)s"
+msgstr "Error inesperado: %(detail)s"
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.xml:0
+msgid "Untaxed amount"
+msgstr "Base imponible"
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/messages.py:0
+msgid "Untaxed amount plus taxes is %(expected)s, but the total of the invoice is %(total)s."
+msgstr "La base imponible más los impuestos son %(expected)s, pero el total de la factura es %(total)s."
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.xml:0
+msgid "Uploading…"
+msgstr "Subiendo…"
+
+#. module: ai_bill_reader
+#: model_terms:ir.ui.view,arch_db:ai_bill_reader.res_config_settings_view_form
+msgid "Usage"
+msgstr "Consumo"
+
+#. module: ai_bill_reader
+#: model_terms:ir.ui.view,arch_db:ai_bill_reader.res_config_settings_view_form
+msgid "USD"
+msgstr "USD"
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,field_description:ai_bill_reader.field_ai_bill_reader_usage__user_id
+msgid "User"
+msgstr "Usuario"
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/account_move_desk.py:0
+msgid "VAT %s %%"
+msgstr "IVA %s %%"
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.xml:0
+msgid "Vendor bills in PDF, read and checked. You always confirm them."
+msgstr "Facturas de proveedor en PDF, leídas y comprobadas. Las confirmas siempre tú."
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,help:ai_bill_reader.field_account_move__ai_reader_data
+msgid "What the AI read in the PDF and the checks it passed."
+msgstr "Lo que la IA ha leído en el PDF y las comprobaciones que ha pasado."
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,help:ai_bill_reader.field_account_move__ai_reader_state
+msgid "What the AI reader made of the PDF of the bill."
+msgstr "Resultado de la lectura con IA del PDF de la factura."
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,help:ai_bill_reader.field_res_partner__ai_reader_hints
+msgid "What the AI should know about this supplier's invoices, for example «The invoice number is the one after 'Doc. nº'». Used when the bill already has this supplier (email alias, «Read again»)."
+msgstr "Lo que la IA debe saber de las facturas de este proveedor; por ejemplo: «El número de factura es el que va después de \"Doc. nº\"». Se usa cuando la factura ya tiene este proveedor (alias de correo, «Volver a leer»)."
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,help:ai_bill_reader.field_res_config_settings__ai_reader_second_pass
+msgid "When the numbers of a reading do not add up, read the PDF again more carefully (only those bills cost a second request)."
+msgstr "Cuando las cifras de una lectura no cuadran, vuelve a leer el PDF con más cuidado (solo esas facturas cuestan una segunda petición)."
+
+#. module: ai_bill_reader
+#: model:ir.model.fields,help:ai_bill_reader.field_account_move__ai_reader_note
+msgid "Why the bill was not read, or the first problem found."
+msgstr "Por qué no se ha leído la factura, o el primer problema encontrado."
+
+#. module: ai_bill_reader
+#. odoo-python
+#: code:addons/ai_bill_reader/models/account_move_desk.py:0
+msgid "Withholding %s %%"
+msgstr "Retención %s %%"
+
+#. module: ai_bill_reader
+#. odoo-javascript
+#: code:addons/ai_bill_reader/static/src/desk/desk.xml:0
+msgid "Working…"
+msgstr "Trabajando…"

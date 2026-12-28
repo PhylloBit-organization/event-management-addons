@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo noupdate="1">
+    <record id="param_model" model="ir.config_parameter">
+        <field name="key">ai_bill_reader.model</field>
+        <field name="value">claude-haiku-5-5</field>
+    </record>
+    <record id="param_second_pass" model="ir.config_parameter">
+        <field name="key">ai_bill_reader.second_pass</field>
+        <field name="value">True</field>
+    </record>
+    <record id="param_second_model" model="ir.config_parameter">
+        <field name="key">ai_bill_reader.second_model</field>
+        <field name="value">claude-haiku-5-5</field>
+    </record>
+    <record id="param_max_pages" model="ir.config_parameter">
+        <field name="key">ai_bill_reader.max_pages</field>
+        <field name="value">20</field>
+    </record>
+</odoo>

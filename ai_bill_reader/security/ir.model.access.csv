@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ai_bill_reader_usage_manager,ai.bill.reader.usage manager,model_ai_bill_reader_usage,account.group_account_manager,1,0,0,0
+access_ai_bill_reader_usage_system,ai.bill.reader.usage system,model_ai_bill_reader_usage,base.group_system,1,0,0,1

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="view_partner_form" model="ir.ui.view">
+        <field name="name">res.partner.form.ai.bill.reader</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form" />
+        <field name="arch" type="xml">
+            <group name="purchase" position="inside">
+                <field name="ai_reader_line_mode" groups="account.group_account_invoice" />
+                <field
+                    name="ai_reader_hints"
+                    groups="account.group_account_invoice"
+                    placeholder="E.g. The invoice number is the one after «Doc. nº»."
+                />
+            </group>
+        </field>
+    </record>
+</odoo>

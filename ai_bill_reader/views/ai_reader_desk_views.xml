@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="action_ai_reader_desk" model="ir.actions.client">
+        <field name="name">Bill reader</field>
+        <field name="tag">ai_bill_reader.desk</field>
+    </record>
+
+    <menuitem
+        id="menu_ai_reader_desk"
+        action="action_ai_reader_desk"
+        parent="account.menu_finance_payables"
+        sequence="0"
+        groups="account.group_account_invoice"
+    />
+</odoo>

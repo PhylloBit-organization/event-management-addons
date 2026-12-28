@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!--
+        Vendor bills: «Read with AI» in the header and, once read, a strip
+        above the sheet with the result, the checks and what can be done.
+        Native fields only: the PDF is shown by Odoo next to the form.
+    -->
+    <record id="view_move_form" model="ir.ui.view">
+        <field name="name">account.move.form.ai.bill.reader</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <field name="ai_reader_can_read" invisible="1" />
+                <button
+                    name="action_ai_reader_read"
+                    string="Read with AI"
+                    type="object"
+                    class="btn-secondary"
+                    icon="fa-magic"
+                    groups="account.group_account_invoice"
+                    invisible="not ai_reader_can_read or ai_reader_state or invoice_line_ids"
+                />
+            </xpath>
+            <xpath expr="//sheet" position="before">
+                <div
+                    class="alert alert-info d-flex align-items-center gap-2 mb-2"
+                    role="status"
+                    invisible="ai_reader_state != 'queued' or state != 'draft'"
+                >
+                    <i class="fa fa-circle-o-notch fa-spin" title="Reading" />
+                    <span>Reading the PDF with AI… The bill refreshes by itself when it is done.</span>
+                    <field name="ai_reader_note" class="text-muted" invisible="not ai_reader_note" />
+                    <field name="ai_reader_state" widget="ai_reader_live" nolabel="1" />
+                </div>
+                <div
+                    class="o_ai_reader_banner border rounded px-3 py-2 mb-2"
+                    invisible="not ai_reader_state or ai_reader_state == 'queued' or state != 'draft' or move_type not in ('in_invoice', 'in_refund')"
+                >
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <i class="fa fa-magic text-primary" title="AI" />
+                        <span class="fw-bold">AI reading</span>
+                        <field
+                            name="ai_reader_state"
+                            widget="badge"
+                            nolabel="1"
+                            decoration-success="ai_reader_state == 'verified'"
+                            decoration-warning="ai_reader_state == 'review'"
+                            decoration-danger="ai_reader_state in ('error', 'failed')"
+                            decoration-muted="ai_reader_state in ('not_invoice', 'own_invoice')"
+                        />
+                        <field
+                            name="ai_reader_note"
+                            class="text-muted"
+                            invisible="not ai_reader_note or ai_reader_state == 'verified'"
+                        />
+                        <div class="ms-auto d-flex flex-wrap gap-1">
+                            <field name="ai_reader_line_mode" invisible="1" />
+                            <button
+                                name="action_ai_reader_desk"
+                                string="Check beside the PDF"
+                                type="object"
+                                class="btn btn-link btn-sm"
+                                icon="fa-columns"
+                            />
+                            <button
+                                name="action_ai_reader_detail"
+                                string="One line per item"
+                                type="object"
+                                class="btn btn-link btn-sm"
+                                icon="fa-list"
+                                invisible="ai_reader_line_mode != 'summary' or ai_reader_state not in ('verified', 'review')"
+                            />
+                            <button
+                                name="action_ai_reader_summary"
+                                string="One line per tax rate"
+                                type="object"
+                                class="btn btn-link btn-sm"
+                                icon="fa-compress"
+                                invisible="ai_reader_line_mode != 'detail' or ai_reader_state not in ('verified', 'review')"
+                            />
+                            <button
+                                name="action_ai_reader_read"
+                                string="Read again"
+                                type="object"
+                                class="btn btn-link btn-sm"
+                                icon="fa-refresh"
+                                invisible="not ai_reader_can_read"
+                                confirm="The lines of the bill will be replaced by a new reading of the PDF. Continue?"
+                            />
+                        </div>
+                    </div>
+                    <field
+                        name="ai_reader_summary"
+                        nolabel="1"
+                        readonly="1"
+                        class="o_ai_reader_checks mt-1 d-block"
+                        invisible="not ai_reader_summary"
+                    />
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_invoice_tree" model="ir.ui.view">
+        <field name="name">account.move.list.ai.bill.reader</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_invoice_tree" />
+        <field name="arch" type="xml">
+            <field name="status_in_payment" position="before">
+                <field
+                    name="ai_reader_state"
+                    string="AI"
+                    widget="badge"
+                    optional="show"
+                    column_invisible="context.get('default_move_type') not in ('in_invoice', 'in_refund')"
+                    decoration-success="ai_reader_state == 'verified'"
+                    decoration-warning="ai_reader_state == 'review'"
+                    decoration-danger="ai_reader_state in ('error', 'failed')"
+                    decoration-info="ai_reader_state == 'queued'"
+                    decoration-muted="ai_reader_state in ('not_invoice', 'own_invoice')"
+                />
+            </field>
+        </field>
+    </record>
+
+    <record id="view_account_invoice_filter" model="ir.ui.view">
+        <field name="name">account.move.search.ai.bill.reader</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_account_invoice_filter" />
+        <field name="arch" type="xml">
+            <filter name="posted" position="after">
+                <separator />
+                <filter
+                    name="ai_reader_to_review"
+                    string="AI: to review"
+                    domain="[('ai_reader_state', 'in', ('review', 'failed', 'error', 'not_invoice', 'own_invoice')), ('state', '=', 'draft')]"
+                />
+                <filter
+                    name="ai_reader_queued"
+                    string="AI: being read"
+                    domain="[('ai_reader_state', '=', 'queued')]"
+                />
+            </filter>
+        </field>
+    </record>
+
+    <record id="action_ai_reader_queue" model="ir.actions.server">
+        <field name="name">Read with AI</field>
+        <field name="model_id" ref="account.model_account_move" />
+        <field name="binding_model_id" ref="account.model_account_move" />
+        <field name="binding_view_types">list</field>
+        <field name="groups_id" eval="[(4, ref('account.group_account_invoice'))]" />
+        <field name="state">code</field>
+        <field name="code">action = records.action_ai_reader_queue()</field>
+    </record>
+</odoo>

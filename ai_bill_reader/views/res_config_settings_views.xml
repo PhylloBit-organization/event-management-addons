@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.form.ai.bill.reader</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form" />
+        <field name="arch" type="xml">
+            <block id="account_digitalization" position="after">
+                <block title="AI Bill Reader" id="ai_bill_reader">
+                    <setting
+                        id="ai_reader_key"
+                        string="Anthropic API key"
+                        help="The vendor bills are read by Claude with your own key: create it at platform.claude.com (API keys) and add some credit. About 0.002 USD per bill with Claude Haiku."
+                        groups="base.group_system"
+                    >
+                        <field name="ai_reader_api_key" password="True" placeholder="sk-ant-..." />
+                        <div class="mt-2">
+                            <button
+                                name="action_ai_reader_test"
+                                type="object"
+                                string="Test the key"
+                                class="btn-link px-0"
+                                icon="fa-plug"
+                            />
+                        </div>
+                    </setting>
+                    <setting
+                        id="ai_reader_auto"
+                        help="Read the PDF when a bill is uploaded, dropped on its chatter or received by email. «Read with AI» is always on the bill and in the Actions of the list."
+                        company_dependent="1"
+                    >
+                        <field name="ai_reader_auto" />
+                    </setting>
+                    <setting
+                        id="ai_reader_model"
+                        string="AI model"
+                        help="Claude Haiku is fast and cheap and reads most invoices well. A second, more careful reading is made only when the numbers of the first one do not add up."
+                    >
+                        <field name="ai_reader_model" />
+                        <div class="content-group mt-2">
+                            <div class="d-flex gap-2 align-items-center">
+                                <field name="ai_reader_second_pass" />
+                                <label for="ai_reader_second_pass" class="o_light_label" />
+                            </div>
+                            <div class="d-flex gap-2 align-items-center" invisible="not ai_reader_second_pass">
+                                <label for="ai_reader_second_model" class="o_light_label" />
+                                <field name="ai_reader_second_model" />
+                            </div>
+                        </div>
+                    </setting>
+                    <setting
+                        id="ai_reader_lines"
+                        string="Bill lines"
+                        help="Default for new suppliers; each supplier keeps the one used on its last bill."
+                        company_dependent="1"
+                    >
+                        <field name="ai_reader_line_mode" widget="radio" />
+                    </setting>
+                    <setting
+                        id="ai_reader_create_partner"
+                        help="Create the contact (with its address and bank account) of a supplier that is not in the database."
+                        company_dependent="1"
+                    >
+                        <field name="ai_reader_create_partner" />
+                    </setting>
+                    <setting
+                        id="ai_reader_limits"
+                        string="Limits"
+                        help="Most documents read per month in this company (0: no limit) and most pages per PDF."
+                        company_dependent="1"
+                    >
+                        <div class="d-flex gap-2 align-items-center">
+                            <label for="ai_reader_monthly_limit" class="o_light_label" />
+                            <field name="ai_reader_monthly_limit" class="oe_inline" />
+                        </div>
+                        <div class="d-flex gap-2 align-items-center">
+                            <label for="ai_reader_max_pages" class="o_light_label" />
+                            <field name="ai_reader_max_pages" class="oe_inline" />
+                        </div>
+                    </setting>
+                    <setting
+                        id="ai_reader_usage"
+                        string="This month"
+                        company_dependent="1"
+                    >
+                        <div>
+                            <field name="ai_reader_month_documents" class="oe_inline" /> documents,
+                            <field name="ai_reader_month_cost" class="oe_inline" /> USD
+                        </div>
+                        <button
+                            name="action_ai_reader_usage"
+                            type="object"
+                            string="Usage"
+                            class="btn-link px-0"
+                            icon="fa-arrow-right"
+                        />
+                    </setting>
+                </block>
+            </block>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="ai_bill_reader_usage_view_list" model="ir.ui.view">
+        <field name="name">ai.bill.reader.usage.list</field>
+        <field name="model">ai.bill.reader.usage</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0">
+                <field name="create_date" string="Date" />
+                <field name="move_id" />
+                <field name="file_name" />
+                <field name="pass_number" optional="show" />
+                <field name="pages" optional="show" />
+                <field name="result" optional="show" />
+                <field name="model" optional="hide" />
+                <field name="input_tokens" sum="Total" optional="show" />
+                <field name="output_tokens" sum="Total" optional="show" />
+                <field name="cache_read_tokens" sum="Total" optional="hide" />
+                <field name="cache_write_tokens" sum="Total" optional="hide" />
+                <field name="seconds" optional="hide" />
+                <field name="cost" sum="Total" />
+                <field name="user_id" optional="hide" />
+                <field name="company_id" groups="base.group_multi_company" optional="show" />
+                <field name="request_id" optional="hide" />
+            </list>
+        </field>
+    </record>
+
+    <record id="ai_bill_reader_usage_view_pivot" model="ir.ui.view">
+        <field name="name">ai.bill.reader.usage.pivot</field>
+        <field name="model">ai.bill.reader.usage</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="create_date" interval="month" type="row" />
+                <field name="cost" type="measure" />
+                <field name="input_tokens" type="measure" />
+                <field name="output_tokens" type="measure" />
+            </pivot>
+        </field>
+    </record>
+
+    <record id="ai_bill_reader_usage_view_search" model="ir.ui.view">
+        <field name="name">ai.bill.reader.usage.search</field>
+        <field name="model">ai.bill.reader.usage</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="file_name" />
+                <field name="move_id" />
+                <field name="request_id" />
+                <filter
+                    name="this_month"
+                    string="This month"
+                    domain="[('create_date', '&gt;=', context_today().strftime('%Y-%m-01'))]"
+                />
+                <filter name="second" string="Second readings" domain="[('pass_number', '=', 2)]" />
+                <group expand="0" string="Group By">
+                    <filter name="group_month" string="Month" context="{'group_by': 'create_date:month'}" />
+                    <filter name="group_result" string="Result" context="{'group_by': 'result'}" />
+                    <filter name="group_company" string="Company" context="{'group_by': 'company_id'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ai_bill_reader_usage" model="ir.actions.act_window">
+        <field name="name">AI Reading Usage</field>
+        <field name="res_model">ai.bill.reader.usage</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="context">{'search_default_this_month': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No bill read with AI yet</p>
+            <p>Each reading of a PDF appears here with its tokens and its cost.</p>
+        </field>
+    </record>
+
+    <menuitem
+        id="menu_ai_bill_reader_usage"
+        name="AI Reading Usage"
+        parent="account.menu_finance_reports"
+        action="action_ai_bill_reader_usage"
+        groups="account.group_account_manager"
+        sequence="90"
+    />
+</odoo>

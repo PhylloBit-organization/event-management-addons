@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="ai_bill_reader.Desk">
+        <div class="o_bill_desk" t-on-dragenter.prevent="dragEnter" t-on-dragover.prevent="" t-on-dragleave="dragLeave" t-on-drop.prevent="drop">
+            <input class="d-none" type="file" accept="application/pdf,.pdf" multiple="1" t-ref="file" t-on-change="pick"/>
+            <t t-if="state.bill" t-call="ai_bill_reader.DeskBill"/>
+            <t t-else="" t-call="ai_bill_reader.DeskList"/>
+            <div t-if="state.isDragging" class="o_bill_desk_over"><strong>Drop the PDFs to read them</strong></div>
+        </div>
+    </t>
+
+    <t t-name="ai_bill_reader.DeskList">
+        <div class="o_bill_desk_list">
+            <header class="o_bill_desk_head">
+                <h1>Bill reader</h1>
+                <span>Vendor bills in PDF, read and checked. You always confirm them.</span>
+            </header>
+
+            <div t-if="data.problem" class="o_bill_desk_problem" role="alert">
+                <i class="fa fa-exclamation-triangle" aria-hidden="true"/>
+                <span t-esc="data.problem"/>
+                <button t-if="data.can_configure" class="btn btn-secondary" type="button" t-on-click="openSettings">Open Settings</button>
+            </div>
+
+            <button t-else="" class="o_bill_desk_drop" type="button" t-att-disabled="state.isSending" t-on-click="() => this.fileInput.el.click()">
+                <i class="fa" t-att-class="state.isSending ? 'fa-circle-o-notch fa-spin' : 'fa-file-pdf-o'" aria-hidden="true"/>
+                <span>
+                    <strong><t t-if="state.isSending">Uploading…</t><t t-else="">Drop the invoices here, or choose them</t></strong>
+                    <small>One or several PDFs. Scanned ones too.</small>
+                </span>
+            </button>
+
+            <section class="o_bill_desk_tiles">
+                <button class="o_bill_desk_tile" t-att-class="tileClass(tile)" type="button"
+                        t-foreach="tiles" t-as="tile" t-key="tile.kind"
+                        t-att-aria-pressed="tile.kind === state.kind" t-on-click="() => this.show(tile.kind)">
+                    <i class="fa" t-att-class="tile.icon" aria-hidden="true"/>
+                    <strong t-esc="tile.value"/>
+                    <span t-esc="tile.label"/>
+                </button>
+            </section>
+
+            <div class="o_bill_desk_bar">
+                <h2><t t-esc="heading"/> <small t-esc="data.total"/></h2>
+                <input class="form-control" type="search" t-att-value="state.search" t-on-input="(ev) => this.setSearch(ev.target.value)" placeholder="Supplier or number" aria-label="Supplier or number"/>
+            </div>
+
+            <div t-if="data.bills.length" class="o_bill_desk_rows">
+                <button class="o_bill_desk_row" t-attf-class="o_bill_desk_tone_{{card.tone}}" type="button"
+                        t-foreach="data.bills" t-as="card" t-key="card.id" t-on-click="() => this.open(card.id)">
+                    <span class="o_bill_desk_state"><i t-if="card.tone === 'queued'" class="fa fa-circle-o-notch fa-spin" aria-hidden="true"/> <t t-esc="card.state"/></span>
+                    <span class="o_bill_desk_who">
+                        <strong><t t-if="card.supplier" t-esc="card.supplier"/><t t-else="" t-esc="card.file"/></strong>
+                        <small t-if="card.note and card.tone !== 'posted'" t-esc="card.note"/>
+                        <small t-elif="card.supplier" t-esc="card.file"/>
+                    </span>
+                    <span class="o_bill_desk_number"><t t-esc="card.number"/><small t-if="card.is_refund">Credit note</small></span>
+                    <span class="o_bill_desk_date"><t t-esc="card.date"/><small t-if="card.company" t-esc="card.company"/></span>
+                    <span class="o_bill_desk_total"><t t-if="!['queued', 'error'].includes(card.tone)" t-esc="card.total"/></span>
+                </button>
+            </div>
+            <p t-else="" class="o_bill_desk_empty" t-esc="emptyText"/>
+            <button t-if="hasMore" class="btn btn-secondary o_bill_desk_more" type="button" t-on-click="() => this.load({ more: true })">Show more</button>
+        </div>
+    </t>
+
+    <t t-name="ai_bill_reader.DeskBill">
+        <t t-set="shown" t-value="state.bill"/>
+        <div class="o_bill_desk_bill" t-attf-class="o_bill_desk_tone_{{shown.tone}}">
+            <header class="o_bill_desk_top">
+                <button class="btn btn-link" type="button" t-on-click="close"><i class="fa fa-arrow-left" aria-hidden="true"/> Bill reader</button>
+                <span class="o_bill_desk_state" t-esc="shown.state"/>
+                <span class="o_bill_desk_steps">
+                    <button class="btn btn-secondary" type="button" title="Previous bill" aria-label="Previous bill" t-att-disabled="!previousBill" t-on-click="() => this.open(previousBill.id)"><i class="fa fa-chevron-left" aria-hidden="true"/></button>
+                    <button class="btn btn-secondary" type="button" title="Next bill" aria-label="Next bill" t-att-disabled="!nextBill" t-on-click="() => this.open(nextBill.id)"><i class="fa fa-chevron-right" aria-hidden="true"/></button>
+                </span>
+                <button class="btn btn-primary" type="button" t-on-click="openForm">Open the bill</button>
+            </header>
+
+            <div class="o_bill_desk_split">
+                <div class="o_bill_desk_pdf">
+                    <iframe t-if="shown.pdf" t-att-src="pdfUrl" title="PDF of the invoice" t-key="shown.pdf"/>
+                    <p t-else="" class="o_bill_desk_empty">The bill has no PDF.</p>
+                </div>
+
+                <div class="o_bill_desk_data" t-att-class="{ o_bill_desk_busy: state.isBusy }" t-att-aria-busy="state.isBusy">
+                    <p t-if="state.isBusy" class="o_bill_desk_wait"><i class="fa fa-circle-o-notch fa-spin" aria-hidden="true"/> Working…</p>
+                    <div class="o_bill_desk_title">
+                        <div>
+                            <h2><t t-if="shown.supplier" t-esc="shown.supplier"/><t t-else="">No supplier</t></h2>
+                            <span t-esc="shown.vat"/>
+                        </div>
+                        <strong t-if="!['queued', 'error'].includes(shown.tone)" class="o_bill_desk_big" t-esc="shown.total"/>
+                    </div>
+
+                    <p t-if="shown.tone === 'queued'" class="o_bill_desk_empty"><i class="fa fa-circle-o-notch fa-spin" aria-hidden="true"/> Reading the PDF. This page updates by itself.</p>
+                    <ul t-if="shown.checks.length" class="o_bill_desk_checks">
+                        <li t-foreach="shown.checks" t-as="check" t-key="check_index" t-attf-class="o_bill_desk_check_{{check.level}}"><i class="fa" t-att-class="checkIcon(check.level)" aria-hidden="true"/> <span t-esc="check.text"/></li>
+                    </ul>
+                    <p t-elif="shown.note" class="o_bill_desk_note" t-esc="shown.note"/>
+
+                    <dl t-if="!['queued', 'error'].includes(shown.tone)" class="o_bill_desk_facts">
+                        <div><dt>Number</dt><dd t-esc="shown.number or '—'"/></div>
+                        <div><dt>Date</dt><dd t-esc="shown.date or '—'"/></div>
+                        <div><dt>Due date</dt><dd t-esc="shown.due or '—'"/></div>
+                        <div t-if="shown.payment_reference"><dt>Payment reference</dt><dd t-esc="shown.payment_reference"/></div>
+                        <div t-if="shown.iban"><dt>Bank account</dt><dd t-esc="shown.iban"/></div>
+                    </dl>
+
+                    <t t-if="shown.lines.length">
+                        <div class="o_bill_desk_bar">
+                            <h3>Lines <small t-esc="shown.lines.length"/></h3>
+                            <div t-if="shown.can_switch" class="btn-group" role="group" aria-label="Lines of the bill">
+                                <button class="btn btn-secondary" t-att-class="{ active: shown.line_mode === 'detail' }" type="button" t-att-aria-pressed="shown.line_mode === 'detail'" t-att-disabled="state.isBusy" t-on-click="() => this.setLines('detail')">Per item</button>
+                                <button class="btn btn-secondary" t-att-class="{ active: shown.line_mode === 'summary' }" type="button" t-att-aria-pressed="shown.line_mode === 'summary'" t-att-disabled="state.isBusy" t-on-click="() => this.setLines('summary')">Per tax rate</button>
+                            </div>
+                        </div>
+                        <ul class="o_bill_desk_lines">
+                            <li t-foreach="shown.lines" t-as="line" t-key="line.id">
+                                <span>
+                                    <strong t-esc="line.name"/>
+                                    <small><t t-esc="line.quantity"/> × <t t-esc="line.price"/><t t-if="line.discount"> − <t t-esc="line.discount"/></t><t t-if="line.taxes"> · <t t-esc="line.taxes"/></t></small>
+                                    <small t-esc="line.account"/>
+                                </span>
+                                <b t-esc="line.amount"/>
+                            </li>
+                        </ul>
+                        <ul class="o_bill_desk_sums">
+                            <li><span>Untaxed amount</span><b t-esc="shown.untaxed"/></li>
+                            <li t-foreach="shown.taxes" t-as="tax" t-key="tax_index"><span><t t-esc="tax.label"/> <small>on <t t-esc="tax.base"/></small></span><b t-esc="tax.amount"/></li>
+                            <li class="o_bill_desk_sum"><span>Total in Odoo</span><b t-esc="shown.total"/></li>
+                            <li t-if="shown.pdf_total"><span>Total of the PDF</span><b t-esc="shown.pdf_total"/></li>
+                        </ul>
+                    </t>
+                    <button t-if="shown.can_read" class="btn btn-link px-0" type="button" t-att-disabled="state.isBusy" t-on-click="readAgain"><i class="fa fa-refresh" aria-hidden="true"/> Read again</button>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

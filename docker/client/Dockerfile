@@ -3,5 +3,6 @@
 FROM odoo:18.0
 USER root
 RUN pip3 install --no-cache-dir --break-system-packages \
-        "schwifty==2024.4.0" pycountry openupgradelib xmlsig PyNaCl pycryptodome
+        "schwifty==2024.4.0" pycountry openupgradelib xmlsig PyNaCl pycryptodome \
+        "anthropic>=2"
 USER odoo

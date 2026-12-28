@@ -1,0 +1,534 @@
+// Only CSS custom properties: an unknown SCSS variable would break the whole
+// backend bundle, and this way the screen follows the colours of the theme.
+
+.o_bill_desk {
+    --desk-accent: var(--bs-primary, #714b67);
+    --desk-ok: var(--bs-success, #28a745);
+    --desk-warn: var(--bs-warning, #e99d00);
+    --desk-error: var(--bs-danger, #d44c59);
+    --desk-ink: var(--bs-body-color, #212529);
+    --desk-muted: var(--bs-secondary-color, #6c757d);
+    --desk-surface: var(--bs-body-bg, #ffffff);
+    --desk-line: var(--bs-border-color, #dee2e6);
+    --desk-soft: color-mix(in srgb, var(--desk-ink) 4%, var(--desk-surface));
+    --desk-tone: var(--desk-accent);
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    color: var(--desk-ink);
+    background: var(--desk-soft);
+
+    h1,
+    h2,
+    h3 {
+        margin: 0;
+        font-weight: 650;
+    }
+
+    h1 {
+        font-size: 1.5rem;
+    }
+
+    h2 {
+        font-size: 1.1rem;
+    }
+
+    h3 {
+        font-size: 0.95rem;
+    }
+
+    small {
+        font-size: 0.82rem;
+        font-weight: 400;
+        color: var(--desk-muted);
+    }
+}
+
+.o_bill_desk_tone_review {
+    --desk-tone: var(--desk-warn);
+}
+
+.o_bill_desk_tone_verified {
+    --desk-tone: var(--desk-ok);
+}
+
+.o_bill_desk_tone_error {
+    --desk-tone: var(--desk-error);
+}
+
+.o_bill_desk_tone_queued {
+    --desk-tone: var(--desk-accent);
+}
+
+.o_bill_desk_tone_posted {
+    --desk-tone: var(--desk-muted);
+}
+
+.o_bill_desk_state {
+    padding: 0.15rem 0.65rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: color-mix(in srgb, var(--desk-tone) 50%, var(--desk-ink));
+    white-space: nowrap;
+    background: color-mix(in srgb, var(--desk-tone) 14%, var(--desk-surface));
+    border-radius: 999px;
+}
+
+.o_bill_desk_empty {
+    padding: 2rem 0.5rem;
+    margin: 0;
+    color: var(--desk-muted);
+    text-align: center;
+}
+
+.o_bill_desk_over {
+    position: absolute;
+    inset: 0.75rem;
+    z-index: 5;
+    display: grid;
+    place-items: center;
+    font-size: 1.25rem;
+    pointer-events: none;
+    background: color-mix(in srgb, var(--desk-surface) 90%, transparent);
+    border: 2px dashed var(--desk-accent);
+    border-radius: 1rem;
+}
+
+.o_bill_desk_bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.7rem;
+
+    .form-control {
+        flex: 0 1 18rem;
+        width: auto;
+        padding: 0.45rem 0.75rem;
+        background-color: var(--desk-surface);
+        border: 1px solid var(--desk-line);
+        border-radius: 0.6rem;
+    }
+}
+
+// The list --------------------------------------------------------------------
+
+.o_bill_desk_list {
+    height: 100%;
+    padding: 1.5rem;
+    overflow: auto;
+    container: bill-desk / inline-size;
+
+    > * {
+        max-width: 78rem;
+        margin-inline: auto;
+    }
+}
+
+.o_bill_desk_head {
+    margin-bottom: 1.1rem;
+
+    span {
+        color: var(--desk-muted);
+    }
+}
+
+.o_bill_desk_drop {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 1.75rem 1.25rem;
+    margin-bottom: 1rem;
+    color: inherit;
+    text-align: start;
+    background: var(--desk-surface);
+    border: 1.5px dashed color-mix(in srgb, var(--desk-accent) 45%, var(--desk-line));
+    border-radius: 0.875rem;
+
+    .fa {
+        font-size: 2rem;
+        color: var(--desk-accent);
+    }
+
+    strong,
+    small {
+        display: block;
+    }
+
+    strong {
+        font-size: 1.05rem;
+    }
+
+    &:hover,
+    &:focus-visible {
+        background: color-mix(in srgb, var(--desk-accent) 5%, var(--desk-surface));
+        border-color: var(--desk-accent);
+    }
+}
+
+.o_bill_desk_problem {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+    background: color-mix(in srgb, var(--desk-warn) 12%, var(--desk-surface));
+    border-radius: 0.875rem;
+
+    span {
+        flex: 1 1 16rem;
+    }
+}
+
+.o_bill_desk_tiles {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+
+.o_bill_desk_tile {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.15rem 0.5rem;
+    padding: 0.9rem 1.1rem;
+    color: inherit;
+    text-align: start;
+    background: var(--desk-surface);
+    border: 1px solid var(--desk-line);
+    border-radius: 0.875rem;
+
+    strong {
+        grid-row: 1;
+        font-size: 1.7rem;
+        font-weight: 700;
+        line-height: 1.1;
+        font-variant-numeric: tabular-nums;
+    }
+
+    span {
+        grid-column: 1 / -1;
+        color: var(--desk-muted);
+    }
+
+    .fa {
+        grid-column: 2;
+        color: var(--desk-tone);
+    }
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--desk-tone);
+    }
+}
+
+.o_bill_desk_tile_on {
+    border-color: var(--desk-tone);
+    box-shadow: inset 0 0 0 1px var(--desk-tone);
+}
+
+.o_bill_desk_rows {
+    overflow: hidden;
+    background: var(--desk-surface);
+    border: 1px solid var(--desk-line);
+    border-radius: 0.875rem;
+}
+
+.o_bill_desk_row {
+    display: grid;
+    grid-template-columns: 10.5rem minmax(0, 1fr) 9rem 8rem 8rem;
+    gap: 1rem;
+    align-items: center;
+    width: 100%;
+    padding: 0.8rem 1.1rem;
+    color: inherit;
+    text-align: start;
+    background: none;
+    border: 0;
+
+    & + & {
+        border-top: 1px solid var(--desk-line);
+    }
+
+    small {
+        display: block;
+    }
+
+    &:hover,
+    &:focus-visible {
+        background: var(--desk-soft);
+    }
+
+    .o_bill_desk_state {
+        justify-self: start;
+    }
+}
+
+.o_bill_desk_who {
+    min-width: 0;
+
+    strong,
+    small {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    strong {
+        font-weight: 600;
+    }
+}
+
+.o_bill_desk_number {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.o_bill_desk_total {
+    font-weight: 600;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+}
+
+.o_bill_desk_more {
+    display: block;
+    margin: 1rem auto 0;
+}
+
+// One bill beside its PDF -------------------------------------------------------
+
+.o_bill_desk_bill {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.o_bill_desk_top {
+    display: flex;
+    flex: none;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.6rem 1.25rem;
+    background: var(--desk-surface);
+    border-bottom: 1px solid var(--desk-line);
+
+    .btn-link {
+        padding-inline: 0;
+    }
+}
+
+.o_bill_desk_steps {
+    display: flex;
+    gap: 0.35rem;
+    margin-inline-start: auto;
+}
+
+.o_bill_desk_split {
+    display: grid;
+    flex: 1 1 auto;
+    grid-template-columns: minmax(0, 1.15fr) minmax(24rem, 1fr);
+    min-height: 0;
+}
+
+.o_bill_desk_pdf iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.o_bill_desk_data {
+    padding: 1.4rem 1.5rem;
+    overflow: auto;
+    background: var(--desk-surface);
+    border-inline-start: 1px solid var(--desk-line);
+}
+
+.o_bill_desk_busy > :not(.o_bill_desk_wait) {
+    opacity: 0.5;
+}
+
+.o_bill_desk_wait {
+    margin: 0 0 0.75rem;
+    font-weight: 600;
+}
+
+.o_bill_desk_title {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    > div {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    span {
+        color: var(--desk-muted);
+    }
+}
+
+.o_bill_desk_big {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.o_bill_desk_checks,
+.o_bill_desk_note {
+    padding: 0.7rem 0.95rem;
+    margin: 1rem 0 0;
+    list-style: none;
+    background: color-mix(in srgb, var(--desk-tone) 9%, var(--desk-surface));
+    border-radius: 0.75rem;
+
+    li {
+        display: flex;
+        gap: 0.6rem;
+        padding: 0.2rem 0;
+    }
+
+    .fa {
+        width: 1.1rem;
+        padding-top: 0.2rem;
+        text-align: center;
+    }
+}
+
+.o_bill_desk_check_error .fa {
+    color: var(--desk-error);
+}
+
+.o_bill_desk_check_warning .fa {
+    color: var(--desk-warn);
+}
+
+.o_bill_desk_check_info .fa {
+    color: var(--desk-muted);
+}
+
+.o_bill_desk_facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: 0.9rem 1.25rem;
+    margin: 1.25rem 0 1.5rem;
+
+    dt {
+        font-size: 0.82rem;
+        font-weight: 400;
+        color: var(--desk-muted);
+    }
+
+    dd {
+        margin: 0;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+}
+
+.o_bill_desk_lines,
+.o_bill_desk_sums {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+
+    li {
+        display: flex;
+        gap: 1rem;
+        align-items: baseline;
+        justify-content: space-between;
+    }
+
+    b {
+        font-weight: 600;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.o_bill_desk_lines {
+    li {
+        padding: 0.6rem 0;
+        border-top: 1px solid var(--desk-line);
+    }
+
+    span {
+        min-width: 0;
+    }
+
+    strong,
+    small {
+        display: block;
+    }
+
+    strong {
+        font-weight: 500;
+        overflow-wrap: anywhere;
+        white-space: pre-line;
+    }
+}
+
+.o_bill_desk_sums {
+    padding: 0.75rem 0;
+    margin-bottom: 0.75rem;
+    border-block: 1px solid var(--desk-line);
+
+    li {
+        padding: 0.15rem 0;
+    }
+}
+
+.o_bill_desk_sum {
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+@container bill-desk (max-width: 56rem) {
+    .o_bill_desk_tiles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .o_bill_desk_row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0.35rem 1rem;
+    }
+
+    .o_bill_desk_who {
+        grid-column: 1 / -1;
+    }
+
+    .o_bill_desk_row .o_bill_desk_state {
+        grid-row: 1;
+    }
+
+    .o_bill_desk_total {
+        grid-row: 1;
+        grid-column: 2;
+    }
+
+    .o_bill_desk_who {
+        grid-row: 2;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .o_bill_desk_split {
+        grid-template-rows: auto 75vh;
+        grid-template-columns: minmax(0, 1fr);
+        overflow: auto;
+    }
+
+    .o_bill_desk_data {
+        order: -1;
+        overflow: visible;
+        border: 0;
+    }
+}

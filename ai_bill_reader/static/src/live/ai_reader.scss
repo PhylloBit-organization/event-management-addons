@@ -1,0 +1,13 @@
+// Plain CSS values with fallbacks: an unknown SCSS variable would break the
+// whole backend bundle.
+.o_ai_reader_banner {
+    border-left: 3px solid var(--bs-primary, #714b67) !important;
+
+    .o_ai_reader_checks {
+        font-size: 0.925rem;
+
+        li {
+            margin-top: 0.15rem;
+        }
+    }
+}
