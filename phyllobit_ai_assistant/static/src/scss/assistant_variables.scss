@@ -1,0 +1,32 @@
+// Colors of the assistant. It has its own in every theme, the ones of the frog; the
+// text, the backgrounds and the lines come from Odoo, so they follow its dark mode.
+
+// The skin of the frog, which is also the color of the brand: what it points at, its
+// buttons and the progress.
+$pai-accent: #2cb1bc !default;
+// The line it is drawn with: the text over the accent, and the shadows.
+$pai-ink: #0f3049 !default;
+$pai-navy: #0a2036 !default;
+// Its belly.
+$pai-mint: #d6efd5 !default;
+
+// The light of the recorder of guides.
+$pai-rec: #e2574c !default;
+
+$pai-line: rgba($o-main-text-color, 0.12) !default;
+$pai-soft: rgba($o-main-text-color, 0.06) !default;
+$pai-muted: mix($o-main-text-color, $o-view-background-color, 62%) !default;
+// The accent as a background of a whole area, and around the cards.
+$pai-tint: mix($pai-accent, $o-view-background-color, 11%) !default;
+$pai-edge: mix($pai-accent, $o-view-background-color, 42%) !default;
+$pai-is-dark: lightness($o-view-background-color) < 50% !default;
+// The accent as a text or a small icon: over a white background it has to be darker.
+$pai-link: if($pai-is-dark, $pai-accent, mix($pai-accent, $pai-ink, 52%)) !default;
+// The belly of the frog as a background: the figures. In the dark, its greener shade.
+$pai-belly: if(
+    $pai-is-dark,
+    mix(#3f9d7c, $o-view-background-color, 24%),
+    mix($pai-mint, $o-view-background-color, 44%)
+) !default;
+// The light around what the frog points at.
+$pai-ring: 0 0 0 3px $pai-accent, 0 0 0 8px rgba($pai-accent, 0.26) !default;

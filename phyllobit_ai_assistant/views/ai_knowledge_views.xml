@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="knowledge_view_list" model="ir.ui.view">
+        <field name="name">phyllobit.ai.knowledge.list</field>
+        <field name="model">phyllobit.ai.knowledge</field>
+        <field name="arch" type="xml">
+            <list>
+                <header>
+                    <button
+                        name="%(action_knowledge_import)d"
+                        string="Import Manuals"
+                        type="action"
+                        display="always"
+                    />
+                </header>
+                <field name="sequence" widget="handle" />
+                <field name="manual" />
+                <field name="name" />
+                <field name="keywords" optional="show" />
+                <field
+                    name="is_always"
+                    string="Always"
+                    width="90px"
+                    optional="show"
+                />
+                <field name="group_ids" widget="many2many_tags" optional="hide" />
+                <field name="file_name" optional="hide" />
+                <field name="customized" optional="hide" />
+            </list>
+        </field>
+    </record>
+
+    <record id="knowledge_view_form" model="ir.ui.view">
+        <field name="name">phyllobit.ai.knowledge.form</field>
+        <field name="model">phyllobit.ai.knowledge</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button
+                        name="action_restore"
+                        string="Restore the Original"
+                        type="object"
+                        invisible="not customized or not package"
+                        confirm="Your changes to this article will be lost. Do you want to continue?"
+                    />
+                </header>
+                <sheet>
+                    <widget
+                        name="web_ribbon"
+                        title="Archived"
+                        bg_color="text-bg-danger"
+                        invisible="active"
+                    />
+                    <field name="active" invisible="1" />
+                    <field name="customized" invisible="1" />
+                    <field name="package" invisible="1" />
+                    <div class="oe_title">
+                        <label for="name" />
+                        <h1>
+                            <field name="name" placeholder="e.g. Who signs a bill" />
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="manual" />
+                            <field name="keywords" />
+                        </group>
+                        <group>
+                            <field name="is_always" />
+                            <field name="group_ids" widget="many2many_tags" />
+                            <field name="file_name" invisible="not file_name" />
+                        </group>
+                    </group>
+                    <separator string="What the Assistant Reads" />
+                    <field
+                        name="body"
+                        nolabel="1"
+                        placeholder="What the assistant should know, in a few sentences"
+                    />
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="knowledge_view_search" model="ir.ui.view">
+        <field name="name">phyllobit.ai.knowledge.search</field>
+        <field name="model">phyllobit.ai.knowledge</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', ('name', 'ilike', self), ('keywords', 'ilike', self)]" />
+                <field name="body" />
+                <field name="manual" />
+                <filter
+                    name="always"
+                    string="In Every Question"
+                    domain="[('is_always', '=', True)]"
+                />
+                <filter
+                    name="customized"
+                    string="Changed Here"
+                    domain="[('customized', '=', True)]"
+                />
+                <filter
+                    name="inactive"
+                    string="Archived"
+                    domain="[('active', '=', False)]"
+                />
+                <group>
+                    <filter
+                        name="group_manual"
+                        string="Manual"
+                        context="{'group_by': 'manual'}"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_knowledge" model="ir.actions.act_window">
+        <field name="name">Manuals</field>
+        <field name="res_model">phyllobit.ai.knowledge</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_group_manual': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Import the manuals of your company</p>
+            <p>Phyllobit reads them to answer. You can also write an article: how you work, who signs, what things are called.</p>
+        </field>
+    </record>
+</odoo>

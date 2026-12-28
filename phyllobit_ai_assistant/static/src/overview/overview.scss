@@ -1,0 +1,493 @@
+// The overview of the administrators. It uses the colors of assistant_variables.scss.
+
+@mixin o-pai-over-focus($offset: -2px) {
+    &:focus-visible {
+        outline: 2px solid $pai-accent;
+        outline-offset: $offset;
+    }
+}
+
+.o_pai_over {
+    .o_content {
+        overflow: auto;
+    }
+
+    // Two cards in each line, or one where they do not fit.
+    .o_pai_over_page {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(#{"min(100%, 430px)"}, 1fr));
+        gap: 16px;
+        max-width: 1220px;
+        margin: 0 auto;
+        // The frog has a place under the last cards.
+        padding: 24px 24px 136px;
+        color: $o-main-text-color;
+        transition: opacity 160ms ease-out;
+    }
+
+    // The figures stay while the other ones arrive.
+    .o_pai_over_loading {
+        opacity: 0.55;
+        pointer-events: none;
+    }
+
+    .o_pai_over_headline {
+        grid-column: 1 / -1;
+        margin: 0 2px 2px;
+        color: $pai-muted;
+        font-size: 1.55rem;
+        font-weight: 400;
+        letter-spacing: -0.02em;
+        line-height: 1.3;
+        text-wrap: balance;
+
+        b {
+            color: $o-main-text-color;
+            font-weight: 700;
+        }
+    }
+
+    .o_pai_over_failure {
+        display: flex;
+        flex-wrap: wrap;
+        grid-column: 1 / -1;
+        gap: 4px 12px;
+        align-items: baseline;
+        padding: 12px 18px;
+        border: 0;
+        border-radius: 14px;
+        background-color: rgba($warning, 0.16);
+        color: inherit;
+        text-align: start;
+
+        > .fa {
+            color: mix($warning, $o-main-text-color, 72%);
+        }
+
+        > span:first-of-type {
+            flex: 1 1 280px;
+        }
+
+        &:hover .o_pai_over_go {
+            text-decoration: underline;
+        }
+
+        @include o-pai-over-focus;
+    }
+
+    .o_pai_over_go {
+        color: $pai-link;
+        font-weight: 600;
+    }
+
+    // ------------------------------------------------------------------- figures
+    .o_pai_over_tiles {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(auto-fit, minmax(156px, 1fr));
+        gap: 12px;
+        margin: 0;
+    }
+
+    // Its lines are the ones of the grid: the figures are at the same height with labels
+    // of one or of two lines.
+    .o_pai_over_tile {
+        display: grid;
+        grid-row: span 4;
+        grid-template-rows: subgrid;
+        row-gap: 0;
+        align-items: start;
+        padding: 15px 18px 16px;
+        border-radius: 17px;
+        background-color: $pai-belly;
+
+        dt {
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            line-height: 1.35;
+        }
+
+        dd {
+            margin: 0;
+        }
+
+        .o_pai_over_note {
+            margin-top: 3px;
+        }
+
+        .o_pai_over_meter {
+            height: 6px;
+            margin-top: 9px;
+            overflow: hidden;
+            border-radius: 3px;
+            background-color: rgba($pai-accent, 0.24);
+
+            > span {
+                display: block;
+                height: 100%;
+                border-radius: inherit;
+                background-color: $pai-accent;
+            }
+        }
+    }
+
+    .o_pai_over_figure {
+        font-size: 2rem;
+        font-weight: 700;
+        letter-spacing: -0.035em;
+        line-height: 1.15;
+    }
+
+    .o_pai_over_note {
+        color: $pai-muted;
+        font-size: 0.85rem;
+        line-height: 1.4;
+    }
+
+    // --------------------------------------------------------------------- cards
+    .o_pai_over_card {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border: 1px solid $pai-line;
+        border-radius: 17px;
+        background-color: $o-view-background-color;
+        box-shadow: 0 1px 2px rgba($pai-navy, 0.05), 0 10px 22px -18px rgba($pai-navy, 0.4);
+
+        h3 {
+            margin: 17px 20px 0;
+            font-size: 1.02rem;
+            font-weight: 650;
+            line-height: 1.35;
+        }
+    }
+
+    .o_pai_over_total {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 12px;
+        align-items: baseline;
+        margin: 3px 20px 0;
+    }
+
+    .o_pai_over_none {
+        margin: 12px 20px 22px;
+        color: $pai-muted;
+    }
+
+    .o_pai_over_open {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        // At the bottom, also when the card beside it is longer.
+        margin-top: auto;
+        padding: 11px 20px 12px;
+        border: 0;
+        border-top: 1px solid $pai-line;
+        background: none;
+        color: $pai-link;
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-align: start;
+        transition: background-color 120ms ease-out;
+
+        > .fa {
+            font-size: 1.15em;
+            transition: transform 160ms ease-out;
+        }
+
+        &:hover {
+            background-color: $pai-tint;
+
+            > .fa {
+                transform: translateX(3px);
+            }
+        }
+
+        @include o-pai-over-focus(-3px);
+    }
+
+    // ---------------------------------------------------------------------- rows
+    .o_pai_over_rows {
+        margin: 9px 10px 12px;
+        padding: 0;
+        list-style: none;
+
+        // The whole row is a button, except where it has its own one.
+        > li > button:only-child,
+        > .o_pai_over_asked {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 3px 16px;
+            align-items: baseline;
+            padding: 8px 10px 9px;
+            border: 0;
+            border-radius: 11px;
+            background: none;
+            color: inherit;
+            text-align: start;
+        }
+
+        > li > button:only-child {
+            width: 100%;
+
+            &:not(:disabled):hover {
+                background-color: $pai-soft;
+            }
+
+            @include o-pai-over-focus;
+        }
+    }
+
+    .o_pai_over_label {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-height: 1.38;
+        overflow-wrap: anywhere;
+    }
+
+    .o_pai_over_silent {
+        color: $pai-muted;
+    }
+
+    .o_pai_over_value {
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    // A length, and never a color, says how much each one is.
+    .o_pai_over_length {
+        grid-column: 1 / -1;
+        display: block;
+        height: 5px;
+        margin-top: 3px;
+        border-radius: 0 3px 3px 0;
+        background-color: $pai-accent;
+    }
+
+    .o_pai_over_small {
+        grid-column: 1 / -1;
+        color: $pai-muted;
+        font-size: 0.86rem;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+    }
+
+    .o_pai_over_lost {
+        color: $o-main-text-color;
+        white-space: nowrap;
+
+        > .fa {
+            color: mix($warning, $o-main-text-color, 72%);
+        }
+    }
+
+    .o_pai_over_asked .o_pai_over_small {
+        grid-column: 1;
+    }
+
+    .o_pai_over_teach {
+        grid-row: 1 / span 2;
+        grid-column: 2;
+        align-self: center;
+        padding: 6px 13px 7px;
+        border: 0;
+        border-radius: 11px;
+        background-color: $pai-tint;
+        color: $pai-link;
+        font-size: 0.88rem;
+        font-weight: 600;
+        transition: background-color 120ms ease-out;
+
+        &:hover {
+            background-color: mix($pai-accent, $o-view-background-color, 24%);
+        }
+
+        @include o-pai-over-focus(2px);
+    }
+
+    // ------------------------------------------------------------------ the days
+    .o_pai_days {
+        margin: 6px 20px 17px;
+        border-radius: 8px;
+
+        @include o-pai-over-focus(3px);
+    }
+
+    .o_pai_days_plot {
+        position: relative;
+        height: 128px;
+        // Above there is place for what is said of a column.
+        margin: 34px 0 0;
+        margin-inline-start: 26px;
+        border-bottom: 1px solid $pai-line;
+    }
+
+    .o_pai_days_line {
+        position: absolute;
+        right: 0;
+        left: 0;
+        border-top: 1px solid $pai-soft;
+
+        > i {
+            position: absolute;
+            inset-inline-end: 100%;
+            top: -0.75em;
+            margin-inline-end: 8px;
+            color: $pai-muted;
+            font-size: 0.78rem;
+            font-style: normal;
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    .o_pai_days_top {
+        top: 0;
+    }
+
+    .o_pai_days_half {
+        top: 50%;
+    }
+
+    .o_pai_days_bars {
+        position: absolute;
+        inset: 0;
+        display: flex;
+    }
+
+    // It is pressed in all its height, also where there is no column.
+    .o_pai_days_slot {
+        display: flex;
+        flex: 1 1 0;
+        align-items: flex-end;
+        justify-content: center;
+        min-width: 0;
+        padding-inline: 1px;
+        cursor: pointer;
+    }
+
+    .o_pai_days_bar {
+        width: 100%;
+        max-width: 24px;
+        border-radius: 4px 4px 0 0;
+        background-color: $pai-accent;
+        transition: opacity 120ms ease-out;
+    }
+
+    .o_pai_days_bars:has(.o_pai_days_at) .o_pai_days_slot:not(.o_pai_days_at) .o_pai_days_bar {
+        opacity: 0.42;
+    }
+
+    .o_pai_days_tip {
+        position: absolute;
+        bottom: calc(100% + 6px);
+        padding: 4px 10px 5px;
+        border: 1px solid $pai-edge;
+        border-radius: 9px;
+        background-color: $o-view-background-color;
+        box-shadow: 0 6px 16px -8px rgba($pai-navy, 0.45);
+        color: $pai-muted;
+        font-size: 0.84rem;
+        white-space: nowrap;
+        pointer-events: none;
+
+        > b {
+            margin-inline-end: 3px;
+            color: $o-main-text-color;
+            font-size: 0.95rem;
+        }
+    }
+
+    .o_pai_days_tip_start {
+        transform: translateX(-16px);
+    }
+
+    .o_pai_days_tip_middle {
+        transform: translateX(-50%);
+    }
+
+    .o_pai_days_tip_end {
+        transform: translateX(calc(-100% + 16px));
+    }
+
+    .o_pai_days_names {
+        display: grid;
+        grid-template-columns: repeat(var(--pai-days), minmax(0, 1fr));
+        margin-inline-start: 26px;
+        padding-top: 5px;
+        color: $pai-muted;
+        font-size: 0.8rem;
+
+        > span {
+            grid-row: 1;
+            justify-self: center;
+            white-space: nowrap;
+        }
+    }
+
+    // Only some of them have their day: the first and the last one do not go out.
+    .o_pai_days_some > span {
+        &:first-child {
+            justify-self: start;
+        }
+
+        &:last-child {
+            justify-self: end;
+        }
+    }
+
+    // ----------------------------------------------------------- nothing to see yet
+    .o_pai_over_new {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        max-width: 470px;
+        margin: 0 auto;
+        padding: 9vh 24px 48px;
+        color: $o-main-text-color;
+        text-align: center;
+
+        h2 {
+            margin: 22px 0 8px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            text-wrap: balance;
+        }
+
+        p {
+            margin: 0 0 20px;
+            color: $pai-muted;
+            line-height: 1.5;
+        }
+    }
+
+    .o_pai_over_frog {
+        width: 168px;
+        height: 168px;
+    }
+}
+
+@include media-breakpoint-down(md) {
+    .o_pai_over .o_pai_over_page {
+        gap: 12px;
+        padding: 16px 12px 128px;
+    }
+
+    .o_pai_over .o_pai_over_headline {
+        font-size: 1.3rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .o_pai_over .o_pai_over_page,
+    .o_pai_over .o_pai_over_open > .fa,
+    .o_pai_over .o_pai_days_bar {
+        transition: none;
+    }
+}

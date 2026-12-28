@@ -1,0 +1,111 @@
+[
+  {
+    "code": "timesheet_log",
+    "name": "Log my hours",
+    "description": "The project, what you did and how long it took.",
+    "keywords": [
+      "timesheet",
+      "log hours",
+      "write down my hours",
+      "hours of a project",
+      "log the hours of today"
+    ],
+    "sequence": 10,
+    "start": {
+      "menu": "hr_timesheet.timesheet_menu_activity_mine"
+    },
+    "models": [
+      "account.analytic.line"
+    ],
+    "steps": [
+      {
+        "id": "open",
+        "type": "navigate",
+        "menu": "hr_timesheet.timesheet_menu_activity_mine"
+      },
+      {
+        "id": "new",
+        "type": "point",
+        "text": "Press **New**.",
+        "target": [
+          ".o_list_button_add",
+          ".o-kanban-button-new",
+          ".o_form_button_create"
+        ],
+        "wait": "appear",
+        "wait_for": [
+          ".o_list_view .o_selected_row",
+          ".o_form_view .o_form_status_indicator_new_record"
+        ],
+        "auto_allowed": true,
+        "open": [
+          ".o_cp_switch_buttons .o_switch_view.o_list:not(.active)",
+          ".o-dropdown--menu .o-dropdown-item:has(> .oi-view-list)",
+          ".o_cp_switch_buttons .dropdown-toggle:not(.show)"
+        ]
+      },
+      {
+        "id": "project",
+        "type": "point",
+        "text": "Which project did you work on?",
+        "target": [
+          ".o_list_view .o_selected_row .o_field_widget[name='project_id'] input",
+          ".o_field_widget[name='project_id'] input"
+        ],
+        "wait": "value"
+      },
+      {
+        "id": "task",
+        "type": "point",
+        "text": "If it has a task, choose it.",
+        "target": [
+          ".o_list_view .o_selected_row .o_field_widget[name='task_id'] input",
+          ".o_field_widget[name='task_id'] input"
+        ],
+        "wait": "next",
+        "optional": true
+      },
+      {
+        "id": "what",
+        "type": "point",
+        "text": "What did you do?",
+        "target": [
+          ".o_list_view .o_selected_row .o_field_widget[name='name'] input",
+          ".o_field_widget[name='name'] input"
+        ],
+        "wait": "value",
+        "optional": true
+      },
+      {
+        "id": "hours",
+        "type": "point",
+        "text": "And how long did it take? An hour and a half is **1:30**.",
+        "target": [
+          ".o_list_view .o_selected_row .o_field_widget[name='unit_amount'] input",
+          ".o_field_widget[name='unit_amount'] input"
+        ],
+        "wait": "value"
+      },
+      {
+        "id": "save",
+        "type": "point",
+        "text": "Save the line.",
+        "target": [
+          ".o_list_button_save",
+          ".o_form_button_save"
+        ],
+        "wait": "disappear",
+        "wait_for": [
+          ".o_list_view .o_selected_row",
+          ".o_form_status_indicator_new_record"
+        ],
+        "user_only": true
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! If you do it every day, it only takes a minute."
+      }
+    ]
+  }
+]

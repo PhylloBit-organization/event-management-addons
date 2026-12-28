@@ -1,0 +1,379 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="guide_view_list" model="ir.ui.view">
+        <field name="name">phyllobit.ai.guide.list</field>
+        <field name="model">phyllobit.ai.guide</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'draft'">
+                <header>
+                    <button
+                        name="action_record"
+                        string="Record a Guide"
+                        type="object"
+                        class="o_pai_record_button"
+                        icon="fa-circle"
+                        display="always"
+                    />
+                    <button
+                        name="%(action_guide_paste)d"
+                        string="Paste a Guide"
+                        type="action"
+                        display="always"
+                    />
+                </header>
+                <field name="sequence" widget="handle" />
+                <field name="name" />
+                <field name="start_menu_id" optional="show" />
+                <field name="step_count" string="Steps" optional="hide" />
+                <field
+                    name="run_count"
+                    string="Followed"
+                    width="85px"
+                    optional="show"
+                    decoration-muted="not run_count"
+                />
+                <field
+                    name="finished_rate"
+                    class="o_pai_finished"
+                    widget="progressbar"
+                    width="150px"
+                    optional="show"
+                    invisible="not run_count"
+                />
+                <field
+                    name="good_count"
+                    width="75px"
+                    optional="show"
+                    invisible="not good_count"
+                />
+                <field
+                    name="bad_count"
+                    width="85px"
+                    optional="show"
+                    invisible="not bad_count"
+                    decoration-danger="bad_count &gt; good_count"
+                />
+                <field
+                    name="lost_count"
+                    string="Failed"
+                    width="85px"
+                    optional="show"
+                    invisible="not lost_count"
+                    decoration-danger="lost_count &gt; 0"
+                />
+                <field name="source" optional="hide" />
+                <field name="customized" optional="hide" />
+                <field
+                    name="state"
+                    widget="badge"
+                    decoration-success="state == 'published'"
+                    decoration-info="state == 'draft'"
+                />
+            </list>
+        </field>
+    </record>
+
+    <record id="guide_view_form" model="ir.ui.view">
+        <field name="name">phyllobit.ai.guide.form</field>
+        <field name="model">phyllobit.ai.guide</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button
+                        name="action_try"
+                        string="Try It"
+                        type="object"
+                        class="btn-primary"
+                        invisible="not id"
+                    />
+                    <button
+                        name="action_publish"
+                        string="Publish"
+                        type="object"
+                        invisible="not id or state == 'published'"
+                    />
+                    <button
+                        name="action_draft"
+                        string="Back to Draft"
+                        type="object"
+                        invisible="state != 'published'"
+                    />
+                    <button
+                        name="action_restore"
+                        string="Restore the Original"
+                        type="object"
+                        invisible="not customized or not package"
+                        confirm="Your changes to this guide will be lost. Do you want to continue?"
+                    />
+                    <field name="state" widget="statusbar" />
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button
+                            name="action_view_runs"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="fa-play"
+                            invisible="not run_count"
+                        >
+                            <field name="run_count" widget="statinfo" string="Followed" />
+                        </button>
+                    </div>
+                    <widget
+                        name="web_ribbon"
+                        title="Archived"
+                        bg_color="text-bg-danger"
+                        invisible="active"
+                    />
+                    <field name="active" invisible="1" />
+                    <field name="customized" invisible="1" />
+                    <div class="oe_title">
+                        <label for="name" string="What Does It Teach?" />
+                        <h1>
+                            <field
+                                name="name"
+                                placeholder="e.g. Deliver a tool to a worker"
+                            />
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field
+                                name="description"
+                                placeholder="In one line: what the user gets"
+                            />
+                            <field name="start_menu_id" options="{'no_create': True}" />
+                        </group>
+                        <group>
+                            <field
+                                name="code"
+                                groups="base.group_no_one"
+                                required="id"
+                                placeholder="deliver_tool"
+                            />
+                            <field name="source" />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Steps" name="steps">
+                            <field name="step_ids">
+                                <list
+                                    editable="bottom"
+                                    open_form_view="1"
+                                    decoration-muted="type == 'end'"
+                                >
+                                    <field name="sequence" widget="handle" />
+                                    <field name="type" />
+                                    <field
+                                        name="text"
+                                        widget="phyllobit_ai_step_text"
+                                    />
+                                    <field name="menu_id" optional="hide" />
+                                    <field name="action" optional="hide" />
+                                    <field name="target" optional="hide" />
+                                    <field name="wait" optional="show" />
+                                    <field name="user_only" optional="show" />
+                                    <field name="key" optional="hide" />
+                                </list>
+                            </field>
+                        </page>
+                        <page string="How It Is Asked" name="keywords">
+                            <field
+                                name="keywords"
+                                nolabel="1"
+                                placeholder="One phrase per line, as users say it:&#10;deliver a tool&#10;who has the drill"
+                            />
+                        </page>
+                        <page string="Who Sees It" name="visibility">
+                            <group>
+                                <group string="Where It Is Offered">
+                                    <field
+                                        name="model_names"
+                                        placeholder="sale.order, crm.lead"
+                                    />
+                                    <field name="view_types" placeholder="list, kanban" />
+                                    <field
+                                        name="start_action"
+                                        placeholder="module.action_name"
+                                    />
+                                </group>
+                                <group string="For Whom">
+                                    <field
+                                        name="group_ids"
+                                        widget="many2many_tags"
+                                        options="{'no_create': True}"
+                                    />
+                                    <field
+                                        name="required_modules"
+                                        placeholder="sale_management"
+                                    />
+                                    <field name="excluded_modules" />
+                                </group>
+                            </group>
+                        </page>
+                        <page string="JSON" name="definition" invisible="not id">
+                            <p class="text-muted">
+                                The whole guide, to take it to another database: copy it here and paste it there.
+                                <button
+                                    name="%(action_guide_paste)d"
+                                    string="Paste another one in its place"
+                                    type="action"
+                                    class="btn-link p-0 align-baseline"
+                                    context="{'default_guide_id': id}"
+                                />
+                            </p>
+                            <field
+                                name="definition"
+                                widget="code"
+                                options="{'mode': 'javascript'}"
+                                nolabel="1"
+                            />
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="guide_view_search" model="ir.ui.view">
+        <field name="name">phyllobit.ai.guide.search</field>
+        <field name="model">phyllobit.ai.guide</field>
+        <field name="arch" type="xml">
+            <search>
+                <field
+                    name="name"
+                    filter_domain="['|', '|', ('name', 'ilike', self), ('keywords', 'ilike', self), ('code', 'ilike', self)]"
+                />
+                <field name="model_names" />
+                <filter
+                    name="published"
+                    string="Published Guides"
+                    domain="[('state', '=', 'published')]"
+                />
+                <filter
+                    name="draft"
+                    string="Drafts"
+                    domain="[('state', '=', 'draft')]"
+                />
+                <separator />
+                <filter
+                    name="own"
+                    string="Made Here"
+                    domain="[('source', '!=', 'module')]"
+                />
+                <filter
+                    name="customized"
+                    string="Changed Here"
+                    domain="[('customized', '=', True)]"
+                />
+                <separator />
+                <filter
+                    name="archived"
+                    string="Archived"
+                    domain="[('active', '=', False)]"
+                />
+                <group>
+                    <filter
+                        name="group_state"
+                        string="State"
+                        context="{'group_by': 'state'}"
+                    />
+                    <filter
+                        name="group_package"
+                        string="Module"
+                        context="{'group_by': 'package'}"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_guide" model="ir.actions.act_window">
+        <field name="name">Guides</field>
+        <field name="res_model">phyllobit.ai.guide</field>
+        <field name="view_mode">list,form</field>
+        <field name="path">assistant-guides</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a guide for your users</p>
+            <p>Write its steps here, or record it: do the task once and its steps are written down.</p>
+        </field>
+    </record>
+
+    <record id="guide_step_view_form" model="ir.ui.view">
+        <field name="name">phyllobit.ai.guide.step.form</field>
+        <field name="model">phyllobit.ai.guide.step</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group string="What It Does">
+                            <field name="type" />
+                            <field
+                                name="text"
+                                placeholder="Press **New**."
+                                required="type in ('point', 'say', 'ask', 'end')"
+                            />
+                            <field
+                                name="menu_id"
+                                options="{'no_create': True}"
+                                invisible="type != 'navigate'"
+                            />
+                            <field
+                                name="action"
+                                placeholder="module.action_name"
+                                invisible="type != 'navigate'"
+                            />
+                            <field name="key" />
+                        </group>
+                        <group
+                            string="Where It Points"
+                            invisible="type not in ('point', 'auto', 'say')"
+                        >
+                            <field
+                                name="target"
+                                placeholder=".o_field_widget[name='partner_id'] input"
+                                required="type in ('point', 'auto')"
+                            />
+                            <field
+                                name="open_target"
+                                placeholder=".o_notebook_headers [name='other_information']"
+                            />
+                            <field name="auto_allowed" invisible="user_only" />
+                            <field name="user_only" />
+                        </group>
+                        <group
+                            string="When It Continues"
+                            invisible="type in ('ask', 'end')"
+                        >
+                            <field
+                                name="wait"
+                                invisible="type not in ('point', 'auto')"
+                            />
+                            <field
+                                name="wait_target"
+                                invisible="type not in ('point', 'auto', 'say')"
+                                required="wait == 'disappear'"
+                            />
+                            <field name="goto" />
+                        </group>
+                        <group
+                            string="If It Is Not There"
+                            invisible="type not in ('point', 'auto')"
+                        >
+                            <field name="optional" />
+                            <field name="otherwise" />
+                        </group>
+                    </group>
+                    <field name="option_ids" invisible="type not in ('ask', 'end')">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle" />
+                            <field name="label" />
+                            <field name="goto" />
+                            <field name="goto_guide" />
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

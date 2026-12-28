@@ -1,0 +1,166 @@
+[
+  {
+    "code": "employee_find",
+    "name": "Find a colleague",
+    "description": "The phone, email and department of anybody in the company.",
+    "keywords": [
+      "phone of a colleague",
+      "find an employee",
+      "email of a colleague",
+      "who works in"
+    ],
+    "sequence": 10,
+    "start": {
+      "menu": "hr.menu_hr_employee_user"
+    },
+    "models": [
+      "hr.employee",
+      "hr.employee.public"
+    ],
+    "steps": [
+      {
+        "id": "open",
+        "type": "navigate",
+        "menu": "hr.menu_hr_employee_user"
+      },
+      {
+        "id": "department",
+        "type": "point",
+        "text": "Choose the company and the department on this side.",
+        "target": ".o_search_panel",
+        "wait": "next",
+        "optional": true
+      },
+      {
+        "id": "search",
+        "type": "point",
+        "text": "Or type the name and press **Enter**.",
+        "target": ".o_searchview_input",
+        "wait": "next",
+        "open": ".o_control_panel button:has(> .fa-search):not(.active)"
+      },
+      {
+        "id": "card",
+        "type": "point",
+        "text": "Press the card to see everything.",
+        "target": [
+          ".o_kanban_record:not(.o_kanban_ghost)",
+          ".o_data_row"
+        ],
+        "wait": "appear",
+        "wait_for": ".o_form_view .o_control_panel"
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! Use the bubble next to the name to write to them."
+      }
+    ]
+  },
+  {
+    "code": "employee_create",
+    "name": "Add a new employee",
+    "description": "Their job, their contact details and their private data.",
+    "keywords": [
+      "new employee",
+      "add a worker",
+      "hire someone",
+      "register an employee",
+      "a new worker has started"
+    ],
+    "sequence": 20,
+    "groups": [
+      "hr.group_hr_user"
+    ],
+    "start": {
+      "menu": "hr.menu_hr_employee_user"
+    },
+    "models": [
+      "hr.employee"
+    ],
+    "steps": [
+      {
+        "id": "open",
+        "type": "navigate",
+        "menu": "hr.menu_hr_employee_user"
+      },
+      {
+        "id": "new",
+        "type": "point",
+        "text": "Press **New**.",
+        "target": [
+          ".o_list_button_add",
+          ".o-kanban-button-new",
+          ".o_form_button_create"
+        ],
+        "wait": "appear",
+        "wait_for": ".o_form_view .o_form_status_indicator_new_record",
+        "auto_allowed": true,
+        "open": [
+          ".o_cp_switch_buttons .o_switch_view.o_list:not(.active)",
+          ".o-dropdown--menu .o-dropdown-item:has(> .oi-view-list)",
+          ".o_cp_switch_buttons .dropdown-toggle:not(.show)"
+        ]
+      },
+      {
+        "id": "name",
+        "type": "point",
+        "text": "Type the full name.",
+        "target": [
+          ".o_field_widget[name='name'] input",
+          ".o_field_widget[name='name']"
+        ],
+        "wait": "value"
+      },
+      {
+        "id": "department",
+        "type": "point",
+        "text": "The department they'll work in.",
+        "target": ".o_field_widget[name='department_id'] input",
+        "wait": "value",
+        "optional": true
+      },
+      {
+        "id": "job",
+        "type": "point",
+        "text": "And their job position.",
+        "target": ".o_field_widget[name='job_id'] input",
+        "wait": "value",
+        "optional": true
+      },
+      {
+        "id": "phone",
+        "type": "point",
+        "text": "A phone number to reach them.",
+        "target": [
+          ".o_field_widget[name='mobile_phone'] input",
+          ".o_field_widget[name='work_phone'] input"
+        ],
+        "wait": "value",
+        "optional": true
+      },
+      {
+        "id": "private",
+        "type": "point",
+        "text": "The ID number, address and bank account go in this tab. Only HR can see them.",
+        "target": ".o_notebook_headers [name='personal_information']",
+        "wait": "next",
+        "optional": true
+      },
+      {
+        "id": "save",
+        "type": "point",
+        "text": "Save the employee.",
+        "target": ".o_form_button_save",
+        "wait": "disappear",
+        "wait_for": ".o_form_status_indicator_new_record",
+        "user_only": true
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! The next step is the contract, from the button at the top."
+      }
+    ]
+  }
+]

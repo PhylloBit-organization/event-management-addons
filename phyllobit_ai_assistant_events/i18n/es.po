@@ -1,0 +1,333 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* phyllobit_ai_assistant_events
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Language: es\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.guide.step,text:phyllobit_ai_assistant_events.guide_nfc_write__missing
+msgid "**Without a tag** shows the products that still lack one."
+msgstr "**Sin tarjeta** muestra los productos que aún no la tienen."
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.data_model,keywords:phyllobit_ai_assistant_events.data_bills_read
+msgid "bills read\nbill reader\nread invoices"
+msgstr "facturas leídas\nlector de facturas\nfacturas de proveedor leídas"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.query,keywords:phyllobit_ai_assistant_events.query_bills_to_review
+msgid "bills to review\nwhat do I have to review\nbills with problems"
+msgstr "facturas por revisar\nqué tengo que revisar\nfacturas con problemas"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.guide.step,text:phyllobit_ai_assistant_events.guide_nfc_write__product
+msgid "Choose the product."
+msgstr "Elige el producto."
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.guide.step,text:phyllobit_ai_assistant_events.guide_nfc_bulk__product
+msgid "Choose the product. The search is at the top."
+msgstr "Elige el producto. El buscador está arriba."
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.data_field,label:phyllobit_ai_assistant_events.data_bills_read__company_id
+#: model:phyllobit.ai.data_field,label:phyllobit_ai_assistant_events.data_nfc_tags__company_id
+#: model:phyllobit.ai.data_field,label:phyllobit_ai_assistant_events.data_nfc_scans__company_id
+msgid "Company"
+msgstr "Empresa"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.guide,name:phyllobit_ai_assistant_events.guide_nfc_bulk
+msgid "Count chairs and tables in bulk"
+msgstr "Contar sillas y mesas a granel"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.data_field,label:phyllobit_ai_assistant_events.data_bills_read__invoice_date
+msgid "Date of the bill"
+msgstr "Fecha de la factura"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.guide.step,text:phyllobit_ai_assistant_events.guide_nfc_bulk__end
+msgid "Done! From now on, each scan asks how many, with what is missing already typed."
+msgstr "¡Listo! A partir de ahora, cada escaneo pregunta cuántas, con lo que falta ya escrito."
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.guide.step,text:phyllobit_ai_assistant_events.guide_bill_reader__end
+msgid "Done! Look first at the ones **To review**: they say why."
+msgstr "¡Listo! Mira primero las que están **Para revisar**: dicen el motivo."
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.guide.step,text:phyllobit_ai_assistant_events.guide_nfc_scan__end
+msgid "Done! The undo arrow takes back a scan made by mistake."
+msgstr "¡Listo! La flecha de deshacer quita un escaneo hecho por error."
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.guide.step,text:phyllobit_ai_assistant_events.guide_nfc_write__end
+msgid "Done! Without an internal reference, a product cannot have a tag."
+msgstr "¡Listo! Un producto sin referencia interna no puede tener tarjeta."
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.guide.step,text:phyllobit_ai_assistant_events.guide_bill_reader__drop
+msgid "Drop here the PDFs, one or several."
+msgstr "Suelta aquí los PDF, uno o varios."
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.guide,description:phyllobit_ai_assistant_events.guide_bill_reader
+msgid "Drop the PDFs and check each one beside what was read."
+msgstr "Suelta los PDF y comprueba cada factura al lado de lo leído."
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.guide.step,text:phyllobit_ai_assistant_events.guide_bill_reader__list
+msgid "Each bill says how it was read. **Checked** means that its numbers add up."
+msgstr "Cada factura dice cómo se ha leído. **Verificada** significa que sus cuentas cuadran."
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.data_model,criterion:phyllobit_ai_assistant_events.data_nfc_scans
+msgid "Equipment scanned in transfers, without the undone scans"
+msgstr "Material escaneado en los albaranes, sin los escaneos deshechos"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.query,name:phyllobit_ai_assistant_events.query_nfc_scans_week
+msgid "Equipment scanned this week"
+msgstr "Material escaneado esta semana"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.guide,description:phyllobit_ai_assistant_events.guide_nfc_scan
+msgid "Hold the phone to each piece and Odoo counts it."
+msgstr "Acerca el móvil a cada pieza y Odoo la cuenta."
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.guide.step,text:phyllobit_ai_assistant_events.guide_nfc_scan__read
+msgid "Hold the phone to each tag. Without a phone, write the reference and the quantity here."
+msgstr "Acerca el móvil a cada tarjeta. Sin móvil, escribe aquí la referencia y la cantidad."
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.query,keywords:phyllobit_ai_assistant_events.query_nfc_tags_products
+msgid "how many tags do we have\ntags by product"
+msgstr "cuántas tarjetas tenemos\ntarjetas por producto"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.guide.step,text:phyllobit_ai_assistant_events.guide_bill_reader__form
+msgid "If it is right, open the bill and confirm it. Phyllobit never does that for you."
+msgstr "Si está bien, abre la factura y confírmala. Phyllobit nunca lo hace por ti."
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.guide,keywords:phyllobit_ai_assistant_events.guide_nfc_bulk
+msgid "in bulk\ncount by quantity\n200 chairs\none tag for all\ncount a pile"
+msgstr "a granel\ncontar por cantidad\n200 sillas\nuna tarjeta para todas\ncontar un montón"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.data_model,name:phyllobit_ai_assistant_events.data_nfc_scans
+msgid "NFC scans"
+msgstr "Escaneos NFC"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.data_model,name:phyllobit_ai_assistant_events.data_nfc_tags
+msgid "NFC tags"
+msgstr "Tarjetas NFC"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.query,name:phyllobit_ai_assistant_events.query_nfc_tags_products
+msgid "NFC tags of each product"
+msgstr "Tarjetas NFC de cada producto"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.data_field,label:phyllobit_ai_assistant_events.data_bills_read__ref
+msgid "Number of the bill"
+msgstr "Número de la factura"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.guide,description:phyllobit_ai_assistant_events.guide_nfc_bulk
+msgid "One tag for the whole pile: each scan asks how many."
+msgstr "Una tarjeta para todo el montón: cada escaneo pregunta cuántas."
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.guide.step,text:phyllobit_ai_assistant_events.guide_bill_reader__bill
+msgid "Open one to see it beside its PDF."
+msgstr "Abre una para verla junto a su PDF."
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.guide.step,text:phyllobit_ai_assistant_events.guide_nfc_scan__picking
+msgid "Open the delivery you are preparing."
+msgstr "Abre la entrega que estás preparando."
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.guide,name:phyllobit_ai_assistant_events.guide_nfc_scan
+msgid "Prepare a delivery with NFC"
+msgstr "Preparar una entrega con NFC"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.guide.step,text:phyllobit_ai_assistant_events.guide_nfc_scan__scan
+msgid "Press **Scan NFC**. On the phone it is at the bottom."
+msgstr "Pulsa **Escanear NFC**. En el móvil está abajo."
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.guide.step,text:phyllobit_ai_assistant_events.guide_nfc_write__write
+msgid "Press **Write NFC tag** and hold the tag to the back of the phone. It needs Chrome on Android."
+msgstr "Pulsa **Grabar tarjeta NFC** y acerca la pegatina a la parte de atrás del móvil. Hace falta Chrome en Android."
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.data_field,label:phyllobit_ai_assistant_events.data_nfc_tags__product_id
+#: model:phyllobit.ai.data_field,label:phyllobit_ai_assistant_events.data_nfc_scans__product_id
+msgid "Product"
+msgstr "Producto"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.data_field,label:phyllobit_ai_assistant_events.data_nfc_scans__quantity
+msgid "Quantity"
+msgstr "Cantidad"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.guide,keywords:phyllobit_ai_assistant_events.guide_bill_reader
+msgid "read a bill\nupload a vendor bill\nscan an invoice\nbill reader\nenter a vendor bill from its pdf"
+msgstr "leer una factura\nsubir una factura de proveedor\nescanear una factura\nlector de facturas\nmeter una factura de proveedor desde su pdf"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.query,name:phyllobit_ai_assistant_events.query_bills_to_review
+msgid "Read bills to review"
+msgstr "Facturas leídas por revisar"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.data_field,label:phyllobit_ai_assistant_events.data_bills_read__create_date
+msgid "Read on"
+msgstr "Leída el"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.guide,name:phyllobit_ai_assistant_events.guide_bill_reader
+msgid "Read vendor bills in PDF"
+msgstr "Leer facturas de proveedor en PDF"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.data_field,label:phyllobit_ai_assistant_events.data_bills_read__ai_reader_state
+msgid "Result of the reading"
+msgstr "Resultado de la lectura"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.guide,keywords:phyllobit_ai_assistant_events.guide_nfc_scan
+msgid "scan nfc\nprepare a delivery\ncheck the equipment\nscan the tags\ncount the chairs"
+msgstr "escanear nfc\npreparar una entrega\ncomprobar el material\nescanear las tarjetas\ncontar las sillas"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.data_field,label:phyllobit_ai_assistant_events.data_nfc_scans__user_id
+msgid "Scanned by"
+msgstr "Escaneado por"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.data_field,label:phyllobit_ai_assistant_events.data_nfc_scans__create_date
+msgid "Scanned on"
+msgstr "Escaneado el"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.data_model,keywords:phyllobit_ai_assistant_events.data_nfc_scans
+msgid "scans\nwhat was scanned\nscanned equipment"
+msgstr "escaneos\nqué se ha escaneado\nmaterial escaneado"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.data_field,label:phyllobit_ai_assistant_events.data_nfc_tags__serial
+msgid "Serial number"
+msgstr "Número de serie"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.data_field,label:phyllobit_ai_assistant_events.data_bills_read__state
+msgid "Status"
+msgstr "Estado"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.data_model,keywords:phyllobit_ai_assistant_events.data_nfc_tags
+msgid "tags\nstickers\nchips"
+msgstr "tarjetas\npegatinas\nchips"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.data_model,criterion:phyllobit_ai_assistant_events.data_nfc_tags
+msgid "Tags in use, without the retired ones"
+msgstr "Tarjetas en uso, sin las dadas de baja"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.guide,description:phyllobit_ai_assistant_events.guide_nfc_write
+msgid "The tag says the reference of its product."
+msgstr "La tarjeta dice la referencia de su producto."
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.guide.step,text:phyllobit_ai_assistant_events.guide_nfc_scan__none
+msgid "There are no pending deliveries. They appear when a sales order is confirmed."
+msgstr "No hay entregas pendientes. Aparecen al confirmar un pedido de venta."
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.data_field,label:phyllobit_ai_assistant_events.data_bills_read__amount_total
+msgid "Total with taxes"
+msgstr "Total con impuestos"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.data_field,label:phyllobit_ai_assistant_events.data_nfc_scans__picking_id
+msgid "Transfer"
+msgstr "Albarán"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.guide.step,text:phyllobit_ai_assistant_events.guide_nfc_bulk__bulk
+msgid "Turn on **Count in bulk**."
+msgstr "Activa **Contar a granel**."
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.data_field,label:phyllobit_ai_assistant_events.data_bills_read__partner_id
+msgid "Vendor"
+msgstr "Proveedor"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.data_model,criterion:phyllobit_ai_assistant_events.data_bills_read
+msgid "Vendor bills and credit notes read from their PDF"
+msgstr "Facturas y rectificativas de proveedor leídas desde su PDF"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.data_model,name:phyllobit_ai_assistant_events.data_bills_read
+msgid "Vendor bills read with AI"
+msgstr "Facturas de proveedor leídas con IA"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.query,keywords:phyllobit_ai_assistant_events.query_nfc_scans_week
+msgid "what has been scanned\nscans of the week"
+msgstr "qué se ha escaneado\nescaneos de la semana"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.data_field,label:phyllobit_ai_assistant_events.data_nfc_tags__text
+msgid "What it says"
+msgstr "Lo que dice"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.data_field,label:phyllobit_ai_assistant_events.data_bills_read__ai_reader_note
+msgid "Why it has to be reviewed"
+msgstr "Por qué hay que revisarla"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.guide.step,text:phyllobit_ai_assistant_events.guide_nfc_scan__finish
+msgid "With everything counted, press **Validate**; with a part, **Finish**."
+msgstr "Con todo contado, pulsa **Validar**; con una parte, **Terminar**."
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.guide,keywords:phyllobit_ai_assistant_events.guide_nfc_write
+msgid "write a tag\nnew nfc tag\nrecord a tag\nput a sticker\ntag a product"
+msgstr "grabar una tarjeta\nnueva tarjeta nfc\nregistrar una tarjeta\nponer una pegatina\netiquetar un producto"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.guide,name:phyllobit_ai_assistant_events.guide_nfc_write
+msgid "Write the NFC tag of a product"
+msgstr "Grabar la tarjeta NFC de un producto"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.data_field,label:phyllobit_ai_assistant_events.data_nfc_tags__user_id
+msgid "Written by"
+msgstr "Grabada por"
+
+#. module: phyllobit_ai_assistant_events
+#: model:phyllobit.ai.data_field,label:phyllobit_ai_assistant_events.data_nfc_tags__written_on
+msgid "Written on"
+msgstr "Grabada el"

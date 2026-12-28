@@ -1,0 +1,27 @@
+// Where each piece of the frog is in its image (x, y, w, h) and in the
+// square where it sits (left, top, width, height).
+// Written by scripts/build_frog_sprite.py.
+$frog-pieces: (
+    "air": (left: -9.73%, top: 11.081%, width: 119.459%, height: 78.919%, x: 0%, y: 0%, w: 108.597%, h: 433.904%, turn: 50% 50%),
+    "up": (left: 5.946%, top: 37.027%, width: 91.892%, height: 60.811%, x: 0%, y: 28.791%, w: 141.176%, h: 563.111%, turn: 50% 50%),
+    "sit": (left: 1.622%, top: 37.838%, width: 96.486%, height: 60%, x: 0%, y: 51.005%, w: 134.454%, h: 570.721%, turn: 50% 50%),
+    "ponder": (left: 17.027%, top: 1.351%, width: 62.432%, height: 49.73%, x: 0%, y: 70.452%, w: 207.792%, h: 688.587%, turn: 50% 50%),
+    "face": (left: 18.108%, top: 1.892%, width: 63.784%, height: 46.216%, x: 97.951%, y: 69.617%, w: 203.39%, h: 740.936%, turn: 50% 50%),
+    "wave": (left: -8.378%, top: 17.297%, width: 44.324%, height: 39.189%, x: 0%, y: 85.116%, w: 292.683%, h: 873.793%, turn: 93.75% 78.793%),
+    "chin": (left: 21.081%, top: 38.378%, width: 29.189%, height: 32.432%, x: 46.237%, y: 83.261%, w: 444.444%, h: 1055.833%, turn: 21.759% 81.25%),
+    "thumb": (left: 0.27%, top: 27.297%, width: 35.676%, height: 31.892%, x: 82.759%, y: 83.116%, w: 363.636%, h: 1073.729%, turn: 92.235% 69.703%),
+    "open": (left: -9.73%, top: 33.784%, width: 45.676%, height: 26.757%, x: 0%, y: 94.863%, w: 284.024%, h: 1279.798%, turn: 93.935% 58.838%),
+    "wide": (left: 23.784%, top: 25.676%, width: 52.162%, height: 20.27%, x: 61.672%, y: 92.953%, w: 248.705%, h: 1689.333%, turn: 50% 50%),
+    "lid": (left: 23.243%, top: 5.676%, width: 15.676%, height: 17.838%, x: 89.573%, y: 92.256%, w: 827.586%, h: 1919.697%, turn: 50% 50%),
+    "iris": (left: 26.216%, top: 8.649%, width: 13.243%, height: 14.054%, x: 0%, y: 100%, w: 979.592%, h: 2436.538%, turn: 50% 50%),
+    "badge": (left: 52.703%, top: 50.541%, width: 12.162%, height: 12.703%, x: 13.103%, y: 99.59%, w: 1066.667%, h: 2695.745%, turn: 50% 50%),
+    "half": (left: 33.514%, top: 30%, width: 32.973%, height: 5.405%, x: 30.726%, y: 97.434%, w: 393.443%, h: 6335%, turn: 50% 50%),
+);
+
+// The inside of each eyeball, and the iris in it.
+$frog-eyes: (
+    "face_a": (left: 23.547%, top: 6.149%, width: 14.932%, height: 16.892%, iris-left: 17.647%, iris-top: 14.8%, iris-width: 88.688%, iris-height: 83.2%),
+    "face_b": (left: 61.385%, top: 6.149%, width: 14.932%, height: 16.892%, iris-left: -5.882%, iris-top: 14.8%, iris-width: 88.688%, iris-height: 83.2%),
+    "ponder_a": (left: 20.068%, top: 12.331%, width: 12.973%, height: 16.554%, iris-left: 17.176%, iris-top: 10.463%, iris-width: 89.606%, iris-height: 83.156%),
+    "ponder_b": (left: 54.932%, top: 5.743%, width: 15.541%, height: 16.824%, iris-left: -3.536%, iris-top: 13.882%, iris-width: 86.638%, iris-height: 82.677%),
+);

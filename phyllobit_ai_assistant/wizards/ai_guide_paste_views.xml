@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="guide_paste_view_form" model="ir.ui.view">
+        <field name="name">phyllobit.ai.guide.paste.form</field>
+        <field name="model">phyllobit.ai.guide.paste</field>
+        <field name="arch" type="xml">
+            <form>
+                <p invisible="guide_id">
+                    Copy the text from the JSON tab of a guide, here or in another database, and paste it. It is added as a draft.
+                </p>
+                <p invisible="not guide_id">
+                    The guide you paste replaces this one, with all its steps. Its code does not change.
+                </p>
+                <group invisible="not guide_id">
+                    <field name="guide_id" options="{'no_open': True}" />
+                </group>
+                <field
+                    name="definition"
+                    class="o_pai_code"
+                    widget="code"
+                    options="{'mode': 'javascript'}"
+                    nolabel="1"
+                />
+                <footer>
+                    <button
+                        name="action_paste"
+                        string="Paste the Guide"
+                        type="object"
+                        class="btn-primary"
+                        data-hotkey="q"
+                    />
+                    <button string="Discard" special="cancel" data-hotkey="x" />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_guide_paste" model="ir.actions.act_window">
+        <field name="name">Paste a Guide</field>
+        <field name="res_model">phyllobit.ai.guide.paste</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

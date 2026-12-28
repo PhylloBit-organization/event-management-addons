@@ -1,0 +1,25 @@
+// The frog of the top bar.
+
+.o_pai_systray_item {
+    display: flex;
+    align-items: center;
+}
+
+.o_pai_systray {
+    width: 34px;
+    height: 34px;
+    padding: 3px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+
+    &:hover,
+    &:focus-visible {
+        outline: 0;
+        background-color: rgba($pai-accent, 0.2);
+    }
+
+    .o_frog_only_head {
+        height: 100%;
+    }
+}

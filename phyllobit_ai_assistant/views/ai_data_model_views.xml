@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="data_model_view_list" model="ir.ui.view">
+        <field name="name">phyllobit.ai.data_model.list</field>
+        <field name="model">phyllobit.ai.data_model</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="not is_available">
+                <field name="sequence" widget="handle" />
+                <field name="name" />
+                <field name="criterion" />
+                <field name="model_label" optional="hide" />
+                <field name="group_ids" widget="many2many_tags" optional="hide" />
+                <field name="can_count" optional="hide" />
+                <field name="customized" optional="hide" />
+                <field name="is_available" width="90px" />
+            </list>
+        </field>
+    </record>
+
+    <record id="data_model_view_form" model="ir.ui.view">
+        <field name="name">phyllobit.ai.data_model.form</field>
+        <field name="model">phyllobit.ai.data_model</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button
+                        name="action_see_records"
+                        type="object"
+                        string="See the Records"
+                        class="btn-primary"
+                        invisible="not id or not is_available"
+                    />
+                    <button
+                        name="action_restore"
+                        type="object"
+                        string="Restore the Original"
+                        invisible="not customized or not package"
+                        confirm="Your changes here will be lost. Do you want to continue?"
+                    />
+                </header>
+                <sheet>
+                    <widget
+                        name="web_ribbon"
+                        title="Archived"
+                        bg_color="text-bg-danger"
+                        invisible="active"
+                    />
+                    <field name="active" invisible="1" />
+                    <field name="customized" invisible="1" />
+                    <field name="package" invisible="1" />
+                    <field name="is_available" invisible="1" />
+                    <div class="oe_title">
+                        <label for="name" string="What Is It?" />
+                        <h1>
+                            <field name="name" placeholder="e.g. Vendor bills" />
+                        </h1>
+                    </div>
+                    <group>
+                        <field
+                            name="criterion"
+                            placeholder="e.g. Vendor bills, excluding cancelled ones"
+                        />
+                    </group>
+                    <group>
+                        <group>
+                            <field name="model_name" placeholder="account.move" />
+                            <field name="model_label" invisible="not model_label" />
+                            <field
+                                name="domain"
+                                widget="domain"
+                                options="{'model': 'model_name', 'in_dialog': True}"
+                                invisible="not is_available"
+                            />
+                            <field
+                                name="date_field"
+                                widget="DynamicModelFieldSelectorChar"
+                                options="{'model': 'model_name', 'follow_relations': False, 'only_searchable': True}"
+                                invisible="not model_label"
+                            />
+                            <field name="context" groups="base.group_no_one" />
+                        </group>
+                        <group>
+                            <field
+                                name="menu"
+                                placeholder="account.menu_action_move_in_invoice_type"
+                            />
+                            <field name="can_count" />
+                            <field name="group_ids" widget="many2many_tags" />
+                            <field
+                                name="code"
+                                groups="base.group_no_one"
+                                required="id"
+                                placeholder="vendor_bills"
+                            />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Fields" name="fields">
+                            <field name="field_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle" />
+                                    <field name="name" width="170px" />
+                                    <field name="label" width="210px" />
+                                    <field name="domain" />
+                                    <field
+                                        name="can_filter"
+                                        width="80px"
+                                        readonly="domain"
+                                    />
+                                    <field
+                                        name="can_group"
+                                        width="80px"
+                                        readonly="domain"
+                                    />
+                                    <field
+                                        name="can_measure"
+                                        width="80px"
+                                        readonly="domain"
+                                    />
+                                    <field
+                                        name="can_show"
+                                        width="80px"
+                                        readonly="domain"
+                                    />
+                                    <field name="is_opposite" optional="hide" />
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Other Names" name="keywords">
+                            <field
+                                name="keywords"
+                                nolabel="1"
+                                placeholder="One name per line, as users call it"
+                            />
+                        </page>
+                        <page string="Quick Questions" name="queries">
+                            <field name="query_ids" readonly="1">
+                                <list>
+                                    <field name="name" />
+                                    <field name="answer_type" />
+                                    <field name="period_label" />
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="data_model_view_search" model="ir.ui.view">
+        <field name="name">phyllobit.ai.data_model.search</field>
+        <field name="model">phyllobit.ai.data_model</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', '|', ('name', 'ilike', self), ('criterion', 'ilike', self), ('keywords', 'ilike', self)]" />
+                <field name="model_name" />
+                <filter
+                    name="inactive"
+                    string="Archived"
+                    domain="[('active', '=', False)]"
+                />
+            </search>
+        </field>
+    </record>
+
+    <record id="action_data_model" model="ir.actions.act_window">
+        <field name="name">Data</field>
+        <field name="res_model">phyllobit.ai.data_model</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Choose what the assistant can be asked about</p>
+            <p>What is not here cannot be asked. Each user only gets the records they can already see.</p>
+        </field>
+    </record>
+</odoo>

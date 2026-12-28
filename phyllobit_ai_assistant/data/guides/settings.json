@@ -1,0 +1,88 @@
+[
+  {
+    "code": "user_create",
+    "name": "Give access to a new user",
+    "description": "Their email, what they can do and the invitation to log in.",
+    "keywords": [
+      "new user",
+      "create a user",
+      "give access",
+      "permissions of a user",
+      "reset a password",
+      "a colleague cannot log in"
+    ],
+    "sequence": 10,
+    "groups": [
+      "base.group_erp_manager"
+    ],
+    "start": {
+      "menu": "base.menu_action_res_users"
+    },
+    "models": [
+      "res.users"
+    ],
+    "steps": [
+      {
+        "id": "open",
+        "type": "navigate",
+        "menu": "base.menu_action_res_users"
+      },
+      {
+        "id": "new",
+        "type": "point",
+        "text": "Press **New**.",
+        "target": [
+          ".o_list_button_add",
+          ".o-kanban-button-new",
+          ".o_form_button_create"
+        ],
+        "wait": "appear",
+        "wait_for": ".o_form_view .o_form_status_indicator_new_record",
+        "auto_allowed": true,
+        "open": [
+          ".o_cp_switch_buttons .o_switch_view.o_list:not(.active)",
+          ".o-dropdown--menu .o-dropdown-item:has(> .oi-view-list)",
+          ".o_cp_switch_buttons .dropdown-toggle:not(.show)"
+        ]
+      },
+      {
+        "id": "name",
+        "type": "point",
+        "text": "Type the name.",
+        "target": ".o_field_widget[name='name'] input",
+        "wait": "value"
+      },
+      {
+        "id": "login",
+        "type": "point",
+        "text": "And their email: they log in with it.",
+        "target": ".o_field_widget[name='login'] input",
+        "wait": "value"
+      },
+      {
+        "id": "rights",
+        "type": "point",
+        "text": "What can they do in each app? Leave blank what they don't need.",
+        "target": [
+          ".o_form_view .o_notebook_headers",
+          ".o_form_view .o_notebook"
+        ],
+        "wait": "next"
+      },
+      {
+        "id": "save",
+        "type": "point",
+        "text": "Save it. The invitation to choose a password is **emailed** at that moment.",
+        "target": ".o_form_button_save",
+        "wait": "disappear",
+        "wait_for": ".o_form_status_indicator_new_record",
+        "user_only": true
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! If someone leaves, archive the user instead of deleting it."
+      }
+    ]
+  }
+]

@@ -1,0 +1,111 @@
+[
+  {
+    "code": "purchase_request_create",
+    "name": "Request a purchase",
+    "description": "Say what you need and when; purchasing does the rest.",
+    "keywords": [
+      "purchase request",
+      "I need material",
+      "ask for a purchase",
+      "request for approval"
+    ],
+    "sequence": 10,
+    "start": {
+      "menu": "purchase_request.menu_purchase_request_act"
+    },
+    "models": [
+      "purchase.request"
+    ],
+    "steps": [
+      {
+        "id": "open",
+        "type": "navigate",
+        "menu": "purchase_request.menu_purchase_request_act"
+      },
+      {
+        "id": "new",
+        "type": "point",
+        "text": "Press **New**.",
+        "target": [
+          ".o_list_button_add",
+          ".o-kanban-button-new",
+          ".o_form_button_create"
+        ],
+        "wait": "appear",
+        "wait_for": ".o_form_view .o_form_status_indicator_new_record",
+        "auto_allowed": true,
+        "open": [
+          ".o_cp_switch_buttons .o_switch_view.o_list:not(.active)",
+          ".o-dropdown--menu .o-dropdown-item:has(> .oi-view-list)",
+          ".o_cp_switch_buttons .dropdown-toggle:not(.show)"
+        ]
+      },
+      {
+        "id": "reason",
+        "type": "point",
+        "text": "What is it for? It helps whoever has to approve it.",
+        "target": ".o_field_widget[name='description'] textarea",
+        "wait": "value",
+        "optional": true
+      },
+      {
+        "id": "add",
+        "type": "point",
+        "text": "Add a line for each thing you need.",
+        "target": [
+          ".o_field_widget[name='line_ids'] .o_field_x2many_list_row_add a",
+          ".o_field_widget[name='line_ids'] .o_x2m_control_panel .o_cp_buttons button:not([name])"
+        ],
+        "wait": "appear",
+        "wait_for": [
+          ".o_field_widget[name='line_ids'] .o_selected_row",
+          ".modal .o_form_view"
+        ],
+        "auto_allowed": true
+      },
+      {
+        "id": "product",
+        "type": "point",
+        "text": "Type the product and choose it.",
+        "target": [
+          ".o_field_widget[name='line_ids'] .o_selected_row .o_field_widget[name='product_id'] input",
+          ".modal .o_field_widget[name='product_id'] input"
+        ],
+        "wait": "value"
+      },
+      {
+        "id": "quantity",
+        "type": "point",
+        "text": "How many?",
+        "target": [
+          ".o_field_widget[name='line_ids'] .o_selected_row .o_field_widget[name='product_qty'] input",
+          ".modal .o_field_widget[name='product_qty'] input"
+        ],
+        "wait": "value"
+      },
+      {
+        "id": "date",
+        "type": "point",
+        "text": "And when you need it by.",
+        "target": [
+          ".o_field_widget[name='line_ids'] .o_selected_row .o_field_widget[name='date_required'] input",
+          ".modal .o_field_widget[name='date_required'] input"
+        ],
+        "wait": "next",
+        "optional": true
+      },
+      {
+        "id": "ask",
+        "type": "point",
+        "text": "When it's complete, request its approval.",
+        "target": "button[name='button_to_approve']",
+        "user_only": true
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! This record will show when it's approved, and its order."
+      }
+    ]
+  }
+]

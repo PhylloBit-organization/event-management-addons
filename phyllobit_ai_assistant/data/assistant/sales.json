@@ -1,0 +1,456 @@
+{
+  "data": [
+    {
+      "code": "opportunities",
+      "name": "Opportunities",
+      "criterion": "Open and won opportunities; lost ones only when asked for",
+      "keywords": [
+        "leads",
+        "deals",
+        "crm",
+        "pipeline"
+      ],
+      "sequence": 10,
+      "model": "crm.lead",
+      "domain": [
+        [
+          "type",
+          "=",
+          "opportunity"
+        ]
+      ],
+      "date": "create_date",
+      "menu": "crm.menu_crm_opportunities",
+      "fields": [
+        {
+          "name": "name",
+          "label": "Title",
+          "uses": "filter show"
+        },
+        {
+          "name": "partner_id",
+          "label": "Customer",
+          "uses": "filter group show"
+        },
+        {
+          "name": "stage_id",
+          "label": "Stage",
+          "uses": "filter group show"
+        },
+        {
+          "name": "open",
+          "label": "Open",
+          "domain": "[('active', '=', True), ('stage_id.is_won', '=', False)]"
+        },
+        {
+          "name": "won",
+          "label": "Already won",
+          "domain": "[('stage_id.is_won', '=', True)]"
+        },
+        {
+          "name": "lost",
+          "label": "Already lost",
+          "domain": "[('active', '=', False), ('probability', '=', 0)]"
+        },
+        {
+          "name": "user_id",
+          "label": "Salesperson",
+          "uses": "filter group show"
+        },
+        {
+          "name": "team_id",
+          "label": "Sales team",
+          "uses": "filter group"
+        },
+        {
+          "name": "create_date",
+          "label": "Created on",
+          "uses": "filter group show"
+        },
+        {
+          "name": "date_deadline",
+          "label": "Expected closing",
+          "uses": "filter group show"
+        },
+        {
+          "name": "date_closed",
+          "label": "Closed on",
+          "uses": "filter group"
+        },
+        {
+          "name": "expected_revenue",
+          "label": "Expected revenue",
+          "uses": "filter measure show"
+        },
+        {
+          "name": "probability",
+          "label": "Probability",
+          "uses": "filter"
+        },
+        {
+          "name": "tag_ids",
+          "label": "Tags",
+          "uses": "filter group"
+        },
+        {
+          "name": "lost_reason_id",
+          "label": "Lost reason",
+          "uses": "filter group"
+        },
+        {
+          "name": "company_id",
+          "label": "Company",
+          "uses": "filter group"
+        }
+      ]
+    },
+    {
+      "code": "sales_orders",
+      "name": "Quotations and sales orders",
+      "criterion": "Quotations and sales orders, excluding cancelled ones",
+      "keywords": [
+        "quotes",
+        "sales",
+        "customer orders"
+      ],
+      "sequence": 20,
+      "model": "sale.order",
+      "domain": [
+        [
+          "state",
+          "!=",
+          "cancel"
+        ]
+      ],
+      "date": "date_order",
+      "menu": "sale.menu_sale_order",
+      "fields": [
+        {
+          "name": "name",
+          "label": "Number",
+          "uses": "filter show"
+        },
+        {
+          "name": "partner_id",
+          "label": "Customer",
+          "uses": "filter group show"
+        },
+        {
+          "name": "user_id",
+          "label": "Salesperson",
+          "uses": "filter group show"
+        },
+        {
+          "name": "state",
+          "label": "Status",
+          "uses": "filter group show"
+        },
+        {
+          "name": "invoice_status",
+          "label": "Invoicing",
+          "uses": "filter group"
+        },
+        {
+          "name": "date_order",
+          "label": "Order date",
+          "uses": "filter group show"
+        },
+        {
+          "name": "amount_untaxed",
+          "label": "Amount without VAT",
+          "uses": "filter measure show"
+        },
+        {
+          "name": "amount_total",
+          "label": "Total with VAT",
+          "uses": "filter measure show"
+        },
+        {
+          "name": "company_id",
+          "label": "Company",
+          "uses": "filter group"
+        }
+      ]
+    },
+    {
+      "code": "contacts",
+      "name": "Contacts",
+      "criterion": "Active contacts",
+      "keywords": [
+        "customers",
+        "vendors",
+        "address book"
+      ],
+      "sequence": 30,
+      "model": "res.partner",
+      "date": "create_date",
+      "menu": "contacts.res_partner_menu_contacts",
+      "fields": [
+        {
+          "name": "is_company",
+          "label": "Is a company",
+          "uses": "filter group"
+        },
+        {
+          "name": "phone",
+          "label": "Phone",
+          "uses": "show"
+        },
+        {
+          "name": "mobile",
+          "label": "Mobile",
+          "uses": "show"
+        },
+        {
+          "name": "email",
+          "label": "Email",
+          "uses": "filter show"
+        },
+        {
+          "name": "vat",
+          "label": "Tax ID",
+          "uses": "filter show"
+        },
+        {
+          "name": "street",
+          "label": "Street",
+          "uses": "show"
+        },
+        {
+          "name": "city",
+          "label": "City",
+          "uses": "filter group show"
+        },
+        {
+          "name": "state_id",
+          "label": "Province",
+          "uses": "filter group show"
+        },
+        {
+          "name": "country_id",
+          "label": "Country",
+          "uses": "filter group"
+        },
+        {
+          "name": "category_id",
+          "label": "Tags",
+          "uses": "filter group"
+        },
+        {
+          "name": "is_customer",
+          "label": "Customers",
+          "domain": "[('customer_rank', '>', 0)]"
+        },
+        {
+          "name": "is_vendor",
+          "label": "Vendors",
+          "domain": "[('supplier_rank', '>', 0)]"
+        },
+        {
+          "name": "create_date",
+          "label": "Created on",
+          "uses": "filter"
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "code": "opportunities_stage",
+      "name": "Open opportunities",
+      "keywords": [
+        "opportunities by stage",
+        "how many opportunities are there",
+        "state of the pipeline"
+      ],
+      "data": "opportunities",
+      "sequence": 10,
+      "group_by": "stage_id",
+      "filters": [
+        {
+          "field": "open",
+          "operator": "is"
+        }
+      ],
+      "limit": 15
+    },
+    {
+      "code": "opportunities_mine",
+      "name": "My open opportunities",
+      "keywords": [
+        "my opportunities",
+        "how many opportunities do I have"
+      ],
+      "data": "opportunities",
+      "sequence": 20,
+      "show": [
+        "stage_id",
+        "partner_id"
+      ],
+      "filters": [
+        {
+          "field": "user_id",
+          "operator": "is",
+          "value": "me"
+        },
+        {
+          "field": "open",
+          "operator": "is"
+        }
+      ],
+      "limit": 8
+    },
+    {
+      "code": "opportunities_won",
+      "name": "Opportunities won this year",
+      "keywords": [
+        "won opportunities",
+        "how much have we won this year"
+      ],
+      "data": "opportunities",
+      "sequence": 25,
+      "group_by": "user_id",
+      "period": "this_year",
+      "date_field": "date_closed",
+      "filters": [
+        {
+          "field": "won",
+          "operator": "is"
+        }
+      ],
+      "limit": 12
+    },
+    {
+      "code": "sales_orders_month",
+      "name": "Orders confirmed this month",
+      "keywords": [
+        "sales of this month",
+        "confirmed orders of the month"
+      ],
+      "data": "sales_orders",
+      "sequence": 30,
+      "operation": "sum",
+      "measure": "amount_untaxed",
+      "period": "this_month",
+      "filters": [
+        {
+          "field": "state",
+          "operator": "is",
+          "value": "sale"
+        }
+      ]
+    },
+    {
+      "code": "sales_orders_to_invoice",
+      "name": "Confirmed orders still to be invoiced",
+      "keywords": [
+        "orders to invoice",
+        "what is still to be invoiced"
+      ],
+      "data": "sales_orders",
+      "sequence": 35,
+      "operation": "sum",
+      "measure": "amount_untaxed",
+      "group_by": "partner_id",
+      "filters": [
+        {
+          "field": "state",
+          "operator": "is",
+          "value": "sale"
+        },
+        {
+          "field": "invoice_status",
+          "operator": "is",
+          "value": "to invoice"
+        }
+      ],
+      "limit": 8
+    },
+    {
+      "code": "contacts_month",
+      "name": "Contacts created this month",
+      "keywords": [
+        "new contacts",
+        "new customers this month"
+      ],
+      "data": "contacts",
+      "sequence": 40,
+      "period": "this_month"
+    },
+    {
+      "code": "customers_total",
+      "name": "Number of customers",
+      "keywords": [
+        "how many customers are there",
+        "how many customers do we have"
+      ],
+      "data": "contacts",
+      "sequence": 50,
+      "filters": [
+        {
+          "field": "is_customer",
+          "operator": "is"
+        }
+      ]
+    },
+    {
+      "code": "vendors_total",
+      "name": "Number of vendors",
+      "keywords": [
+        "how many vendors are there",
+        "how many suppliers do we have"
+      ],
+      "data": "contacts",
+      "sequence": 60,
+      "filters": [
+        {
+          "field": "is_vendor",
+          "operator": "is"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "¿Cuántas oportunidades abiertas hay en cada etapa?",
+      "tool": "count_records",
+      "values": {
+        "dataset": "opportunities",
+        "group_by": "stage_id"
+      }
+    },
+    {
+      "question": "¿Cuántas oportunidades hemos perdido este año?",
+      "tool": "count_records",
+      "values": {
+        "dataset": "opportunities",
+        "filters": [
+          {
+            "field": "lost",
+            "operator": "is"
+          }
+        ],
+        "period": "this_year"
+      }
+    },
+    {
+      "question": "¿Cuántas oportunidades se han creado esta semana?",
+      "tool": "count_records",
+      "values": {
+        "dataset": "opportunities",
+        "period": "this_week"
+      }
+    },
+    {
+      "question": "¿Cuál es el teléfono de Suministros Norte?",
+      "tool": "search_records",
+      "values": {
+        "dataset": "contacts",
+        "fields": [
+          "phone",
+          "mobile"
+        ]
+      }
+    }
+  ]
+}

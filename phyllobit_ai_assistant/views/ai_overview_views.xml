@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!-- Drawn by static/src/overview, with what phyllobit.ai.overview reads. -->
+    <record id="action_overview" model="ir.actions.client">
+        <field name="name">Overview</field>
+        <field name="tag">phyllobit_ai_assistant.overview</field>
+        <field name="path">assistant</field>
+    </record>
+</odoo>

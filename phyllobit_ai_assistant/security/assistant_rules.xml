@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="guide_rule_user" model="ir.rule">
+        <field name="name">Assistant guides: users, the published ones of their groups</field>
+        <field name="model_id" ref="model_phyllobit_ai_guide" />
+        <field
+            name="domain_force"
+        >[('state', '=', 'published'), '|', ('group_ids', '=', False), ('group_ids', 'in', user.groups_id.ids)]</field>
+        <field name="groups" eval="[Command.link(ref('group_user'))]" />
+    </record>
+    <record id="guide_rule_manager" model="ir.rule">
+        <field name="name">Assistant guides: administrators, all</field>
+        <field name="model_id" ref="model_phyllobit_ai_guide" />
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[Command.link(ref('group_manager'))]" />
+    </record>
+    <record id="guide_step_rule_user" model="ir.rule">
+        <field name="name">Assistant guides: users, the steps of their guides</field>
+        <field name="model_id" ref="model_phyllobit_ai_guide_step" />
+        <field
+            name="domain_force"
+        >[('guide_id.state', '=', 'published'), '|', ('guide_id.group_ids', '=', False), ('guide_id.group_ids', 'in', user.groups_id.ids)]</field>
+        <field name="groups" eval="[Command.link(ref('group_user'))]" />
+    </record>
+    <record id="guide_step_rule_manager" model="ir.rule">
+        <field name="name">Assistant guides: administrators, all the steps</field>
+        <field name="model_id" ref="model_phyllobit_ai_guide_step" />
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[Command.link(ref('group_manager'))]" />
+    </record>
+    <record id="guide_run_rule_user" model="ir.rule">
+        <field name="name">Assistant usage: users, only their own</field>
+        <field name="model_id" ref="model_phyllobit_ai_guide_run" />
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="groups" eval="[Command.link(ref('group_user'))]" />
+    </record>
+    <record id="guide_run_rule_manager" model="ir.rule">
+        <field name="name">Assistant usage: administrators, everybody's</field>
+        <field name="model_id" ref="model_phyllobit_ai_guide_run" />
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[Command.link(ref('group_manager'))]" />
+    </record>
+    <record id="guide_run_rule_company" model="ir.rule">
+        <field name="name">Assistant usage: multi-company</field>
+        <field name="model_id" ref="model_phyllobit_ai_guide_run" />
+        <field
+            name="domain_force"
+        >['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="log_rule_user" model="ir.rule">
+        <field name="name">Assistant questions: users, only their own</field>
+        <field name="model_id" ref="model_phyllobit_ai_log" />
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="groups" eval="[Command.link(ref('group_user'))]" />
+    </record>
+    <record id="log_rule_manager" model="ir.rule">
+        <field name="name">Assistant questions: administrators, everybody's</field>
+        <field name="model_id" ref="model_phyllobit_ai_log" />
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[Command.link(ref('group_manager'))]" />
+    </record>
+    <record id="log_rule_company" model="ir.rule">
+        <field name="name">Assistant questions: multi-company</field>
+        <field name="model_id" ref="model_phyllobit_ai_log" />
+        <field
+            name="domain_force"
+        >['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="knowledge_rule_user" model="ir.rule">
+        <field name="name">Assistant articles: users, the ones of their groups</field>
+        <field name="model_id" ref="model_phyllobit_ai_knowledge" />
+        <field
+            name="domain_force"
+        >['|', ('group_ids', '=', False), ('group_ids', 'in', user.groups_id.ids)]</field>
+        <field name="groups" eval="[Command.link(ref('group_user'))]" />
+    </record>
+    <record id="knowledge_rule_manager" model="ir.rule">
+        <field name="name">Assistant articles: administrators, all</field>
+        <field name="model_id" ref="model_phyllobit_ai_knowledge" />
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[Command.link(ref('group_manager'))]" />
+    </record>
+</odoo>

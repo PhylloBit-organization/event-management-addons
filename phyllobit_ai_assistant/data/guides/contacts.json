@@ -1,0 +1,103 @@
+[
+  {
+    "code": "contact_create",
+    "name": "Create a contact",
+    "description": "A customer, a vendor or a person, with everything you need to invoice.",
+    "keywords": [
+      "new contact",
+      "add a customer",
+      "new client",
+      "new vendor",
+      "create a supplier",
+      "add a subcontractor",
+      "save the phone of a vendor"
+    ],
+    "sequence": 10,
+    "start": {
+      "menu": "contacts.menu_contacts"
+    },
+    "models": [
+      "res.partner"
+    ],
+    "steps": [
+      {
+        "id": "open",
+        "type": "navigate",
+        "menu": "contacts.menu_contacts"
+      },
+      {
+        "id": "exists",
+        "type": "point",
+        "text": "First look for it: it may be there already.",
+        "target": ".o_searchview_input",
+        "wait": "next",
+        "open": ".o_control_panel button:has(> .fa-search):not(.active)"
+      },
+      {
+        "id": "new",
+        "type": "point",
+        "text": "Press **New**.",
+        "target": [
+          ".o_list_button_add",
+          ".o-kanban-button-new",
+          ".o_form_button_create"
+        ],
+        "wait": "appear",
+        "wait_for": ".o_form_view .o_form_status_indicator_new_record",
+        "auto_allowed": true,
+        "open": [
+          ".o_cp_switch_buttons .o_switch_view.o_list:not(.active)",
+          ".o-dropdown--menu .o-dropdown-item:has(> .oi-view-list)",
+          ".o_cp_switch_buttons .dropdown-toggle:not(.show)"
+        ]
+      },
+      {
+        "id": "kind",
+        "type": "point",
+        "text": "Is it a person or a company?",
+        "target": ".o_field_widget[name='company_type']",
+        "wait": "next"
+      },
+      {
+        "id": "name",
+        "type": "point",
+        "text": "Type its name.",
+        "target": [
+          ".o_field_widget[name='name'] input",
+          ".o_field_widget[name='name'] textarea"
+        ],
+        "wait": "value"
+      },
+      {
+        "id": "vat",
+        "type": "point",
+        "text": "Its tax number, for the invoices.",
+        "target": ".o_field_widget[name='vat'] input",
+        "wait": "value",
+        "optional": true
+      },
+      {
+        "id": "email",
+        "type": "point",
+        "text": "And its email, so you can send it documents.",
+        "target": ".o_field_widget[name='email'] input",
+        "wait": "value",
+        "optional": true
+      },
+      {
+        "id": "save",
+        "type": "point",
+        "text": "Save the contact.",
+        "target": ".o_form_button_save",
+        "wait": "disappear",
+        "wait_for": ".o_form_status_indicator_new_record",
+        "user_only": true
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! You can now choose it anywhere in Odoo."
+      }
+    ]
+  }
+]

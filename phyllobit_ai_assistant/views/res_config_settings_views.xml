@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.form.phyllobit.ai.assistant</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app
+                    string="Phyllobit AI Assistant"
+                    name="phyllobit_ai_assistant"
+                    groups="phyllobit_ai_assistant.group_manager"
+                >
+                    <block title="Phyllobit" name="phyllobit_ai_frog">
+                        <setting
+                            id="phyllobit_ai_enabled"
+                            string="Assistant"
+                            help="Phyllobit, with its guides and its chat, on every screen."
+                        >
+                            <field name="phyllobit_ai_enabled" />
+                            <div class="mt-2">
+                                <button
+                                    name="action_phyllobit_ai_guides"
+                                    type="object"
+                                    string="Guides"
+                                    icon="oi-arrow-right"
+                                    class="btn-link"
+                                />
+                            </div>
+                        </setting>
+                        <setting
+                            id="phyllobit_ai_everybody"
+                            string="For Every Employee"
+                            help="Untick it to try it with some users first: they are given it in their access rights."
+                            invisible="not phyllobit_ai_enabled"
+                        >
+                            <field name="group_phyllobit_ai_everybody" />
+                        </setting>
+                        <setting
+                            id="phyllobit_ai_retention"
+                            string="Keep the Usage"
+                            help="The guides followed and the questions older than this are deleted. 0: never."
+                            invisible="not phyllobit_ai_enabled"
+                        >
+                            <div class="d-flex align-items-baseline gap-2">
+                                <field
+                                    name="phyllobit_ai_retention_days"
+                                    class="o_light_label w-25"
+                                />
+                                <div>days</div>
+                            </div>
+                        </setting>
+                    </block>
+                    <block
+                        title="Artificial intelligence"
+                        name="phyllobit_ai_ai"
+                        invisible="not phyllobit_ai_enabled"
+                    >
+                        <setting
+                            id="phyllobit_ai_chat"
+                            string="Answer Any Question"
+                            help="The AI understands the question, chooses the guide, opens the screen or writes the answer. It never saves, confirms, sends or deletes anything in Odoo."
+                        >
+                            <field name="phyllobit_ai_chat" />
+                            <div class="mt-3" invisible="not phyllobit_ai_chat">
+                                <div class="d-flex align-items-center gap-2">
+                                    <label
+                                        for="phyllobit_ai_api_key"
+                                        class="o_light_label text-nowrap"
+                                    />
+                                    <field
+                                        name="phyllobit_ai_api_key"
+                                        password="True"
+                                        placeholder="sk-ant-…"
+                                    />
+                                </div>
+                                <div
+                                    class="d-flex align-items-center gap-2"
+                                    invisible="not phyllobit_ai_saved_key"
+                                >
+                                    <label
+                                        for="phyllobit_ai_saved_key"
+                                        class="o_light_label text-nowrap"
+                                    />
+                                    <field name="phyllobit_ai_saved_key" />
+                                    <button
+                                        name="action_phyllobit_ai_remove_key"
+                                        type="object"
+                                        string="Remove"
+                                        class="btn-link p-0"
+                                        confirm="The saved key will be removed. Do you want to continue?"
+                                    />
+                                </div>
+                                <div
+                                    class="text-muted small"
+                                    invisible="phyllobit_ai_api_key or phyllobit_ai_saved_key or not phyllobit_ai_has_shared_key"
+                                >Empty: it uses the key of the bill reader.</div>
+                                <div
+                                    class="text-warning small"
+                                    invisible="phyllobit_ai_api_key or phyllobit_ai_saved_key or phyllobit_ai_has_shared_key"
+                                >Without a key, Phyllobit works with its guides and quick questions. Keys are created in the Anthropic console.</div>
+                                <button
+                                    name="action_phyllobit_ai_test"
+                                    type="object"
+                                    string="Test"
+                                    icon="fa-plug"
+                                    class="btn-link px-0"
+                                />
+                                <div class="small fw-bold mt-2">What goes to the AI</div>
+                                <div
+                                    class="text-muted small"
+                                >The question and the last ones of the conversation; the name, job and company of the user; the names of their menus and of the buttons and fields on the screen; the articles of your manuals that match it; and what Odoo finds to answer it. What is written in a record or in a list is only read when the user asks about it, and fields with passwords, bank accounts or identity documents are never read.</div>
+                            </div>
+                        </setting>
+                        <setting
+                            id="phyllobit_ai_level"
+                            string="Level"
+                            help="The basic level covers day-to-day work. The advanced one uses a larger model for more complex questions, and each question costs about 20 times more."
+                            invisible="not phyllobit_ai_chat"
+                        >
+                            <field name="phyllobit_ai_level" class="o_light_label" />
+                        </setting>
+                        <setting
+                            id="phyllobit_ai_data"
+                            string="Questions About the Data"
+                            help="Odoo works out each figure with the user's own access rights, and the answer always says what was counted."
+                        >
+                            <field name="phyllobit_ai_data" />
+                            <div
+                                class="mt-2 d-flex align-items-baseline gap-2"
+                                invisible="not phyllobit_ai_data"
+                            >
+                                <field name="phyllobit_ai_wide" />
+                                <label for="phyllobit_ai_wide" class="o_light_label" />
+                            </div>
+                            <div class="text-muted small" invisible="not phyllobit_ai_data">
+                                Any record that the user can already open in Odoo. Off: only the data prepared in its list.
+                            </div>
+                        </setting>
+                        <setting
+                            id="phyllobit_ai_fill"
+                            string="Prepare Documents"
+                            help="«Prepare an invoice for…»: Phyllobit opens the form and fills it in, with the user's own access rights. Only the user reviews it and saves it."
+                            invisible="not phyllobit_ai_chat"
+                        >
+                            <field name="phyllobit_ai_fill" />
+                        </setting>
+                        <setting
+                            id="phyllobit_ai_limits"
+                            string="Limits"
+                            help="When a limit is reached, Phyllobit says so and carries on with its guides."
+                            invisible="not phyllobit_ai_chat"
+                        >
+                            <div class="content-group mt-2">
+                                <div class="row">
+                                    <label
+                                        for="phyllobit_ai_daily_quota"
+                                        class="col-8 o_light_label"
+                                    />
+                                    <field name="phyllobit_ai_daily_quota" class="col-4" />
+                                </div>
+                                <div class="row">
+                                    <label
+                                        for="phyllobit_ai_monthly_limit"
+                                        class="col-8 o_light_label"
+                                    />
+                                    <field
+                                        name="phyllobit_ai_monthly_limit"
+                                        class="col-4"
+                                    />
+                                </div>
+                                <div class="row">
+                                    <label
+                                        for="phyllobit_ai_month_cost"
+                                        class="col-8 o_light_label"
+                                    />
+                                    <field name="phyllobit_ai_month_cost" class="col-4" />
+                                </div>
+                            </div>
+                            <button
+                                name="action_phyllobit_ai_questions"
+                                type="object"
+                                string="Questions and their cost"
+                                icon="oi-arrow-right"
+                                class="btn-link px-0"
+                            />
+                        </setting>
+                        <setting
+                            id="phyllobit_ai_threshold"
+                            string="Minimum Confidence"
+                            help="From 0 to 1: with at least this confidence, Phyllobit offers a guide without asking the AI."
+                            groups="base.group_no_one"
+                            invisible="not phyllobit_ai_chat"
+                        >
+                            <field
+                                name="phyllobit_ai_threshold"
+                                class="o_light_label w-25"
+                            />
+                        </setting>
+                        <setting
+                            id="phyllobit_ai_prices"
+                            string="Price List"
+                            help="Dollars per million tokens for each model, in JSON. Used to work out the cost of each question."
+                            groups="base.group_no_one"
+                            invisible="not phyllobit_ai_chat"
+                        >
+                            <field name="phyllobit_ai_prices" />
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">inline</field>
+        <field name="context">{'module': 'phyllobit_ai_assistant', 'bin_size': False}</field>
+    </record>
+</odoo>

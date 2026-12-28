@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="log_view_list" model="ir.ui.view">
+        <field name="name">phyllobit.ai.log.list</field>
+        <field name="model">phyllobit.ai.log</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" decoration-danger="route == 'none'">
+                <header>
+                    <button
+                        name="action_teach"
+                        type="object"
+                        string="Teach Them to Phyllobit"
+                    />
+                </header>
+                <field
+                    name="create_date"
+                    string="Date"
+                    options="{'show_seconds': False}"
+                />
+                <field name="user_id" widget="many2one_avatar_user" />
+                <field name="question" />
+                <field name="answer" optional="show" />
+                <field
+                    name="route"
+                    widget="badge"
+                    width="130px"
+                    decoration-success="route == 'local'"
+                    decoration-info="route == 'ai'"
+                    decoration-danger="route == 'none'"
+                />
+                <field name="guide_id" string="Guide" optional="hide" />
+                <field name="tools" optional="hide" />
+                <field
+                    name="rating"
+                    widget="badge"
+                    decoration-success="rating == 'good'"
+                    decoration-danger="rating == 'bad'"
+                    optional="show"
+                />
+                <field name="comment" optional="hide" />
+                <field
+                    name="cost"
+                    sum="Total"
+                    width="115px"
+                    digits="[16, 5]"
+                    optional="show"
+                    invisible="not cost"
+                />
+                <field name="input_tokens" sum="Total" optional="hide" />
+                <field name="output_tokens" sum="Total" optional="hide" />
+                <field name="cache_read_tokens" sum="Total" optional="hide" />
+                <field name="cache_write_tokens" sum="Total" optional="hide" />
+                <field name="seconds" avg="Average" optional="hide" />
+                <field name="ai_model" optional="hide" />
+                <field name="error" optional="hide" />
+                <field
+                    name="company_id"
+                    groups="base.group_multi_company"
+                    optional="hide"
+                />
+            </list>
+        </field>
+    </record>
+
+    <record id="log_view_form" model="ir.ui.view">
+        <field name="name">phyllobit.ai.log.form</field>
+        <field name="model">phyllobit.ai.log</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0">
+                <header>
+                    <button
+                        name="action_teach"
+                        type="object"
+                        string="Teach It to Phyllobit"
+                        class="btn-primary"
+                        invisible="not guide_id and route != 'none'"
+                    />
+                    <field name="route" widget="statusbar" />
+                </header>
+                <sheet>
+                    <group>
+                        <field name="question" />
+                        <field name="answer" />
+                        <field name="criterion" invisible="not criterion" />
+                        <field name="guide_id" invisible="not guide_id" />
+                        <field name="rating" invisible="not rating" />
+                        <field name="comment" invisible="not comment" />
+                        <field name="error" invisible="not error" />
+                    </group>
+                    <group>
+                        <group string="Who">
+                            <field name="user_id" widget="many2one_avatar_user" />
+                            <field
+                                name="create_date"
+                                string="Date"
+                                options="{'show_seconds': False}"
+                            />
+                            <field name="screen" />
+                            <field name="company_id" groups="base.group_multi_company" />
+                        </group>
+                        <group string="What It Used" invisible="not ai_model">
+                            <field name="tools" />
+                            <field name="ai_model" />
+                            <field name="requests" />
+                            <field name="input_tokens" />
+                            <field name="output_tokens" />
+                            <field name="cache_read_tokens" />
+                            <field name="cache_write_tokens" />
+                            <field name="seconds" />
+                            <field name="cost" />
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="log_view_graph" model="ir.ui.view">
+        <field name="name">phyllobit.ai.log.graph</field>
+        <field name="model">phyllobit.ai.log</field>
+        <field name="arch" type="xml">
+            <graph type="bar">
+                <field name="create_date" interval="week" />
+                <field name="route" />
+            </graph>
+        </field>
+    </record>
+
+    <record id="log_view_pivot" model="ir.ui.view">
+        <field name="name">phyllobit.ai.log.pivot</field>
+        <field name="model">phyllobit.ai.log</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="user_id" type="row" />
+                <field name="route" type="col" />
+                <field name="cost" type="measure" />
+            </pivot>
+        </field>
+    </record>
+
+    <record id="log_view_search" model="ir.ui.view">
+        <field name="name">phyllobit.ai.log.search</field>
+        <field name="model">phyllobit.ai.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="question" />
+                <field name="answer" />
+                <field name="user_id" />
+                <filter
+                    name="without_answer"
+                    string="Without an Answer"
+                    domain="[('route', '=', 'none')]"
+                />
+                <filter
+                    name="to_learn"
+                    string="The AI Found a Guide"
+                    domain="[('route', '=', 'ai'), ('guide_id', '!=', False)]"
+                    help="Teach them to Phyllobit: next time it will answer them without the AI."
+                />
+                <filter
+                    name="bad"
+                    string="Not Useful"
+                    domain="[('rating', '=', 'bad')]"
+                />
+                <separator />
+                <filter name="ai" string="With the AI" domain="[('route', '=', 'ai')]" />
+                <separator />
+                <filter name="date" string="Date" date="create_date" />
+                <group>
+                    <filter
+                        name="group_route"
+                        string="Answered"
+                        context="{'group_by': 'route'}"
+                    />
+                    <filter
+                        name="group_user"
+                        string="User"
+                        context="{'group_by': 'user_id'}"
+                    />
+                    <filter
+                        name="group_month"
+                        string="Month"
+                        context="{'group_by': 'create_date:month'}"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_log" model="ir.actions.act_window">
+        <field name="name">Questions</field>
+        <field name="res_model">phyllobit.ai.log</field>
+        <field name="view_mode">list,form,graph,pivot</field>
+        <field name="path">assistant-questions</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nobody has asked anything yet</p>
+            <p>Here you will see what users ask, what it costs and what they cannot find.</p>
+        </field>
+    </record>
+</odoo>

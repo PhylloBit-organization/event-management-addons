@@ -1,0 +1,246 @@
+{
+  "data": [
+    {
+      "code": "vehicles",
+      "name": "Vehicles",
+      "criterion": "Active vehicles",
+      "keywords": [
+        "cars",
+        "vans",
+        "fleet"
+      ],
+      "sequence": 10,
+      "model": "fleet.vehicle",
+      "date": "acquisition_date",
+      "menu": "fleet.fleet_vehicle_menu",
+      "groups": [
+        "fleet.fleet_group_user"
+      ],
+      "fields": [
+        {
+          "name": "license_plate",
+          "label": "Licence plate",
+          "uses": "filter show"
+        },
+        {
+          "name": "model_id",
+          "label": "Model",
+          "uses": "filter group show"
+        },
+        {
+          "name": "brand_id",
+          "label": "Brand",
+          "uses": "filter group"
+        },
+        {
+          "name": "driver_id",
+          "label": "Driver",
+          "uses": "filter group show"
+        },
+        {
+          "name": "state_id",
+          "label": "Status",
+          "uses": "filter group show"
+        },
+        {
+          "name": "fuel_type",
+          "label": "Fuel",
+          "uses": "filter group"
+        },
+        {
+          "name": "odometer",
+          "label": "Odometer",
+          "uses": "show"
+        },
+        {
+          "name": "acquisition_date",
+          "label": "Registered on",
+          "uses": "filter group show"
+        },
+        {
+          "name": "company_id",
+          "label": "Company",
+          "uses": "filter group"
+        }
+      ]
+    },
+    {
+      "code": "vehicle_services",
+      "name": "Vehicle services",
+      "criterion": "Vehicle services, excluding cancelled ones",
+      "keywords": [
+        "repairs",
+        "garage",
+        "cost of the vehicles"
+      ],
+      "sequence": 20,
+      "model": "fleet.vehicle.log.services",
+      "domain": [
+        [
+          "state",
+          "!=",
+          "cancelled"
+        ]
+      ],
+      "date": "date",
+      "menu": "fleet.fleet_vehicle_log_services_menu",
+      "groups": [
+        "fleet.fleet_group_user"
+      ],
+      "fields": [
+        {
+          "name": "vehicle_id",
+          "label": "Vehicle",
+          "uses": "filter group show"
+        },
+        {
+          "name": "service_type_id",
+          "label": "Kind of service",
+          "uses": "filter group show"
+        },
+        {
+          "name": "vendor_id",
+          "label": "Garage",
+          "uses": "filter group show"
+        },
+        {
+          "name": "state",
+          "label": "Status",
+          "uses": "filter group show"
+        },
+        {
+          "name": "date",
+          "label": "Date",
+          "uses": "filter group show"
+        },
+        {
+          "name": "amount",
+          "label": "Cost",
+          "uses": "filter measure show"
+        },
+        {
+          "name": "company_id",
+          "label": "Company",
+          "uses": "filter group"
+        }
+      ]
+    },
+    {
+      "code": "maintenance",
+      "name": "Maintenance requests",
+      "criterion": "Maintenance requests that are not archived",
+      "keywords": [
+        "breakdowns",
+        "equipment"
+      ],
+      "sequence": 30,
+      "model": "maintenance.request",
+      "domain": [
+        [
+          "archive",
+          "=",
+          false
+        ]
+      ],
+      "date": "request_date",
+      "menu": "maintenance.menu_m_request_form",
+      "fields": [
+        {
+          "name": "name",
+          "label": "Title",
+          "uses": "filter show"
+        },
+        {
+          "name": "equipment_id",
+          "label": "Equipment",
+          "uses": "filter group show"
+        },
+        {
+          "name": "maintenance_type",
+          "label": "Corrective or preventive",
+          "uses": "filter group"
+        },
+        {
+          "name": "stage_id",
+          "label": "Stage",
+          "uses": "filter group show"
+        },
+        {
+          "name": "user_id",
+          "label": "Technician",
+          "uses": "filter group"
+        },
+        {
+          "name": "request_date",
+          "label": "Request date",
+          "uses": "filter group show"
+        },
+        {
+          "name": "schedule_date",
+          "label": "Scheduled for",
+          "uses": "filter group show"
+        },
+        {
+          "name": "open",
+          "label": "Not finished",
+          "domain": "[('stage_id.done', '=', False)]"
+        },
+        {
+          "name": "company_id",
+          "label": "Company",
+          "uses": "filter group"
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "code": "vehicle_cost_year",
+      "name": "Spend on vehicles this year",
+      "keywords": [
+        "cost of the vehicles",
+        "most expensive vehicle"
+      ],
+      "data": "vehicle_services",
+      "sequence": 10,
+      "operation": "sum",
+      "measure": "amount",
+      "group_by": "vehicle_id",
+      "period": "this_year",
+      "limit": 10
+    },
+    {
+      "code": "maintenance_open",
+      "name": "Maintenance requests not finished",
+      "keywords": [
+        "open maintenance requests",
+        "pending repairs"
+      ],
+      "data": "maintenance",
+      "sequence": 20,
+      "show": [
+        "equipment_id",
+        "request_date"
+      ],
+      "filters": [
+        {
+          "field": "open",
+          "operator": "is"
+        }
+      ],
+      "limit": 8
+    }
+  ],
+  "questions": [
+    {
+      "question": "¿Qué vehículo nos ha costado más este año?",
+      "tool": "top_records",
+      "values": {
+        "dataset": "vehicle_services",
+        "group_by": "vehicle_id",
+        "measure": "amount",
+        "period": "this_year"
+      }
+    }
+  ]
+}

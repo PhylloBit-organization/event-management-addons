@@ -1,0 +1,712 @@
+// The frog: which pieces are seen in each mood and how they move. Only transforms and
+// opacity move, so the browser does it without the page, even while Odoo loads a view.
+// Where each piece is comes from frog_pieces.scss.
+
+/*rtl:begin:ignore*/
+
+@mixin frog-image($piece) {
+    background-image: url("/phyllobit_ai_assistant/static/img/frog.webp");
+    background-repeat: no-repeat;
+    background-position: map-get($piece, "x") map-get($piece, "y");
+    background-size: map-get($piece, "w") map-get($piece, "h");
+}
+
+@mixin frog-place($box) {
+    top: map-get($box, "top");
+    left: map-get($box, "left");
+    width: map-get($box, "width");
+    height: map-get($box, "height");
+}
+
+.o_frog {
+    // Where it looks, from the pointer: -1 to 1 on the screen.
+    --frog-look-x: 0;
+    --frog-look-y: 0;
+    // -1 when it is mirrored: its eyes and its badge are not.
+    --frog-side: 1;
+    // Where its eyes are, in the drawing.
+    --frog-eye-x: calc(var(--frog-look-x) * var(--frog-side));
+    --frog-eye-y: var(--frog-look-y);
+
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+
+    span,
+    i,
+    .o_frog_question {
+        position: absolute;
+        display: block;
+    }
+}
+
+.o_frog_flip,
+.o_frog_all,
+.o_frog_trunk,
+.o_frog_head {
+    inset: 0;
+}
+
+@each $name, $piece in $frog-pieces {
+    @if $name != "iris" and $name != "lid" {
+        .o_frog_#{$name} {
+            @include frog-place($piece);
+            @include frog-image($piece);
+
+            transform-origin: map-get($piece, "turn");
+        }
+    }
+}
+
+.o_frog_eye {
+    overflow: hidden;
+    border-radius: 50%;
+}
+
+@each $name, $eye in $frog-eyes {
+    .o_frog_eye_#{$name} {
+        @include frog-place($eye);
+
+        .o_frog_iris {
+            top: map-get($eye, "iris-top");
+            left: map-get($eye, "iris-left");
+            width: map-get($eye, "iris-width");
+            height: map-get($eye, "iris-height");
+        }
+    }
+}
+
+.o_frog_iris {
+    @include frog-image(map-get($frog-pieces, "iris"));
+
+    transform: translate(calc(var(--frog-eye-x) * 15%), calc(var(--frog-eye-y) * 12%));
+    transition: transform 180ms ease-out;
+}
+
+.o_frog_lid {
+    @include frog-image(map-get($frog-pieces, "lid"));
+
+    inset: 0;
+    transform: translateY(-104%);
+}
+
+.o_frog_all,
+.o_frog_trunk {
+    transform-origin: 50% 97%;
+}
+
+.o_frog_head {
+    transform-origin: 50% 46%;
+}
+
+.o_frog_shadow {
+    right: 6%;
+    bottom: -2%;
+    left: 6%;
+    height: 11%;
+    background: radial-gradient(closest-side, rgba($pai-navy, 0.26), rgba($pai-navy, 0));
+}
+
+.o_frog_question {
+    top: -10%;
+    right: -2%;
+    width: 24%;
+    height: 34%;
+    overflow: visible;
+    fill: none;
+    stroke: $pai-accent;
+    stroke-width: 4.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.o_frog_question_edge {
+    stroke: $pai-ink;
+    stroke-width: 8.4;
+}
+
+.o_frog_right {
+    --frog-side: -1;
+
+    .o_frog_flip {
+        transform: scaleX(-1);
+    }
+
+    .o_frog_badge {
+        scale: -1 1;
+    }
+
+    .o_frog_question {
+        right: auto;
+        left: -2%;
+    }
+}
+
+// Only its head, still, for the small places: the box around it gives the size.
+.o_frog_only_head {
+    position: relative;
+    display: block;
+    overflow: hidden;
+
+    .o_frog {
+        position: absolute;
+        top: 11%;
+        left: -28%;
+        width: 156%;
+        height: 156%;
+    }
+
+    .o_frog_trunk,
+    .o_frog_shadow {
+        display: none;
+    }
+
+    .o_frog * {
+        animation: none;
+    }
+}
+
+// ------------------------------------------------------------ what each mood shows
+
+.o_frog_up,
+.o_frog_air,
+.o_frog_arm,
+.o_frog_half,
+.o_frog_wide,
+.o_frog_head_tilted,
+.o_frog_question {
+    .o_frog & {
+        display: none;
+    }
+}
+
+.o_frog_hello,
+.o_frog_pointing,
+.o_frog_talking,
+.o_frog_thinking,
+.o_frog_confused,
+.o_frog_celebrating {
+    .o_frog_sit {
+        display: none;
+    }
+
+    .o_frog_up {
+        display: block;
+    }
+
+    .o_frog_badge {
+        translate: -5.3% 1.6%;
+    }
+}
+
+.o_frog_hello .o_frog_wave,
+.o_frog_pointing .o_frog_open,
+.o_frog_talking .o_frog_open,
+.o_frog_celebrating .o_frog_thumb,
+.o_frog_thinking .o_frog_chin,
+.o_frog_confused .o_frog_chin,
+.o_frog_hello .o_frog_wide,
+.o_frog_jumping .o_frog_wide,
+.o_frog_celebrating .o_frog_wide,
+.o_frog_confused .o_frog_question {
+    display: block;
+}
+
+.o_frog_pointing,
+.o_frog_talking {
+    .o_frog_half,
+    .o_frog_wide {
+        display: block;
+        opacity: 0;
+    }
+}
+
+.o_frog_thinking,
+.o_frog_confused {
+    .o_frog_head_front {
+        display: none;
+    }
+
+    .o_frog_head_tilted {
+        display: block;
+    }
+}
+
+// ------------------------------------------------------------------- how it moves
+
+// The start of every mood, and of every step: it settles down.
+$frog-starts: "hello" "pointing" "talking" "thinking" "confused" "idle" "sleeping";
+
+@mixin frog-settle {
+    0% {
+        transform: scale(1.05, 0.93);
+    }
+
+    55% {
+        transform: scale(0.985, 1.02);
+    }
+
+    100% {
+        transform: none;
+    }
+}
+
+@each $mood in $frog-starts {
+    @keyframes o-frog-settle-#{$mood} {
+        @include frog-settle;
+    }
+
+    @keyframes o-frog-settle-#{$mood}-odd {
+        @include frog-settle;
+    }
+
+    .o_frog_#{$mood} .o_frog_all {
+        animation: o-frog-settle-#{$mood} 320ms ease-out;
+    }
+
+    .o_frog_#{$mood}.o_frog_odd .o_frog_all {
+        animation-name: o-frog-settle-#{$mood}-odd;
+    }
+}
+
+// It is alive: it breathes, blinks and sometimes tilts its head.
+.o_frog_trunk {
+    animation: o-frog-breathe 3.8s ease-in-out infinite;
+}
+
+.o_frog_head {
+    animation: o-frog-rise 3.8s ease-in-out infinite;
+}
+
+.o_frog_lid {
+    animation: o-frog-blink 9.5s linear infinite;
+}
+
+.o_frog_idle .o_frog_head {
+    animation: o-frog-rise 3.8s ease-in-out infinite, o-frog-curious 17s ease-in-out infinite;
+}
+
+.o_frog_sleeping {
+    .o_frog_trunk {
+        animation-duration: 5.6s;
+    }
+
+    .o_frog_head {
+        animation: o-frog-doze 5.6s ease-in-out infinite;
+    }
+
+    .o_frog_lid {
+        animation: none;
+        transform: none;
+    }
+}
+
+.o_frog_hello {
+    .o_frog_wave {
+        animation: o-frog-wave 2s ease-in-out backwards;
+    }
+
+    .o_frog_head {
+        rotate: 3deg;
+    }
+}
+
+// In the air, after the impulse on the ground
+.o_frog_jumping {
+    .o_frog_air {
+        display: block;
+        animation: o-frog-show 110ms step-end backwards;
+    }
+
+    .o_frog_sit {
+        opacity: 0;
+        animation: o-frog-hide 110ms step-end;
+    }
+
+    .o_frog_badge {
+        translate: 7.5% -13%;
+    }
+
+    .o_frog_shadow {
+        opacity: 0;
+        transition: opacity 120ms ease-out 80ms;
+    }
+
+    .o_frog_trunk,
+    .o_frog_head {
+        animation: none;
+    }
+}
+
+.o_frog_pointing {
+    --frog-eye-x: -1;
+    --frog-eye-y: var(--frog-aim, 0);
+
+    .o_frog_open {
+        rotate: var(--frog-arm, 0deg);
+        animation: o-frog-reach 340ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards,
+            o-frog-here 760ms ease-in-out 420ms 3;
+    }
+
+    .o_frog_head {
+        rotate: -3deg;
+    }
+}
+
+.o_frog_talking .o_frog_open {
+    animation: o-frog-reach 340ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards,
+        o-frog-gesture 1040ms ease-in-out 340ms calc(var(--frog-talk, 4) / 2);
+}
+
+@each $suffix in "", "-odd" {
+    @keyframes o-frog-half#{$suffix} {
+        0%,
+        50%,
+        100% {
+            opacity: 1;
+        }
+
+        25%,
+        75% {
+            opacity: 0;
+        }
+    }
+
+    @keyframes o-frog-wide#{$suffix} {
+        0%,
+        50%,
+        100% {
+            opacity: 0;
+        }
+
+        25% {
+            opacity: 1;
+        }
+    }
+}
+
+.o_frog_pointing,
+.o_frog_talking {
+    .o_frog_half {
+        animation: o-frog-half 520ms step-end var(--frog-talk, 4);
+    }
+
+    .o_frog_wide {
+        animation: o-frog-wide 520ms step-end var(--frog-talk, 4);
+    }
+
+    &.o_frog_odd {
+        .o_frog_half {
+            animation-name: o-frog-half-odd;
+        }
+
+        .o_frog_wide {
+            animation-name: o-frog-wide-odd;
+        }
+    }
+}
+
+.o_frog_thinking,
+.o_frog_confused {
+    --frog-eye-x: 0.7;
+    --frog-eye-y: -1;
+
+    .o_frog_head_tilted {
+        transform-origin: 49% 49%;
+        animation: o-frog-sway 3.4s ease-in-out infinite alternate;
+    }
+
+    .o_frog_chin {
+        animation: o-frog-tap 1.7s ease-in-out infinite;
+    }
+}
+
+.o_frog_confused {
+    --frog-eye-x: -0.6;
+    --frog-eye-y: 0.5;
+
+    .o_frog_question {
+        animation: o-frog-ask 420ms cubic-bezier(0.3, 1.6, 0.5, 1) backwards,
+            o-frog-float 2.6s ease-in-out 420ms infinite;
+    }
+}
+
+// A jump with both arms, and it lands with its thumb up.
+.o_frog_celebrating {
+    .o_frog_all {
+        animation: o-frog-hop 1150ms ease-out;
+    }
+
+    .o_frog_shadow {
+        animation: o-frog-hop-shadow 1150ms ease-out;
+    }
+
+    .o_frog_air {
+        display: block;
+        visibility: hidden;
+        animation: o-frog-hop-in 1150ms step-end;
+    }
+
+    .o_frog_up,
+    .o_frog_thumb {
+        animation: o-frog-hop-out 1150ms step-end;
+    }
+
+    .o_frog_thumb {
+        animation: o-frog-hop-out 1150ms step-end,
+            o-frog-reach 320ms cubic-bezier(0.3, 1.5, 0.5, 1) 660ms backwards;
+    }
+
+    .o_frog_head {
+        rotate: 4deg;
+    }
+}
+
+@keyframes o-frog-breathe {
+    50% {
+        transform: scale(1.012, 1.02);
+    }
+}
+
+@keyframes o-frog-rise {
+    50% {
+        transform: translateY(-1.1%);
+    }
+}
+
+@keyframes o-frog-curious {
+    0%,
+    24%,
+    34%,
+    66%,
+    76%,
+    100% {
+        rotate: 0deg;
+    }
+
+    27%,
+    31% {
+        rotate: -4deg;
+    }
+
+    69%,
+    73% {
+        rotate: 4deg;
+    }
+}
+
+@keyframes o-frog-doze {
+    0%,
+    100% {
+        transform: translateY(1.6%) rotate(3deg);
+    }
+
+    50% {
+        transform: translateY(0) rotate(2deg);
+    }
+}
+
+@keyframes o-frog-blink {
+    0%,
+    30%,
+    32.6%,
+    71%,
+    73.4%,
+    74.6%,
+    77%,
+    100% {
+        transform: translateY(-104%);
+    }
+
+    31%,
+    31.6%,
+    72%,
+    72.4%,
+    75.6%,
+    76% {
+        transform: none;
+    }
+}
+
+@keyframes o-frog-wave {
+    0% {
+        transform: rotate(-62deg);
+    }
+
+    15% {
+        transform: rotate(8deg);
+    }
+
+    28%,
+    56% {
+        transform: rotate(-13deg);
+    }
+
+    42%,
+    70% {
+        transform: rotate(10deg);
+    }
+
+    84% {
+        transform: rotate(-6deg);
+    }
+
+    100% {
+        transform: none;
+    }
+}
+
+@keyframes o-frog-show {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes o-frog-hide {
+    from {
+        opacity: 1;
+    }
+}
+
+@keyframes o-frog-reach {
+    from {
+        transform: rotate(-58deg);
+    }
+}
+
+@keyframes o-frog-here {
+    50% {
+        transform: translate(-5%, 0) rotate(-3deg);
+    }
+}
+
+@keyframes o-frog-gesture {
+    50% {
+        transform: rotate(-9deg);
+    }
+}
+
+@keyframes o-frog-sway {
+    from {
+        transform: rotate(-2deg);
+    }
+
+    to {
+        transform: rotate(2.4deg) translateY(-0.6%);
+    }
+}
+
+@keyframes o-frog-tap {
+    0%,
+    40%,
+    100% {
+        transform: none;
+    }
+
+    20% {
+        transform: rotate(-3.5deg);
+    }
+}
+
+@keyframes o-frog-ask {
+    from {
+        opacity: 0;
+        transform: translateY(40%) scale(0.4);
+    }
+}
+
+@keyframes o-frog-float {
+    50% {
+        transform: translateY(-6%) rotate(5deg);
+    }
+}
+
+@keyframes o-frog-hop {
+    0% {
+        transform: none;
+    }
+
+    10% {
+        transform: scale(1.12, 0.82);
+    }
+
+    16% {
+        transform: translateY(-3%) scale(0.94, 1.1);
+    }
+
+    34% {
+        transform: translateY(-30%);
+    }
+
+    54% {
+        transform: translateY(-2%) scale(0.96, 1.06);
+    }
+
+    60% {
+        transform: scale(1.13, 0.82);
+    }
+
+    72% {
+        transform: scale(0.98, 1.03);
+    }
+
+    82%,
+    100% {
+        transform: none;
+    }
+}
+
+@keyframes o-frog-hop-shadow {
+    0%,
+    10%,
+    58%,
+    100% {
+        opacity: 1;
+        transform: none;
+    }
+
+    34% {
+        opacity: 0.45;
+        transform: scaleX(0.6);
+    }
+}
+
+@keyframes o-frog-hop-in {
+    0% {
+        visibility: hidden;
+    }
+
+    14% {
+        visibility: visible;
+    }
+
+    57%,
+    100% {
+        visibility: hidden;
+    }
+}
+
+@keyframes o-frog-hop-out {
+    0% {
+        visibility: visible;
+    }
+
+    14% {
+        visibility: hidden;
+    }
+
+    57%,
+    100% {
+        visibility: visible;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .o_frog * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/*rtl:end:ignore*/

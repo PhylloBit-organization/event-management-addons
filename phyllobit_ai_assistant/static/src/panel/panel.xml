@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+    <t t-name="phyllobit_ai_assistant.Panel">
+        <section class="o_pai_panel" t-ref="root" role="dialog" aria-label="Phyllobit AI Assistant"
+                 t-on-keydown="onKeydown">
+            <header class="o_pai_panel_head">
+                <t t-if="talk.open">
+                    <button type="button" class="o_pai_icon o_pai_back" title="Back" aria-label="Back"
+                            t-on-click="goHome">
+                        <i class="fa fa-arrow-left" role="img" aria-hidden="true"/>
+                    </button>
+                    <h2>Phyllobit</h2>
+                    <button type="button" class="o_pai_icon" title="Start again"
+                            aria-label="Start again" t-on-click="() => this.chat.clear()">
+                        <i class="fa fa-pencil-square-o" role="img" aria-hidden="true"/>
+                    </button>
+                </t>
+                <t t-else="">
+                    <h2>What do you want to do?</h2>
+                    <button type="button" class="o_pai_icon"
+                            t-att-class="{ o_pai_icon_on: state.quiet }"
+                            t-att-aria-pressed="state.quiet ? 'true' : 'false'"
+                            title="Do not disturb: Phyllobit won't greet you or suggest anything"
+                            aria-label="Do not disturb"
+                            t-on-click="() => this.assistant.setQuiet(!state.quiet)">
+                        <i class="fa" role="img" aria-hidden="true"
+                           t-att-class="state.quiet ? 'fa-bell-slash' : 'fa-bell-o'"/>
+                    </button>
+                    <button type="button" class="o_pai_icon"
+                            t-att-class="{ o_pai_icon_on: state.sounds }"
+                            t-att-aria-pressed="state.sounds ? 'true' : 'false'"
+                            title="Sounds" aria-label="Sounds"
+                            t-on-click="() => this.assistant.setSounds(!state.sounds)">
+                        <i class="fa fa-fw" role="img" aria-hidden="true"
+                           t-att-class="state.sounds ? 'fa-volume-up' : 'fa-volume-off'"/>
+                    </button>
+                    <button type="button" class="o_pai_icon"
+                            t-att-class="{ o_pai_icon_on: state.inSystray }"
+                            t-att-aria-pressed="state.inSystray ? 'true' : 'false'"
+                            title="Move Phyllobit to the top bar" aria-label="Move Phyllobit to the top bar"
+                            t-on-click="() => this.assistant.setInSystray(!state.inSystray)">
+                        <i class="fa fa-thumb-tack" role="img" aria-hidden="true"/>
+                    </button>
+                </t>
+                <button type="button" class="o_pai_icon" title="Close" aria-label="Close"
+                        t-on-click="() => this.assistant.close()">
+                    <i class="fa fa-times" role="img" aria-hidden="true"/>
+                </button>
+            </header>
+
+            <div class="o_pai_panel_body" t-ref="body">
+                <Conversation t-if="talk.open"/>
+                <p t-elif="state.failed" class="o_pai_empty">
+                    The guides couldn't be loaded. Close the panel and try again.
+                </p>
+                <p t-elif="!state.ready" class="o_pai_empty">Loading the guides…</p>
+                <t t-elif="isWriting" t-call="phyllobit_ai_assistant.PanelSearch"/>
+                <t t-else="" t-call="phyllobit_ai_assistant.PanelHome"/>
+            </div>
+
+            <form class="o_pai_ask" t-on-submit.prevent="send">
+                <ul t-if="talk.open and isWriting and hints.length" class="o_pai_hints">
+                    <li t-foreach="hints" t-as="hint" t-key="hint.code">
+                        <button type="button" class="o_pai_row" t-on-click="() => this.use(hint)">
+                            <i class="fa" t-att-class="iconOf(hint)" role="img" aria-hidden="true"/>
+                            <span class="o_pai_guide_text">
+                                <span t-out="hint.name"/>
+                                <small t-if="hint.where" t-out="hint.where"/>
+                            </span>
+                        </button>
+                    </li>
+                </ul>
+                <textarea class="o_pai_input" t-ref="input" rows="1" maxlength="4000"
+                          placeholder="Type it in your own words"
+                          aria-label="What do you want to do?"
+                          t-on-input="onInput" t-on-keydown="onInputKeydown"/>
+                <button t-if="talk.waiting" type="submit" class="o_pai_send" title="Stop"
+                        aria-label="Stop">
+                    <i class="fa fa-stop" role="img" aria-hidden="true"/>
+                </button>
+                <button t-else="" type="submit" class="o_pai_send" title="Send" aria-label="Send"
+                        t-att-disabled="!isWriting">
+                    <i class="fa fa-arrow-up" role="img" aria-hidden="true"/>
+                </button>
+                <small t-if="talk.open" class="o_pai_warning">
+                    Phyllobit can make mistakes. The figures come from Odoo.
+                </small>
+            </form>
+        </section>
+    </t>
+
+    <!-- While the user writes: what the frog knows without asking anybody. -->
+    <t t-name="phyllobit_ai_assistant.PanelSearch">
+        <t t-set="results" t-value="found"/>
+        <t t-foreach="results" t-as="block" t-key="block.kind">
+            <h3 t-if="block.title" t-out="block.title"/>
+            <ul class="o_pai_guides">
+                <t t-foreach="block.items" t-as="result" t-key="result.code">
+                    <li t-if="block.kind === 'figures'">
+                        <button type="button" class="o_pai_row" t-on-click="() => this.use(result)">
+                            <i class="fa fa-bar-chart" role="img" aria-hidden="true"/>
+                            <span t-out="result.name"/>
+                        </button>
+                    </li>
+                    <GuideItem t-else="" guide="result" open="isChosen(result, 'search')"
+                               onToggle="() => this.choose(result, 'search')"
+                               onPlay="(mode) => this.assistant.play(result.code, mode)"/>
+                </t>
+            </ul>
+        </t>
+        <p t-if="!results.length and !isTalk" class="o_pai_empty">
+            Nothing matches those words, but you can ask me.
+        </p>
+        <button type="button" class="o_pai_row o_pai_row_ask" t-on-click="send">
+            <i class="fa fa-commenting-o" role="img" aria-hidden="true"/>
+            <span>Ask Phyllobit</span>
+            <kbd aria-hidden="true">Enter Key</kbd>
+        </button>
+    </t>
+
+    <t t-name="phyllobit_ai_assistant.PanelHome">
+        <button t-if="lastQuestion" type="button" class="o_pai_row o_pai_row_back"
+                t-on-click="() => { talk.open = true; }">
+            <i class="fa fa-comments-o" role="img" aria-hidden="true"/>
+            <span class="text-truncate" t-out="lastQuestion"/>
+            <i class="fa fa-angle-right" role="img" aria-hidden="true"/>
+        </button>
+        <div class="o_pai_here">
+            <button type="button" class="o_pai_tour" t-on-click="showScreen">
+                <span>Show me this screen</span>
+                <i class="fa fa-long-arrow-right" role="img" aria-hidden="true"/>
+            </button>
+            <ul t-if="chips.length" class="o_pai_guides">
+                <GuideItem t-foreach="chips" t-as="chip" t-key="chip.code"
+                           guide="chip" open="isChosen(chip, 'here')"
+                           onToggle="() => this.choose(chip, 'here')"
+                           onPlay="(mode) => this.assistant.play(chip.code, mode)"/>
+            </ul>
+        </div>
+        <div t-if="tiles.length" class="o_pai_tiles">
+            <button t-foreach="tiles" t-as="tile" t-key="tile.code" type="button" class="o_pai_tile"
+                    t-on-click="() => this.chat.figure(tile.code)">
+                <span class="o_pai_tile_name" t-out="tile.name"/>
+                <strong t-if="tile.text" t-out="tile.text"/>
+                <span t-else="" class="o_pai_tile_wait"/>
+            </button>
+        </div>
+        <t t-if="recents.length">
+            <h3>Used Recently</h3>
+            <ul class="o_pai_guides">
+                <GuideItem t-foreach="recents" t-as="old" t-key="old.code"
+                           guide="old" open="isChosen(old, 'recent')"
+                           onToggle="() => this.choose(old, 'recent')"
+                           onPlay="(mode) => this.assistant.play(old.code, mode)"/>
+            </ul>
+        </t>
+        <div class="o_pai_title">
+            <h3>All guides</h3>
+            <button t-if="assistant.isManager" type="button" class="o_pai_btn_text"
+                    title="Do a task once and its steps become a guide"
+                    t-on-click="() => this.assistant.record()">
+                <i class="fa fa-circle" role="img" aria-hidden="true"/> Record a guide
+            </button>
+        </div>
+        <div t-foreach="groups" t-as="group" t-key="group.xmlid" class="o_pai_group">
+            <button type="button" class="o_pai_group_head"
+                    t-att-aria-expanded="isOpen(group) ? 'true' : 'false'"
+                    t-on-click="() => this.toggleGroup(group)">
+                <img t-if="group.icon" class="o_pai_group_icon" t-att-src="group.icon" alt=""/>
+                <span t-else="" class="o_pai_group_icon o_frog_only_head"><Frog mood="'idle'"/></span>
+                <span class="o_pai_group_name" t-out="group.name"/>
+                <span class="o_pai_group_count" t-out="group.guides.length"/>
+                <i class="fa fa-angle-right" role="img" aria-hidden="true"/>
+            </button>
+            <ul t-if="isOpen(group)" class="o_pai_guides">
+                <GuideItem t-foreach="group.guides" t-as="member" t-key="member.code"
+                           guide="member" open="isChosen(member, 'all')"
+                           onToggle="() => this.choose(member, 'all')"
+                           onPlay="(mode) => this.assistant.play(member.code, mode)"/>
+            </ul>
+        </div>
+    </t>
+
+    <t t-name="phyllobit_ai_assistant.GuideItem">
+        <li class="o_pai_guide"
+            t-att-class="{ o_pai_guide_open: props.open, o_pai_guide_alone: props.isAlone }">
+            <p t-if="props.isAlone" class="o_pai_guide_text">
+                <span t-out="props.guide.name"/>
+                <small t-if="isPlace" t-out="path"/>
+            </p>
+            <button t-else="" type="button" class="o_pai_guide_name"
+                    t-att-aria-expanded="props.open ? 'true' : 'false'"
+                    t-on-click="() => isTour ? props.onPlay('teach') : props.onToggle()">
+                <span class="o_pai_guide_text">
+                    <span t-out="props.guide.name"/>
+                    <small t-if="isPlace" t-out="path"/>
+                </span>
+                <i class="fa fa-angle-right" role="img" aria-hidden="true"/>
+            </button>
+            <div t-if="props.open" class="o_pai_guide_more">
+                <p t-if="props.guide.description" t-out="props.guide.description"/>
+                <div t-if="isPlace" class="o_pai_guide_modes">
+                    <button type="button" class="o_pai_btn o_pai_btn_main"
+                            t-on-click="() => props.onPlay('teach')">Show me the way</button>
+                    <button type="button" class="o_pai_btn"
+                            t-on-click="() => props.onPlay('take')">Take me there</button>
+                </div>
+                <div t-elif="isTour" class="o_pai_guide_modes">
+                    <button type="button" class="o_pai_btn o_pai_btn_main"
+                            t-on-click="() => props.onPlay('teach')">Show me</button>
+                </div>
+                <div t-else="" class="o_pai_guide_modes">
+                    <button type="button" class="o_pai_btn o_pai_btn_main"
+                            title="Step by step, from the menu"
+                            t-on-click="() => props.onPlay('teach')">Teach me</button>
+                    <button t-if="props.guide.start.menu" type="button" class="o_pai_btn"
+                            title="Straight to the screen, and I'll explain the form"
+                            t-on-click="() => props.onPlay('take')">Take me there</button>
+                </div>
+            </div>
+        </li>
+    </t>
+
+</templates>

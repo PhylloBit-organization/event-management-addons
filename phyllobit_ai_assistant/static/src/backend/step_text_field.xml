@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="phyllobit_ai_assistant.StepTextField">
+        <t t-if="props.readonly">
+            <t t-foreach="pieces" t-as="piece" t-key="piece_index">
+                <b t-if="piece.strong" t-esc="piece.text" />
+                <t t-else="" t-esc="piece.text" />
+            </t>
+            <span t-if="!pieces.length and place" class="text-muted">
+                <i class="oi oi-arrow-right me-2" />
+                <t t-esc="place" />
+            </span>
+        </t>
+        <t t-else="" t-call="web.TextField" />
+    </t>
+</templates>

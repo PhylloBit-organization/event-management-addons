@@ -1,0 +1,51 @@
+[
+  {
+    "code": "dashboard_read",
+    "name": "Read the dashboards",
+    "description": "The company's figures at a glance, always up to date.",
+    "keywords": [
+      "dashboard",
+      "figures",
+      "charts",
+      "how are we doing",
+      "reports"
+    ],
+    "sequence": 20,
+    "modules": [
+      "spreadsheet_dashboard"
+    ],
+    "start": {
+      "menu": "spreadsheet_dashboard.spreadsheet_dashboard_menu_root"
+    },
+    "steps": [
+      {
+        "id": "open",
+        "type": "navigate",
+        "menu": "spreadsheet_dashboard.spreadsheet_dashboard_menu_root"
+      },
+      {
+        "id": "list",
+        "type": "point",
+        "text": "Choose the dashboard here.",
+        "target": [
+          ".o_dashboard_tabs",
+          ".o_spreadsheet_dashboard_search_panel",
+          ".o_dashboard_tabs_mobile"
+        ],
+        "wait": "next"
+      },
+      {
+        "id": "filters",
+        "type": "point",
+        "text": "At the top you can change what you see: the dates, the company…",
+        "target": ".o_control_panel",
+        "wait": "next"
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! Press a figure to open its details, if it has any."
+      }
+    ]
+  }
+]

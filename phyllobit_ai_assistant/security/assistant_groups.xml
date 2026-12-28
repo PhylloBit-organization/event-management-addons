@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="module_category_assistant" model="ir.module.category">
+        <field name="name">Phyllobit AI Assistant</field>
+        <field name="description">The assistant that guides the users in Odoo.</field>
+        <field name="sequence" eval="90" />
+    </record>
+    <record id="group_user" model="res.groups">
+        <field name="name">User</field>
+        <field name="category_id" ref="module_category_assistant" />
+        <field name="comment">Uses the frog, its guides and its chat.</field>
+    </record>
+    <record id="group_manager" model="res.groups">
+        <field name="name">Administrator</field>
+        <field name="category_id" ref="module_category_assistant" />
+        <field name="implied_ids" eval="[Command.link(ref('group_user'))]" />
+        <field name="users" eval="[Command.link(ref('base.user_root')), Command.link(ref('base.user_admin'))]" />
+        <field
+            name="comment"
+        >Edits the guides and the knowledge, and sees the use and the cost of everybody.</field>
+    </record>
+    <data noupdate="1">
+        <!-- Every internal user has the frog. Settings can turn it off, to try it
+             first with some users. -->
+        <record id="base.group_user" model="res.groups">
+            <field name="implied_ids" eval="[Command.link(ref('group_user'))]" />
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,121 @@
+// The frog writing a guide down. It uses the variables and the buttons of assistant.scss.
+
+.o_pai .o_pai_rec {
+    width: 294px;
+    max-width: 100%;
+
+    .o_pai_rec_on {
+        display: inline-flex;
+        gap: 7px;
+        align-items: center;
+        color: $o-main-text-color;
+        font-weight: 650;
+
+        // The red light of every recorder.
+        &::before {
+            content: "";
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background-color: $pai-rec;
+            box-shadow: 0 0 0 3px rgba($pai-rec, 0.2);
+        }
+    }
+
+    .o_pai_rec_steps {
+        display: grid;
+        gap: 8px;
+        margin: 4px 0 0;
+        padding: 0;
+        list-style: none;
+
+        > li {
+            display: flex;
+            gap: 9px;
+            align-items: baseline;
+
+            > .o_pai_text {
+                flex: 1 1 auto;
+            }
+
+            &:not(:last-child) {
+                opacity: 0.58;
+
+                .o_pai_text {
+                    font-size: 0.88rem;
+                }
+            }
+
+            &:last-child {
+                animation: o-pai-rec-step 180ms ease-out;
+            }
+        }
+    }
+
+    .o_pai_rec_number {
+        flex: 0 0 auto;
+        min-width: 22px;
+        padding: 1px 5px 2px;
+        border-radius: 8px;
+        background-color: rgba($pai-accent, 0.2);
+        font-size: 0.78rem;
+        font-weight: 650;
+        font-variant-numeric: tabular-nums;
+        text-align: center;
+    }
+
+    // What is under the pointer: its line is always there, so the bubble does not jump.
+    .o_pai_rec_over {
+        overflow: hidden;
+        min-height: 1.5em;
+        margin: 6px 0 0;
+        color: $pai-link;
+        font-weight: 650;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .o_pai_input {
+        width: 100%;
+        margin-top: 8px;
+    }
+
+    textarea.o_pai_input {
+        height: auto;
+    }
+
+    .o_pai_btn_text {
+        padding-inline: 7px;
+
+        > .fa {
+            margin-inline-end: 3px;
+            color: $pai-link;
+        }
+    }
+}
+
+// While something is being chosen to point at, a click does not open it.
+.o_pai_pointing {
+    .o_action_manager *,
+    .o_main_navbar *,
+    .modal * {
+        cursor: crosshair !important;
+    }
+}
+
+.o_pai.o_pai_small .o_pai_rec {
+    width: auto;
+}
+
+@keyframes o-pai-rec-step {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .o_pai .o_pai_rec .o_pai_rec_steps > li:last-child {
+        animation: none;
+    }
+}

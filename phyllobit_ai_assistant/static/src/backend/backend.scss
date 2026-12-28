@@ -1,0 +1,102 @@
+// The screens of the administrators, which are the usual ones of Odoo.
+
+.o_pai_record_button .fa {
+    color: $pai-rec;
+}
+
+// How many of the times a guide is followed get to the end.
+.o_pai_finished .o_progress {
+    height: 8px;
+    border: 0;
+    border-radius: 99px;
+    background-color: $pai-soft;
+
+    > div {
+        border-radius: inherit;
+        background-color: $pai-accent !important;
+    }
+}
+
+// Several values of the same thing: their tags, and the place for another one.
+.o_pai_values {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    min-width: 0;
+
+    > .o_input,
+    > .o-autocomplete {
+        flex: 1 1 130px;
+        width: auto;
+        min-width: 0;
+    }
+
+    .o_tag {
+        background-color: $pai-tint !important;
+        color: $pai-link !important;
+    }
+}
+
+// A filter of a quick question: a field, how it is compared and with what.
+.o_pai_filter {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) minmax(0, 5fr) 28px;
+    align-items: center;
+    gap: 6px 18px;
+    margin-bottom: 8px;
+    padding: 8px 8px 8px 14px;
+    border-radius: 10px;
+    background-color: $pai-soft;
+    transition: box-shadow 160ms ease-out;
+
+    &:focus-within {
+        box-shadow: inset 0 0 0 1px $pai-edge;
+    }
+
+    // «Late: yes» has nothing to compare: its answer takes that place too.
+    > .o_pai_values:nth-child(2) {
+        grid-column: 2 / 4;
+    }
+
+    > .o_pai_filter_delete {
+        grid-column: 4;
+        color: $pai-muted;
+
+        &:hover {
+            color: $danger;
+        }
+    }
+}
+
+.o_pai_filter_missing {
+    box-shadow: inset 0 0 0 1px $danger;
+}
+
+// Odoo colors every input of a wrong field: here, the row that is not finished says it.
+.o_field_invalid .o_pai_filter {
+    --o-input-border-color: transparent;
+    --o-input-background-color: transparent;
+}
+
+@include media-breakpoint-down(md) {
+    .o_pai_filter {
+        grid-template-columns: minmax(0, 1fr) 28px;
+
+        > .o_input,
+        > .o_pai_values,
+        > .o_pai_values:nth-child(2) {
+            grid-column: 1;
+        }
+
+        > .o_pai_filter_delete {
+            grid-column: 2;
+            grid-row: 1;
+        }
+    }
+}
+
+// An empty editor of code is one line high: here there is room to paste.
+.o_pai_code .ace_editor {
+    min-height: 180px;
+}

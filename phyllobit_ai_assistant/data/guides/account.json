@@ -1,0 +1,536 @@
+[
+  {
+    "code": "account_vendor_bill",
+    "name": "Enter a vendor bill",
+    "description": "Vendor, number, date and lines, until it's ready to post.",
+    "keywords": [
+      "vendor bill",
+      "enter a bill",
+      "supplier invoice",
+      "purchase invoice",
+      "register a bill",
+      "post a bill"
+    ],
+    "sequence": 10,
+    "without": [
+      "account_bill_reader"
+    ],
+    "start": {
+      "menu": "account.menu_action_move_in_invoice_type"
+    },
+    "models": [
+      "account.move"
+    ],
+    "steps": [
+      {
+        "id": "open",
+        "type": "navigate",
+        "menu": "account.menu_action_move_in_invoice_type"
+      },
+      {
+        "id": "new",
+        "type": "point",
+        "text": "Press **New**.",
+        "target": [
+          ".o_list_button_add",
+          ".o-kanban-button-new",
+          ".o_form_button_create"
+        ],
+        "wait": "appear",
+        "wait_for": ".o_form_view .o_form_status_indicator_new_record",
+        "auto_allowed": true,
+        "open": [
+          ".o_cp_switch_buttons .o_switch_view.o_list:not(.active)",
+          ".o-dropdown--menu .o-dropdown-item:has(> .oi-view-list)",
+          ".o_cp_switch_buttons .dropdown-toggle:not(.show)"
+        ]
+      },
+      {
+        "id": "vendor",
+        "type": "point",
+        "text": "Choose the vendor.",
+        "target": ".o_field_widget[name='partner_id'] input",
+        "wait": "value"
+      },
+      {
+        "id": "number",
+        "type": "point",
+        "text": "Type the number on the vendor's bill. Odoo warns you if you already have it.",
+        "target": ".o_field_widget[name='ref'] input",
+        "wait": "value"
+      },
+      {
+        "id": "date",
+        "type": "point",
+        "text": "And its date.",
+        "target": ".o_field_widget[name='invoice_date'] input",
+        "wait": "value"
+      },
+      {
+        "id": "add",
+        "type": "point",
+        "text": "Add a line for each thing you're paying for.",
+        "target": [
+          ".o_field_widget[name='invoice_line_ids'] .o_field_x2many_list_row_add a",
+          ".o_field_widget[name='invoice_line_ids'] .o_x2m_control_panel .o_cp_buttons button:not([name])"
+        ],
+        "wait": "appear",
+        "wait_for": [
+          ".o_field_widget[name='invoice_line_ids'] .o_selected_row",
+          ".modal .o_form_view"
+        ],
+        "auto_allowed": true,
+        "open": ".o_notebook_headers [name='invoice_tab']"
+      },
+      {
+        "id": "price",
+        "type": "point",
+        "text": "Enter its description, price and tax.",
+        "target": [
+          ".o_field_widget[name='invoice_line_ids'] .o_selected_row .o_field_widget[name='price_unit'] input",
+          ".modal .o_field_widget[name='price_unit'] input"
+        ],
+        "wait": "value"
+      },
+      {
+        "id": "total",
+        "type": "point",
+        "text": "The total must match the one on the document.",
+        "target": ".o_field_widget[name='tax_totals']",
+        "wait": "next",
+        "optional": true
+      },
+      {
+        "id": "post",
+        "type": "point",
+        "text": "If it matches, press **Confirm**.",
+        "target": "button[name='action_post']",
+        "user_only": true
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! Now it can be paid."
+      }
+    ]
+  },
+  {
+    "code": "account_customer_invoice",
+    "name": "Create a customer invoice",
+    "description": "Customer, lines and tax, until it's posted and sent.",
+    "keywords": [
+      "customer invoice",
+      "new invoice",
+      "invoice a client",
+      "bill a customer",
+      "invoice to the administration",
+      "post an invoice"
+    ],
+    "sequence": 20,
+    "start": {
+      "menu": "account.menu_action_move_out_invoice_type"
+    },
+    "models": [
+      "account.move"
+    ],
+    "steps": [
+      {
+        "id": "open",
+        "type": "navigate",
+        "menu": "account.menu_action_move_out_invoice_type"
+      },
+      {
+        "id": "order",
+        "type": "ask",
+        "text": "Does it come from a sales order?",
+        "options": [
+          {
+            "label": "No, I'll create it by hand",
+            "goto": "new"
+          },
+          {
+            "label": "Yes",
+            "goto": "from_order"
+          }
+        ]
+      },
+      {
+        "id": "new",
+        "type": "point",
+        "text": "Press **New**.",
+        "target": [
+          ".o_list_button_add",
+          ".o-kanban-button-new",
+          ".o_form_button_create"
+        ],
+        "wait": "appear",
+        "wait_for": ".o_form_view .o_form_status_indicator_new_record",
+        "auto_allowed": true,
+        "open": [
+          ".o_cp_switch_buttons .o_switch_view.o_list:not(.active)",
+          ".o-dropdown--menu .o-dropdown-item:has(> .oi-view-list)",
+          ".o_cp_switch_buttons .dropdown-toggle:not(.show)"
+        ]
+      },
+      {
+        "id": "client",
+        "type": "point",
+        "text": "Choose the customer.",
+        "target": ".o_field_widget[name='partner_id'] input",
+        "wait": "value"
+      },
+      {
+        "id": "add",
+        "type": "point",
+        "text": "Add a line for each item.",
+        "target": [
+          ".o_field_widget[name='invoice_line_ids'] .o_field_x2many_list_row_add a",
+          ".o_field_widget[name='invoice_line_ids'] .o_x2m_control_panel .o_cp_buttons button:not([name])"
+        ],
+        "wait": "appear",
+        "wait_for": [
+          ".o_field_widget[name='invoice_line_ids'] .o_selected_row",
+          ".modal .o_form_view"
+        ],
+        "auto_allowed": true,
+        "open": ".o_notebook_headers [name='invoice_tab']"
+      },
+      {
+        "id": "price",
+        "type": "point",
+        "text": "Enter its description, price and tax.",
+        "target": [
+          ".o_field_widget[name='invoice_line_ids'] .o_selected_row .o_field_widget[name='price_unit'] input",
+          ".modal .o_field_widget[name='price_unit'] input"
+        ],
+        "wait": "value"
+      },
+      {
+        "id": "post",
+        "type": "point",
+        "text": "Check the total and press **Confirm**. From then on it **has a number and can't be deleted**.",
+        "target": "button[name='action_post']",
+        "user_only": true
+      },
+      {
+        "id": "send",
+        "type": "point",
+        "text": "Now you can send it to the customer.",
+        "target": "button[name='action_invoice_sent']",
+        "wait": "next",
+        "user_only": true,
+        "optional": true,
+        "goto": "end"
+      },
+      {
+        "id": "from_order",
+        "type": "end",
+        "text": "Then create it from the order, with **Create Invoice**: it brings the lines and prices."
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! When the customer pays, press **Pay** on the invoice."
+      }
+    ]
+  },
+  {
+    "code": "account_register_payment",
+    "name": "Register a payment",
+    "description": "What a customer has paid you, or what you've paid a vendor.",
+    "keywords": [
+      "register a payment",
+      "pay a bill",
+      "a client has paid",
+      "mark as paid",
+      "collect an invoice",
+      "the bank transfer has arrived"
+    ],
+    "sequence": 30,
+    "start": {
+      "menu": "account.menu_action_move_out_invoice_type"
+    },
+    "models": [
+      "account.move"
+    ],
+    "steps": [
+      {
+        "id": "who",
+        "type": "ask",
+        "text": "What do you want to record?",
+        "options": [
+          {
+            "label": "A customer has paid me",
+            "goto": "clients"
+          },
+          {
+            "label": "I have paid a vendor",
+            "goto": "vendors"
+          }
+        ]
+      },
+      {
+        "id": "clients",
+        "type": "navigate",
+        "menu": "account.menu_action_move_out_invoice_type",
+        "goto": "invoice"
+      },
+      {
+        "id": "vendors",
+        "type": "navigate",
+        "menu": "account.menu_action_move_in_invoice_type"
+      },
+      {
+        "id": "invoice",
+        "type": "point",
+        "text": "Open the invoice. It must be posted already.",
+        "target": [
+          ".o_data_row",
+          ".o_kanban_record:not(.o_kanban_ghost)"
+        ],
+        "wait": "appear",
+        "wait_for": ".o_form_view .o_control_panel"
+      },
+      {
+        "id": "pay",
+        "type": "point",
+        "text": "Press **Pay**.",
+        "target": "button[name='action_register_payment']",
+        "wait": "appear",
+        "wait_for": ".modal .o_field_widget[name='payment_date']",
+        "user_only": true
+      },
+      {
+        "id": "journal",
+        "type": "point",
+        "text": "The bank account or cash the money moved through.",
+        "target": ".modal .o_field_widget[name='journal_id']",
+        "wait": "next"
+      },
+      {
+        "id": "amount",
+        "type": "point",
+        "text": "The amount. If it's a partial payment, enter what has been paid.",
+        "target": ".modal .o_field_widget[name='amount']",
+        "wait": "next",
+        "optional": true
+      },
+      {
+        "id": "date",
+        "type": "point",
+        "text": "The day of the payment, as on the bank statement.",
+        "target": ".modal .o_field_widget[name='payment_date']",
+        "wait": "next"
+      },
+      {
+        "id": "create",
+        "type": "point",
+        "text": "If it matches, create the payment yourself.",
+        "target": ".modal-footer button[name='action_create_payments']",
+        "wait": "disappear",
+        "wait_for": ".modal .o_field_widget[name='payment_date']",
+        "user_only": true
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! The bottom of the invoice shows what's been paid and what's left."
+      }
+    ]
+  },
+  {
+    "code": "account_credit_note",
+    "name": "Correct a posted invoice",
+    "description": "You don't delete a posted invoice: you correct it with a credit note.",
+    "keywords": [
+      "credit note",
+      "cancel an invoice",
+      "correct an invoice",
+      "refund",
+      "wrong invoice",
+      "delete an invoice"
+    ],
+    "sequence": 40,
+    "start": {
+      "menu": "account.menu_action_move_out_invoice_type"
+    },
+    "models": [
+      "account.move"
+    ],
+    "steps": [
+      {
+        "id": "open",
+        "type": "navigate",
+        "menu": "account.menu_action_move_out_invoice_type"
+      },
+      {
+        "id": "invoice",
+        "type": "point",
+        "text": "Open the invoice that's wrong.",
+        "target": [
+          ".o_data_row",
+          ".o_kanban_record:not(.o_kanban_ghost)"
+        ],
+        "wait": "appear",
+        "wait_for": ".o_form_view .o_control_panel"
+      },
+      {
+        "id": "button",
+        "type": "point",
+        "text": "This button creates its credit note, linked to it.",
+        "target": [
+          "button[name='action_reverse']",
+          "button[name='%(account.action_view_account_move_reversal)d']"
+        ],
+        "wait": "appear",
+        "wait_for": ".modal .o_field_widget[name='date']",
+        "user_only": true
+      },
+      {
+        "id": "reason",
+        "type": "point",
+        "text": "Say why: it appears on the document.",
+        "target": ".modal .o_field_widget[name='reason'] input",
+        "wait": "value",
+        "optional": true
+      },
+      {
+        "id": "date",
+        "type": "point",
+        "text": "The date of the credit note.",
+        "target": ".modal .o_field_widget[name='date']",
+        "wait": "next",
+        "optional": true
+      },
+      {
+        "id": "choose",
+        "type": "point",
+        "text": "**Reverse** cancels it. The other button cancels it and leaves a new invoice ready to be corrected.",
+        "target": [
+          ".modal-footer button[name='refund_moves']",
+          ".modal-footer"
+        ],
+        "wait": "disappear",
+        "wait_for": ".modal .o_field_widget[name='journal_id']",
+        "user_only": true
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! Check the draft and confirm it: until then, nothing changes."
+      }
+    ]
+  },
+  {
+    "code": "account_find_entry",
+    "name": "Find a journal entry",
+    "description": "By account, contact, amount or date.",
+    "keywords": [
+      "journal items",
+      "find an entry",
+      "movements of an account",
+      "balance of an account"
+    ],
+    "sequence": 50,
+    "start": {
+      "menu": "account.menu_action_account_moves_all"
+    },
+    "models": [
+      "account.move.line"
+    ],
+    "steps": [
+      {
+        "id": "open",
+        "type": "navigate",
+        "menu": "account.menu_action_account_moves_all"
+      },
+      {
+        "id": "search",
+        "type": "point",
+        "text": "Type the account, the contact or the reference, and choose from the list where to look.",
+        "target": ".o_searchview_input",
+        "wait": "next",
+        "open": ".o_control_panel button:has(> .fa-search):not(.active)"
+      },
+      {
+        "id": "filters",
+        "type": "point",
+        "text": "Use this arrow to choose the dates, and to group by account or contact.",
+        "target": ".o_searchview_dropdown_toggler",
+        "wait": "next",
+        "open": ".o_control_panel button:has(> .fa-search):not(.active)"
+      },
+      {
+        "id": "total",
+        "type": "point",
+        "text": "At the bottom you have the debit, credit and balance of what you see.",
+        "target": ".o_list_table tfoot tr",
+        "wait": "next",
+        "optional": true
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! Press a row to open its entry."
+      }
+    ]
+  },
+  {
+    "code": "account_general_ledger",
+    "name": "Get the general ledger",
+    "description": "The entries of one or more accounts between two dates.",
+    "keywords": [
+      "general ledger",
+      "ledger of an account",
+      "account statement"
+    ],
+    "sequence": 60,
+    "modules": [
+      "account_financial_report"
+    ],
+    "start": {
+      "menu": "account_financial_report.menu_general_ledger_wizard"
+    },
+    "steps": [
+      {
+        "id": "open",
+        "type": "navigate",
+        "menu": "account_financial_report.menu_general_ledger_wizard"
+      },
+      {
+        "id": "dates",
+        "type": "point",
+        "text": "From which day to which day?",
+        "target": [
+          ".modal .o_field_widget[name='date_range_id']",
+          ".modal .o_field_widget[name='date_from']"
+        ],
+        "wait": "next"
+      },
+      {
+        "id": "accounts",
+        "type": "point",
+        "text": "Choose the accounts, or leave it empty to see them all.",
+        "target": [
+          ".modal .o_field_widget[name='account_code_from']",
+          ".modal .o_field_widget[name='account_ids']"
+        ],
+        "wait": "next"
+      },
+      {
+        "id": "view",
+        "type": "point",
+        "text": "Press **View** to see it here. The other buttons export it to PDF or Excel.",
+        "target": ".modal button[name='button_export_html']",
+        "wait": "disappear",
+        "wait_for": ".modal .o_field_widget[name='target_move']",
+        "user_only": true
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! In the report, press an entry to open it."
+      }
+    ]
+  }
+]

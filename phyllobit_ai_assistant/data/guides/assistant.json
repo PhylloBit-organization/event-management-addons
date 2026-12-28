@@ -1,0 +1,74 @@
+[
+  {
+    "code": "assistant_overview",
+    "name": "See how the assistant is used",
+    "description": "What your team asks, where they stop and what I still have to learn.",
+    "keywords": [
+      "use of the assistant",
+      "what the users ask phyllobit",
+      "cost of the ai",
+      "teach the assistant",
+      "improve the assistant",
+      "guides that fail"
+    ],
+    "sequence": 10,
+    "start": {
+      "menu": "phyllobit_ai_assistant.menu_overview"
+    },
+    "models": [
+      "phyllobit_ai_assistant.overview"
+    ],
+    "steps": [
+      {
+        "id": "open",
+        "type": "navigate",
+        "menu": "phyllobit_ai_assistant.menu_overview"
+      },
+      {
+        "id": "figures",
+        "type": "point",
+        "text": "At a glance: the guides completed, what I answer without AI, the ratings and what the AI costs.",
+        "target": ".o_pai_over [data-part='figures']",
+        "wait": "next",
+        "otherwise": "nothing"
+      },
+      {
+        "id": "days",
+        "type": "point",
+        "text": "Here it is day by day. Press a column to see what was done.",
+        "target": ".o_pai_over [data-part='runs'] .o_pai_days",
+        "wait": "next"
+      },
+      {
+        "id": "stuck",
+        "type": "point",
+        "text": "At these steps they leave the guide, or I can't find the button. Press one to **fix its guide**.",
+        "target": ".o_pai_over [data-part='stuck']",
+        "wait": "next"
+      },
+      {
+        "id": "unanswered",
+        "type": "point",
+        "text": "And this is what I couldn't answer. With **Teach It** you can tell me which guide does.",
+        "target": ".o_pai_over [data-part='unanswered']",
+        "wait": "next"
+      },
+      {
+        "id": "record",
+        "type": "say",
+        "text": "Is a guide missing? Press me, choose **Record a guide** and do the task once: its steps are written down."
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! Review it from time to time and I'll keep improving."
+      },
+      {
+        "id": "nothing",
+        "type": "say",
+        "text": "Nobody has used me yet. In a few days you'll see here what they ask and where they stop.",
+        "goto": "record"
+      }
+    ]
+  }
+]

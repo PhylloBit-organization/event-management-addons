@@ -1,0 +1,106 @@
+[
+  {
+    "code": "maintenance_request",
+    "name": "Report a breakdown",
+    "description": "Say what's broken and the maintenance team will take care of it.",
+    "keywords": [
+      "breakdown",
+      "something is broken",
+      "maintenance request",
+      "repair a machine",
+      "ask for a repair",
+      "a machine does not start"
+    ],
+    "sequence": 10,
+    "start": {
+      "menu": "maintenance.menu_m_request_form"
+    },
+    "models": [
+      "maintenance.request"
+    ],
+    "steps": [
+      {
+        "id": "open",
+        "type": "navigate",
+        "menu": "maintenance.menu_m_request_form"
+      },
+      {
+        "id": "new",
+        "type": "point",
+        "text": "Press **New**.",
+        "target": [
+          ".o_list_button_add",
+          ".o-kanban-button-new",
+          ".o_form_button_create"
+        ],
+        "wait": "appear",
+        "wait_for": [
+          ".o_kanban_quick_create",
+          ".o_form_view .o_form_status_indicator_new_record"
+        ],
+        "auto_allowed": true,
+        "open": [
+          ".o_cp_switch_buttons .o_switch_view.o_list:not(.active)",
+          ".o-dropdown--menu .o-dropdown-item:has(> .oi-view-list)",
+          ".o_cp_switch_buttons .dropdown-toggle:not(.show)"
+        ]
+      },
+      {
+        "id": "name",
+        "type": "point",
+        "text": "What's wrong with it?",
+        "target": [
+          ".o_kanban_quick_create .o_field_widget[name='name'] input",
+          ".o_field_widget[name='name'] input",
+          ".o_field_widget[name='name']"
+        ],
+        "wait": "value"
+      },
+      {
+        "id": "equipment",
+        "type": "point",
+        "text": "Which machine is it?",
+        "target": [
+          ".o_kanban_quick_create .o_field_widget[name='equipment_id'] input",
+          ".o_field_widget[name='equipment_id'] input"
+        ],
+        "wait": "value",
+        "optional": true
+      },
+      {
+        "id": "kind",
+        "type": "point",
+        "text": "**Corrective** if it's broken; **preventive** if it's a routine check.",
+        "target": ".o_field_widget[name='maintenance_type']",
+        "wait": "next",
+        "optional": true
+      },
+      {
+        "id": "team",
+        "type": "point",
+        "text": "Who should repair it?",
+        "target": [
+          ".o_field_widget[name='user_id'] input",
+          ".o_field_widget[name='maintenance_team_id'] input"
+        ],
+        "wait": "next",
+        "optional": true
+      },
+      {
+        "id": "save",
+        "type": "point",
+        "text": "Save the request.",
+        "target": [
+          ".o_kanban_quick_create .o_kanban_add",
+          ".o_form_button_save"
+        ],
+        "user_only": true
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! The column of its card will show how it's going."
+      }
+    ]
+  }
+]

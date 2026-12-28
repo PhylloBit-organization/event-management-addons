@@ -1,0 +1,370 @@
+{
+  "data": [
+    {
+      "code": "employees",
+      "name": "Employees",
+      "criterion": "Active employees",
+      "keywords": [
+        "workers",
+        "staff"
+      ],
+      "sequence": 10,
+      "model": "hr.employee",
+      "date": "create_date",
+      "menu": "hr.menu_hr_employee_user",
+      "groups": [
+        "hr.group_hr_user"
+      ],
+      "fields": [
+        {
+          "name": "department_id",
+          "label": "Department",
+          "uses": "filter group show"
+        },
+        {
+          "name": "job_id",
+          "label": "Position",
+          "uses": "filter group show"
+        },
+        {
+          "name": "parent_id",
+          "label": "Manager",
+          "uses": "filter group show"
+        },
+        {
+          "name": "work_phone",
+          "label": "Work phone",
+          "uses": "show"
+        },
+        {
+          "name": "mobile_phone",
+          "label": "Work mobile",
+          "uses": "show"
+        },
+        {
+          "name": "work_email",
+          "label": "Work email",
+          "uses": "show"
+        },
+        {
+          "name": "employee_type",
+          "label": "Kind of employee",
+          "uses": "filter group"
+        },
+        {
+          "name": "create_date",
+          "label": "Created on",
+          "uses": "filter"
+        },
+        {
+          "name": "company_id",
+          "label": "Company",
+          "uses": "filter group"
+        }
+      ]
+    },
+    {
+      "code": "time_off",
+      "name": "Time off requests",
+      "criterion": "Time off requests, excluding refused ones",
+      "keywords": [
+        "holidays",
+        "leaves",
+        "sick leave"
+      ],
+      "sequence": 20,
+      "model": "hr.leave",
+      "domain": [
+        [
+          "state",
+          "not in",
+          [
+            "refuse",
+            "cancel"
+          ]
+        ]
+      ],
+      "date": "request_date_from",
+      "menu": "hr_holidays.menu_open_department_leave_approve",
+      "groups": [
+        "hr_holidays.group_hr_holidays_user"
+      ],
+      "fields": [
+        {
+          "name": "employee_id",
+          "label": "Employee",
+          "uses": "filter group show"
+        },
+        {
+          "name": "holiday_status_id",
+          "label": "Kind of time off",
+          "uses": "filter group show"
+        },
+        {
+          "name": "department_id",
+          "label": "Department",
+          "uses": "filter group"
+        },
+        {
+          "name": "state",
+          "label": "Status",
+          "uses": "filter group show"
+        },
+        {
+          "name": "request_date_from",
+          "label": "From",
+          "uses": "filter group show"
+        },
+        {
+          "name": "request_date_to",
+          "label": "To",
+          "uses": "filter group show"
+        },
+        {
+          "name": "number_of_days",
+          "label": "Days",
+          "uses": "measure show"
+        },
+        {
+          "name": "to_approve",
+          "label": "Waiting for approval",
+          "domain": "[('state', 'in', ['confirm', 'validate1'])]"
+        },
+        {
+          "name": "today",
+          "label": "Away today",
+          "domain": "[('state', '=', 'validate'), ('request_date_from', '<=', context_today().strftime('%Y-%m-%d')), ('request_date_to', '>=', context_today().strftime('%Y-%m-%d'))]"
+        }
+      ]
+    },
+    {
+      "code": "time_off_balance",
+      "name": "Days off of each employee",
+      "criterion": "Approved days off of the active employees: taken, planned and left",
+      "keywords": [
+        "days left",
+        "holiday balance",
+        "remaining holidays"
+      ],
+      "sequence": 30,
+      "model": "hr.leave.employee.type.report",
+      "domain": [
+        [
+          "active_employee",
+          "=",
+          true
+        ]
+      ],
+      "menu": "hr_holidays.menu_hr_holidays_balance",
+      "groups": [
+        "hr_holidays.group_hr_holidays_manager"
+      ],
+      "countable": false,
+      "fields": [
+        {
+          "name": "employee_id",
+          "label": "Employee",
+          "uses": "filter group show"
+        },
+        {
+          "name": "leave_type",
+          "label": "Kind of time off",
+          "uses": "filter group show"
+        },
+        {
+          "name": "holiday_status",
+          "label": "Taken, planned or left",
+          "uses": "filter group show"
+        },
+        {
+          "name": "department_id",
+          "label": "Department",
+          "uses": "filter group"
+        },
+        {
+          "name": "number_of_days",
+          "label": "Days",
+          "uses": "measure show"
+        }
+      ]
+    },
+    {
+      "code": "attendances",
+      "name": "Attendances",
+      "criterion": "All the check-ins",
+      "keywords": [
+        "check-ins",
+        "hours worked"
+      ],
+      "sequence": 40,
+      "model": "hr.attendance",
+      "date": "check_in",
+      "menu": "hr_attendance.menu_hr_attendance_root",
+      "groups": [
+        "hr_attendance.group_hr_attendance_officer"
+      ],
+      "fields": [
+        {
+          "name": "employee_id",
+          "label": "Employee",
+          "uses": "filter group show"
+        },
+        {
+          "name": "check_in",
+          "label": "Check in",
+          "uses": "filter group show"
+        },
+        {
+          "name": "check_out",
+          "label": "Check out",
+          "uses": "filter show"
+        },
+        {
+          "name": "worked_hours",
+          "label": "Hours",
+          "uses": "measure show"
+        },
+        {
+          "name": "now",
+          "label": "Checked in now",
+          "domain": "[('check_out', '=', False)]"
+        },
+        {
+          "name": "department_id",
+          "label": "Department",
+          "uses": "filter group"
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "code": "employees_department",
+      "name": "Active employees",
+      "keywords": [
+        "how many employees are there",
+        "how many workers are there",
+        "employees by department"
+      ],
+      "data": "employees",
+      "sequence": 10,
+      "group_by": "department_id",
+      "limit": 15
+    },
+    {
+      "code": "time_off_today",
+      "name": "Away today",
+      "keywords": [
+        "who is away today",
+        "who is on holiday today",
+        "who is off today",
+        "who is missing today"
+      ],
+      "data": "time_off",
+      "sequence": 20,
+      "group_by": "employee_id",
+      "filters": [
+        {
+          "field": "today",
+          "operator": "is"
+        }
+      ],
+      "limit": 20
+    },
+    {
+      "code": "time_off_to_approve",
+      "name": "Time off to approve",
+      "keywords": [
+        "pending time off",
+        "holidays to approve"
+      ],
+      "data": "time_off",
+      "sequence": 30,
+      "show": [
+        "request_date_from",
+        "request_date_to"
+      ],
+      "filters": [
+        {
+          "field": "to_approve",
+          "operator": "is"
+        }
+      ],
+      "order": "least",
+      "limit": 8
+    },
+    {
+      "code": "time_off_left",
+      "name": "Days off that each one has left",
+      "keywords": [
+        "how many holidays does each one have left",
+        "who has the most days off left",
+        "holiday balance"
+      ],
+      "data": "time_off_balance",
+      "sequence": 40,
+      "operation": "sum",
+      "measure": "number_of_days",
+      "group_by": "employee_id",
+      "filters": [
+        {
+          "field": "holiday_status",
+          "operator": "is",
+          "value": "left"
+        }
+      ],
+      "limit": 10
+    },
+    {
+      "code": "attendances_now",
+      "name": "Checked in now",
+      "keywords": [
+        "who has checked in",
+        "who is at work",
+        "who is working now"
+      ],
+      "data": "attendances",
+      "sequence": 40,
+      "group_by": "employee_id",
+      "filters": [
+        {
+          "field": "now",
+          "operator": "is"
+        }
+      ],
+      "limit": 20
+    }
+  ],
+  "questions": [
+    {
+      "question": "¿Cuántos trabajadores hay en cada departamento?",
+      "tool": "count_records",
+      "values": {
+        "dataset": "employees",
+        "group_by": "department_id"
+      }
+    },
+    {
+      "question": "¿Cuántos días de vacaciones le quedan a Laura Gil?",
+      "tool": "aggregate",
+      "values": {
+        "dataset": "time_off_balance",
+        "operation": "sum",
+        "measure": "number_of_days"
+      }
+    },
+    {
+      "question": "¿Cuántos trabajadores están fichados ahora mismo?",
+      "tool": "count_records",
+      "values": {
+        "dataset": "attendances",
+        "filters": [
+          {
+            "field": "now",
+            "operator": "is"
+          }
+        ]
+      }
+    }
+  ]
+}

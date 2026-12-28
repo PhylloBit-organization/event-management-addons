@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+    <t t-name="phyllobit_ai_assistant.Assistant">
+        <div class="o_pai d-print-none" t-ref="root" t-on-click.stop=""
+             t-att-class="{ o_pai_small: ui.isSmall }">
+            <div t-if="guide.running or rec.on" class="o_pai_spot" t-ref="spot"
+                 t-att-class="{
+                    o_pai_spot_on: rec.on ? rec.box : guide.box and guide.phase === 'step',
+                    o_pai_spot_dim: guide.dim,
+                 }"/>
+            <Panel t-if="state.open" place.bind="seat"/>
+            <div t-if="hasBubble" class="o_pai_bubble" t-ref="bubble" role="dialog"
+                 aria-label="Phyllobit AI Assistant" t-on-keydown="onBubbleKeydown"
+                 t-att-class="{
+                    o_pai_bubble_on: view.settled and !view.dragging,
+                    o_pai_bubble_right: view.bubbleOnRight,
+                 }">
+                <RecorderBubble t-if="rec.on"/>
+                <t t-elif="guide.running" t-call="phyllobit_ai_assistant.GuideBubble"/>
+                <t t-elif="state.greeting" t-call="phyllobit_ai_assistant.GreetingBubble"/>
+                <t t-else="">
+                    <div class="o_pai_head">
+                        <p class="o_pai_text flex-grow-1" t-out="state.notice"/>
+                        <button type="button" class="o_pai_icon" title="Close" aria-label="Close"
+                                t-on-click="leave">
+                            <i class="fa fa-times" role="img" aria-hidden="true"/>
+                        </button>
+                    </div>
+                </t>
+            </div>
+            <button type="button" class="o_pai_frog" t-ref="frog" t-on-click="onFrogClick"
+                    t-att-title="isWorking ? '' : assistant.title" t-att-aria-label="assistant.title"
+                    t-att-aria-expanded="state.open ? 'true' : 'false'"
+                    t-att-class="{
+                        o_pai_frog_rest: canDrag,
+                        o_pai_frog_hidden: isHidden,
+                        o_pai_frog_dragging: view.dragging,
+                    }">
+                <span class="o_pai_frog_body" t-ref="body">
+                    <Frog t-key="take" mood="mood" angle="view.angle" looksLeft="view.looksLeft"
+                          letters="letters" beat="beat" curious="isCurious"/>
+                </span>
+            </button>
+        </div>
+    </t>
+
+    <t t-name="phyllobit_ai_assistant.GuideBubble">
+        <div class="o_pai_bar">
+            <span t-attf-style="width: {{progress}}%"/>
+        </div>
+        <div class="o_pai_head">
+            <span class="o_pai_name text-truncate" t-out="guide.name"/>
+            <span t-if="guide.phase !== 'end'" class="o_pai_count">
+                <t t-out="guide.position"/>/<t t-out="guide.total"/>
+            </span>
+            <button type="button" class="o_pai_icon" title="Leave the guide"
+                    aria-label="Leave the guide" t-on-click="leave">
+                <i class="fa fa-times" role="img" aria-hidden="true"/>
+            </button>
+        </div>
+        <p class="o_pai_text" aria-live="polite">
+            <t t-foreach="pieces(guide.text)" t-as="piece" t-key="piece_index">
+                <strong t-if="piece.strong" t-out="piece.text"/>
+                <t t-else="" t-out="piece.text"/>
+            </t>
+        </p>
+        <p t-if="guide.hint" class="o_pai_hint" t-out="guide.hint"/>
+        <p t-if="guide.note" class="o_pai_note">
+            <i class="fa fa-exclamation-circle" role="img" aria-hidden="true"/>
+            <span t-out="guide.note"/>
+        </p>
+        <div t-if="guide.options.length" class="o_pai_options">
+            <button t-foreach="guide.options" t-as="answer" t-key="answer_index" type="button"
+                    class="o_pai_btn" t-on-click="() => this.engine.choose(answer)"
+                    t-out="answer.label"/>
+        </div>
+        <div class="o_pai_actions">
+            <button t-if="guide.canBack" type="button" class="o_pai_btn_text"
+                    t-on-click="() => this.engine.back()">Back</button>
+            <Rating t-if="asksOpinion" t-key="guide.turn" onRate.bind="rate"/>
+            <span class="flex-grow-1"/>
+            <button t-if="guide.canSkip" type="button" class="o_pai_btn_text"
+                    t-on-click="() => this.engine.skip()">Skip this step</button>
+            <button t-if="guide.canDo" type="button" class="o_pai_btn"
+                    t-on-click="() => this.engine.doIt()">Do it for me</button>
+            <button t-if="guide.canStay" type="button" class="o_pai_btn_text"
+                    t-on-click="() => this.engine.stay()">Continue here</button>
+            <button t-if="guide.canReturn" type="button" class="o_pai_btn o_pai_btn_main"
+                    t-on-click="() => this.engine.comeBack()">Back to the guide</button>
+            <button t-if="guide.canNext" type="button" class="o_pai_btn o_pai_btn_main"
+                    t-on-click="() => this.engine.next()">
+                <t t-if="guide.isLast">Finish</t>
+                <t t-else="">Next</t>
+            </button>
+            <button t-if="guide.phase === 'end'" type="button" class="o_pai_btn o_pai_btn_main"
+                    t-on-click="leave">Close</button>
+        </div>
+    </t>
+
+    <t t-name="phyllobit_ai_assistant.GreetingBubble">
+        <p class="o_pai_text">
+            Hello! I'm Phyllobit, the frog that guides you through Odoo. Shall I show you how I can help?
+        </p>
+        <div class="o_pai_actions">
+            <span class="flex-grow-1"/>
+            <button type="button" class="o_pai_btn_text"
+                    t-on-click="() => this.assistant.answerWelcome(false)">Not now</button>
+            <button type="button" class="o_pai_btn o_pai_btn_main"
+                    t-on-click="() => this.assistant.answerWelcome(true)">Yes, show me</button>
+        </div>
+    </t>
+
+</templates>

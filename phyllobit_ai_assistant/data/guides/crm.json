@@ -1,0 +1,283 @@
+[
+  {
+    "code": "crm_create_opportunity",
+    "name": "Create an opportunity",
+    "description": "Record a possible sale and follow it in the pipeline.",
+    "keywords": [
+      "new opportunity",
+      "create a lead",
+      "add an opportunity",
+      "register a possible sale",
+      "new deal"
+    ],
+    "sequence": 10,
+    "without": [
+      "crm_public_tenders"
+    ],
+    "start": {
+      "menu": "crm.menu_crm_opportunities"
+    },
+    "models": [
+      "crm.lead"
+    ],
+    "steps": [
+      {
+        "id": "open",
+        "type": "navigate",
+        "text": "Here are your team's opportunities.",
+        "menu": "crm.menu_crm_opportunities"
+      },
+      {
+        "id": "new",
+        "type": "point",
+        "text": "Press **New**.",
+        "target": [
+          ".o_list_button_add",
+          ".o-kanban-button-new",
+          ".o_form_button_create"
+        ],
+        "wait": "appear",
+        "wait_for": [
+          ".o_kanban_quick_create",
+          ".o_form_view .o_form_status_indicator_new_record"
+        ],
+        "auto_allowed": true,
+        "open": [
+          ".o_cp_switch_buttons .o_switch_view.o_list:not(.active)",
+          ".o-dropdown--menu .o-dropdown-item:has(> .oi-view-list)",
+          ".o_cp_switch_buttons .dropdown-toggle:not(.show)"
+        ]
+      },
+      {
+        "id": "client",
+        "type": "point",
+        "text": "Who is interested? Choose the customer, or type a new name.",
+        "target": [
+          ".o_kanban_quick_create .o_field_widget[name='partner_id'] input",
+          ".o_field_widget[name='partner_id'] input"
+        ],
+        "wait": "value",
+        "optional": true
+      },
+      {
+        "id": "name",
+        "type": "point",
+        "text": "Say in a few words what they want.",
+        "target": [
+          ".o_kanban_quick_create .o_field_widget[name='name'] input",
+          ".o_field_widget[name='name']"
+        ],
+        "wait": "value"
+      },
+      {
+        "id": "revenue",
+        "type": "point",
+        "text": "How much could it be worth? You can change it later.",
+        "target": [
+          ".o_kanban_quick_create .o_field_widget[name='expected_revenue'] input",
+          ".o_field_widget[name='expected_revenue'] input"
+        ],
+        "wait": "value",
+        "optional": true
+      },
+      {
+        "id": "add",
+        "type": "point",
+        "text": "Press **Add**, or **Edit** to fill in the rest of its form.",
+        "target": [
+          ".o_kanban_quick_create .o_kanban_add",
+          ".o_form_button_save"
+        ],
+        "user_only": true
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! Drag its card from column to column as it moves forward."
+      }
+    ]
+  },
+  {
+    "code": "crm_move_stage",
+    "name": "Move an opportunity and mark it won or lost",
+    "description": "The stages of the pipeline and how to close an opportunity.",
+    "keywords": [
+      "change the stage",
+      "mark as won",
+      "mark as lost",
+      "close an opportunity",
+      "move an opportunity"
+    ],
+    "sequence": 20,
+    "without": [
+      "crm_public_tenders"
+    ],
+    "start": {
+      "menu": "crm.menu_crm_opportunities"
+    },
+    "models": [
+      "crm.lead"
+    ],
+    "steps": [
+      {
+        "id": "open",
+        "type": "navigate",
+        "menu": "crm.menu_crm_opportunities"
+      },
+      {
+        "id": "card",
+        "type": "point",
+        "text": "Open the opportunity. You can also drag its card to another column.",
+        "target": [
+          ".o_kanban_record:not(.o_kanban_ghost)",
+          ".o_data_row"
+        ],
+        "wait": "appear",
+        "wait_for": ".o_form_view .o_statusbar_status"
+      },
+      {
+        "id": "stage",
+        "type": "point",
+        "text": "These are the stages. Press the one it's in now.",
+        "target": ".o_statusbar_status",
+        "optional": true,
+        "user_only": true
+      },
+      {
+        "id": "result",
+        "type": "ask",
+        "text": "Has it been decided?",
+        "options": [
+          {
+            "label": "Yes, we won it",
+            "goto": "won"
+          },
+          {
+            "label": "Yes, we lost it",
+            "goto": "lost"
+          },
+          {
+            "label": "Not yet",
+            "goto": "later"
+          }
+        ]
+      },
+      {
+        "id": "won",
+        "type": "point",
+        "text": "Press **Won**.",
+        "target": "button[name='action_set_won_rainbowman']",
+        "user_only": true,
+        "goto": "end"
+      },
+      {
+        "id": "lost",
+        "type": "point",
+        "text": "Press **Lost**.",
+        "target": "button[name='%(crm.crm_lead_lost_action)d']",
+        "wait": "appear",
+        "wait_for": ".modal .o_field_widget[name='lost_reason_id']",
+        "user_only": true
+      },
+      {
+        "id": "reason",
+        "type": "point",
+        "text": "Choose why. Later on, it will show you where you lose deals.",
+        "target": ".modal .o_field_widget[name='lost_reason_id'] input",
+        "wait": "value"
+      },
+      {
+        "id": "confirm_lost",
+        "type": "point",
+        "text": "And confirm it yourself.",
+        "target": ".modal-footer button[name='action_lost_reason_apply']",
+        "user_only": true,
+        "goto": "end"
+      },
+      {
+        "id": "later",
+        "type": "end",
+        "text": "Then leave it in its stage and schedule the next step, so it isn't forgotten."
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! Its result is already in the reports."
+      }
+    ]
+  },
+  {
+    "code": "crm_new_quotation",
+    "name": "Make a quotation from an opportunity",
+    "description": "The quotation keeps the customer and stays linked to the opportunity.",
+    "keywords": [
+      "quotation from an opportunity",
+      "convert opportunity to quotation",
+      "new quote"
+    ],
+    "sequence": 30,
+    "modules": [
+      "sale_crm"
+    ],
+    "without": [
+      "crm_public_tenders"
+    ],
+    "start": {
+      "menu": "crm.menu_crm_opportunities"
+    },
+    "models": [
+      "crm.lead"
+    ],
+    "steps": [
+      {
+        "id": "open",
+        "type": "navigate",
+        "menu": "crm.menu_crm_opportunities"
+      },
+      {
+        "id": "card",
+        "type": "point",
+        "text": "Open the opportunity.",
+        "target": [
+          ".o_kanban_record:not(.o_kanban_ghost)",
+          ".o_data_row"
+        ],
+        "wait": "appear",
+        "wait_for": ".o_form_view .o_statusbar_status"
+      },
+      {
+        "id": "quotation",
+        "type": "point",
+        "text": "Press **New Quotation**.",
+        "target": [
+          "button[name='action_sale_quotations_new']",
+          "button[name='action_new_quotation']"
+        ],
+        "wait": "appear",
+        "wait_for": ".o_field_widget[name='order_line']",
+        "user_only": true
+      },
+      {
+        "id": "line",
+        "type": "point",
+        "text": "Add what you're offering.",
+        "target": ".o_field_widget[name='order_line'] .o_field_x2many_list_row_add a",
+        "open": ".o_notebook_headers [name='order_lines']",
+        "auto_allowed": true
+      },
+      {
+        "id": "send",
+        "type": "point",
+        "text": "When it's ready, send it by email from here.",
+        "target": "button[name='action_quotation_send']",
+        "wait": "next",
+        "user_only": true
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! You'll find the quotation under the opportunity's **Quotations** button."
+      }
+    ]
+  }
+]

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+    <t t-name="phyllobit_ai_assistant.Rating">
+        <div class="o_pai_rating">
+            <t t-if="!state.answer">
+                <span t-if="!props.isShort">Was this useful?</span>
+                <button type="button" class="o_pai_icon" title="It was useful" aria-label="It was useful"
+                        t-on-click="() => this.rate('good')">
+                    <i class="fa fa-thumbs-o-up" role="img" aria-hidden="true"/>
+                </button>
+                <button type="button" class="o_pai_icon" title="It was not useful" aria-label="It was not useful"
+                        t-on-click="() => this.rate('bad')">
+                    <i class="fa fa-thumbs-o-down" role="img" aria-hidden="true"/>
+                </button>
+            </t>
+            <form t-elif="state.answer === 'bad' and !state.sent" t-on-submit.prevent="send">
+                <input type="text" class="o_pai_input" t-ref="comment" t-model="state.comment"
+                       maxlength="500" autocomplete="off" placeholder="What was missing?"
+                       aria-label="What was missing?"/>
+                <button type="submit" class="o_pai_btn">Send</button>
+            </form>
+            <span t-else="">Thank you!</span>
+        </div>
+    </t>
+
+</templates>

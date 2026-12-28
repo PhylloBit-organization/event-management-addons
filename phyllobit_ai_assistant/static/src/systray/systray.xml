@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+    <t t-name="phyllobit_ai_assistant.Systray">
+        <div class="o_pai_systray_item">
+            <button t-if="state.inSystray" type="button" class="o_pai_systray"
+                    t-att-title="assistant.title"
+                    aria-label="Phyllobit AI Assistant"
+                    t-on-click="() => this.assistant.toggle()">
+                <span class="o_frog_only_head"><Frog mood="'idle'"/></span>
+            </button>
+        </div>
+    </t>
+
+</templates>

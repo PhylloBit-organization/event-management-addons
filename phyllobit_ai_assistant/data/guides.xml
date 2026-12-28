@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!-- The guides of the standard apps, one file for each app in data/guides/. The
+         ones of the apps that are not installed are loaded too, but nobody sees
+         them until their menu exists. -->
+    <function
+        model="phyllobit.ai.guide"
+        name="_load_guide_files"
+        eval="['phyllobit_ai_assistant', [
+            'general', 'discuss', 'calendar', 'contacts', 'crm', 'sale', 'account',
+            'purchase', 'purchase_request', 'stock', 'project', 'hr_timesheet', 'hr',
+            'hr_attendance', 'hr_holidays', 'fleet', 'maintenance', 'boards', 'settings',
+            'assistant',
+        ]]"
+    />
+</odoo>

@@ -1,0 +1,379 @@
+{
+  "data": [
+    {
+      "code": "tasks",
+      "name": "Tasks",
+      "criterion": "Tasks and to-dos, open and done",
+      "keywords": [
+        "to-dos",
+        "pending work"
+      ],
+      "sequence": 10,
+      "model": "project.task",
+      "date": "create_date",
+      "menu": "project.menu_main_pm",
+      "fields": [
+        {
+          "name": "name",
+          "label": "Title",
+          "uses": "filter show"
+        },
+        {
+          "name": "project_id",
+          "label": "Project",
+          "uses": "filter group show"
+        },
+        {
+          "name": "stage_id",
+          "label": "Stage",
+          "uses": "filter group"
+        },
+        {
+          "name": "state",
+          "label": "Status",
+          "uses": "filter group show"
+        },
+        {
+          "name": "user_ids",
+          "label": "Assigned to",
+          "uses": "filter group show"
+        },
+        {
+          "name": "date_deadline",
+          "label": "Deadline",
+          "uses": "filter group show"
+        },
+        {
+          "name": "open",
+          "label": "Still open",
+          "domain": "[('state', 'not in', ['1_done', '1_canceled'])]"
+        },
+        {
+          "name": "late",
+          "label": "Late",
+          "domain": "[('state', 'not in', ['1_done', '1_canceled']), ('date_deadline', '<', context_today().strftime('%Y-%m-%d'))]"
+        },
+        {
+          "name": "create_date",
+          "label": "Created on",
+          "uses": "filter group"
+        },
+        {
+          "name": "partner_id",
+          "label": "Customer",
+          "uses": "filter group"
+        },
+        {
+          "name": "company_id",
+          "label": "Company",
+          "uses": "filter group"
+        }
+      ]
+    },
+    {
+      "code": "activities",
+      "name": "Activities",
+      "criterion": "Activities still to do",
+      "keywords": [
+        "reminders",
+        "follow-ups"
+      ],
+      "sequence": 20,
+      "model": "mail.activity",
+      "date": "date_deadline",
+      "fields": [
+        {
+          "name": "activity_type_id",
+          "label": "Kind",
+          "uses": "filter group show"
+        },
+        {
+          "name": "user_id",
+          "label": "Assigned to",
+          "uses": "filter group show"
+        },
+        {
+          "name": "date_deadline",
+          "label": "Deadline",
+          "uses": "filter group show"
+        },
+        {
+          "name": "summary",
+          "label": "Summary",
+          "uses": "filter show"
+        },
+        {
+          "name": "res_name",
+          "label": "Record",
+          "uses": "show"
+        },
+        {
+          "name": "late",
+          "label": "Late",
+          "domain": "[('date_deadline', '<', context_today().strftime('%Y-%m-%d'))]"
+        },
+        {
+          "name": "create_date",
+          "label": "Created on",
+          "uses": "filter"
+        }
+      ]
+    },
+    {
+      "code": "timesheets",
+      "name": "Timesheets",
+      "criterion": "Hours logged in timesheets",
+      "keywords": [
+        "hours",
+        "time spent"
+      ],
+      "sequence": 30,
+      "model": "account.analytic.line",
+      "domain": [
+        [
+          "project_id",
+          "!=",
+          false
+        ]
+      ],
+      "date": "date",
+      "menu": "hr_timesheet.timesheet_menu_activity_all",
+      "groups": [
+        "hr_timesheet.group_hr_timesheet_user"
+      ],
+      "fields": [
+        {
+          "name": "employee_id",
+          "label": "Employee",
+          "uses": "filter group show"
+        },
+        {
+          "name": "project_id",
+          "label": "Project",
+          "uses": "filter group show"
+        },
+        {
+          "name": "task_id",
+          "label": "Task",
+          "uses": "filter group"
+        },
+        {
+          "name": "date",
+          "label": "Date",
+          "uses": "filter group show"
+        },
+        {
+          "name": "name",
+          "label": "Description",
+          "uses": "filter show"
+        },
+        {
+          "name": "unit_amount",
+          "label": "Hours",
+          "uses": "measure show"
+        }
+      ]
+    },
+    {
+      "code": "meetings",
+      "name": "Meetings",
+      "criterion": "Meetings of the calendar",
+      "keywords": [
+        "calendar",
+        "appointments",
+        "agenda"
+      ],
+      "sequence": 40,
+      "model": "calendar.event",
+      "date": "start",
+      "menu": "calendar.mail_menu_calendar",
+      "fields": [
+        {
+          "name": "name",
+          "label": "Title",
+          "uses": "filter show"
+        },
+        {
+          "name": "start",
+          "label": "Start",
+          "uses": "filter group show"
+        },
+        {
+          "name": "partner_ids",
+          "label": "Attendees",
+          "uses": "filter group show"
+        },
+        {
+          "name": "user_id",
+          "label": "Organizer",
+          "uses": "filter group"
+        },
+        {
+          "name": "location",
+          "label": "Place",
+          "uses": "filter show"
+        },
+        {
+          "name": "duration",
+          "label": "Hours",
+          "uses": "measure show"
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "code": "tasks_mine",
+      "name": "My open tasks",
+      "keywords": [
+        "my tasks",
+        "what do I have to do",
+        "what is pending"
+      ],
+      "data": "tasks",
+      "sequence": 10,
+      "show": [
+        "project_id",
+        "date_deadline"
+      ],
+      "filters": [
+        {
+          "field": "user_ids",
+          "operator": "is",
+          "value": "me"
+        },
+        {
+          "field": "open",
+          "operator": "is"
+        }
+      ],
+      "limit": 8
+    },
+    {
+      "code": "tasks_late",
+      "name": "Late tasks",
+      "keywords": [
+        "overdue tasks",
+        "tasks out of time"
+      ],
+      "data": "tasks",
+      "sequence": 20,
+      "group_by": "user_ids",
+      "filters": [
+        {
+          "field": "late",
+          "operator": "is"
+        }
+      ],
+      "limit": 12
+    },
+    {
+      "code": "activities_today",
+      "name": "My activities for today",
+      "keywords": [
+        "what do I have today",
+        "activities of today"
+      ],
+      "data": "activities",
+      "sequence": 28,
+      "show": [
+        "res_name"
+      ],
+      "period": "today",
+      "filters": [
+        {
+          "field": "user_id",
+          "operator": "is",
+          "value": "me"
+        }
+      ],
+      "limit": 8
+    },
+    {
+      "code": "activities_late",
+      "name": "My late activities",
+      "keywords": [
+        "overdue activities",
+        "late activities",
+        "what is late"
+      ],
+      "data": "activities",
+      "sequence": 30,
+      "show": [
+        "res_name",
+        "date_deadline"
+      ],
+      "filters": [
+        {
+          "field": "user_id",
+          "operator": "is",
+          "value": "me"
+        },
+        {
+          "field": "late",
+          "operator": "is"
+        }
+      ],
+      "limit": 8
+    },
+    {
+      "code": "timesheets_month",
+      "name": "Hours this month",
+      "keywords": [
+        "hours of the month",
+        "how many hours have been spent this month",
+        "hours by project"
+      ],
+      "data": "timesheets",
+      "sequence": 40,
+      "operation": "sum",
+      "measure": "unit_amount",
+      "group_by": "project_id",
+      "period": "this_month",
+      "limit": 12
+    },
+    {
+      "code": "meetings_week",
+      "name": "My meetings this week",
+      "keywords": [
+        "my agenda",
+        "what meetings do I have"
+      ],
+      "data": "meetings",
+      "sequence": 50,
+      "show": [
+        "start"
+      ],
+      "period": "this_week",
+      "filters": [
+        {
+          "field": "partner_ids",
+          "operator": "is",
+          "value": "me"
+        }
+      ],
+      "order": "least",
+      "limit": 8
+    }
+  ],
+  "questions": [
+    {
+      "question": "¿Cuántas tareas tengo pendientes?",
+      "tool": "count_records",
+      "values": {
+        "dataset": "tasks",
+        "filters": [
+          {
+            "field": "user_ids",
+            "operator": "is",
+            "value": "me"
+          },
+          {
+            "field": "open",
+            "operator": "is"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,214 @@
+{
+  "data": [
+    {
+      "code": "purchase_orders",
+      "name": "Purchase orders",
+      "criterion": "Requests for quotation and purchase orders, excluding cancelled ones",
+      "keywords": [
+        "purchases",
+        "orders to vendors"
+      ],
+      "sequence": 10,
+      "model": "purchase.order",
+      "domain": [
+        [
+          "state",
+          "!=",
+          "cancel"
+        ]
+      ],
+      "date": "date_order",
+      "menu": "purchase.menu_purchase_form_action",
+      "fields": [
+        {
+          "name": "name",
+          "label": "Number",
+          "uses": "filter show"
+        },
+        {
+          "name": "partner_id",
+          "label": "Vendor",
+          "uses": "filter group show"
+        },
+        {
+          "name": "user_id",
+          "label": "Buyer",
+          "uses": "filter group"
+        },
+        {
+          "name": "state",
+          "label": "Status",
+          "uses": "filter group show"
+        },
+        {
+          "name": "invoice_status",
+          "label": "Billing",
+          "uses": "filter group"
+        },
+        {
+          "name": "receipt_status",
+          "label": "Receipt",
+          "uses": "filter group"
+        },
+        {
+          "name": "to_arrive",
+          "label": "Confirmed and still to arrive",
+          "domain": "[('state', '=', 'purchase'), ('receipt_status', 'in', ['pending', 'partial'])]"
+        },
+        {
+          "name": "date_order",
+          "label": "Order deadline",
+          "uses": "filter group show"
+        },
+        {
+          "name": "date_approve",
+          "label": "Confirmed on",
+          "uses": "filter group show"
+        },
+        {
+          "name": "date_planned",
+          "label": "Expected arrival",
+          "uses": "filter group show"
+        },
+        {
+          "name": "amount_untaxed",
+          "label": "Amount without VAT",
+          "uses": "filter measure show"
+        },
+        {
+          "name": "amount_total",
+          "label": "Total with VAT",
+          "uses": "filter measure show"
+        },
+        {
+          "name": "company_id",
+          "label": "Company",
+          "uses": "filter group"
+        }
+      ]
+    },
+    {
+      "code": "purchase_requests",
+      "name": "Purchase requests",
+      "criterion": "Purchase requests, excluding rejected ones",
+      "keywords": [
+        "material requests"
+      ],
+      "sequence": 20,
+      "model": "purchase.request",
+      "domain": [
+        [
+          "state",
+          "!=",
+          "rejected"
+        ]
+      ],
+      "date": "date_start",
+      "menu": "purchase_request.menu_purchase_request_pro_mgt",
+      "fields": [
+        {
+          "name": "name",
+          "label": "Number",
+          "uses": "filter show"
+        },
+        {
+          "name": "requested_by",
+          "label": "Requested by",
+          "uses": "filter group show"
+        },
+        {
+          "name": "state",
+          "label": "Status",
+          "uses": "filter group show"
+        },
+        {
+          "name": "date_start",
+          "label": "Date",
+          "uses": "filter group show"
+        },
+        {
+          "name": "estimated_cost",
+          "label": "Estimated cost",
+          "uses": "measure show"
+        },
+        {
+          "name": "company_id",
+          "label": "Company",
+          "uses": "filter group"
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "code": "purchase_orders_month",
+      "name": "Purchases this month",
+      "keywords": [
+        "how much have we bought this month",
+        "purchase orders of the month"
+      ],
+      "data": "purchase_orders",
+      "sequence": 10,
+      "operation": "sum",
+      "measure": "amount_untaxed",
+      "period": "this_month",
+      "filters": [
+        {
+          "field": "state",
+          "operator": "is",
+          "value": [
+            "purchase",
+            "done"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "purchase_orders_late",
+      "name": "Purchases still to arrive",
+      "keywords": [
+        "late orders",
+        "orders not received",
+        "what has not arrived"
+      ],
+      "data": "purchase_orders",
+      "sequence": 20,
+      "show": [
+        "partner_id",
+        "date_planned",
+        "amount_untaxed"
+      ],
+      "filters": [
+        {
+          "field": "to_arrive",
+          "operator": "is"
+        }
+      ],
+      "order": "least",
+      "limit": 8
+    },
+    {
+      "code": "purchase_requests_open",
+      "name": "Purchase requests to approve",
+      "keywords": [
+        "requests waiting for approval"
+      ],
+      "data": "purchase_requests",
+      "sequence": 30,
+      "show": [
+        "requested_by",
+        "date_start"
+      ],
+      "filters": [
+        {
+          "field": "state",
+          "operator": "is",
+          "value": "to_approve"
+        }
+      ],
+      "order": "least",
+      "limit": 8
+    }
+  ],
+  "questions": []
+}

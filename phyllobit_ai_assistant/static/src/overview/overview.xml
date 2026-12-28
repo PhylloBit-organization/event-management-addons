@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="phyllobit_ai_assistant.Overview">
+        <div class="o_action o_pai_over" t-ref="root">
+            <Layout display="display">
+                <t t-set-slot="layout-actions">
+                    <div t-if="!state.data.is_new" class="btn-group" role="group" aria-label="Period">
+                        <button
+                            t-foreach="periods"
+                            t-as="period"
+                            t-key="period.days"
+                            type="button"
+                            class="btn btn-secondary"
+                            t-att-class="{ active: period.days === state.data.days }"
+                            t-att-aria-pressed="period.days === state.data.days ? 'true' : 'false'"
+                            t-on-click="() => this.load(period.days)"
+                            t-out="period.name"
+                        />
+                    </div>
+                </t>
+                <div t-if="state.data.is_new" class="o_pai_over_new">
+                    <div class="o_pai_over_frog"><Frog mood="'hello'"/></div>
+                    <h2>Nobody has asked Phyllobit anything yet</h2>
+                    <p>Here you will see which guides are followed, where users stop and which questions Phyllobit couldn't answer.</p>
+                    <button type="button" class="btn btn-primary" t-on-click="openGuides">See the Guides</button>
+                </div>
+                <main t-else="" class="o_pai_over_page" t-att-class="{ o_pai_over_loading: state.isLoading }" t-att-aria-busy="state.isLoading ? 'true' : 'false'">
+                    <h2 class="o_pai_over_headline">
+                        <t t-foreach="headline" t-as="piece" t-key="piece_index">
+                            <b t-if="piece.strong" t-out="piece.text"/>
+                            <t t-else="" t-out="piece.text"/>
+                        </t>
+                    </h2>
+                    <button
+                        t-if="state.data.failure"
+                        type="button"
+                        class="o_pai_over_failure"
+                        t-att-disabled="!canConfigure"
+                        t-on-click="openSettings"
+                    >
+                        <i class="fa fa-exclamation-triangle" role="img" aria-hidden="true"/>
+                        <span><b>The AI isn't answering.</b> <t t-out="state.data.failure.text"/></span>
+                        <span t-if="canConfigure" class="o_pai_over_go">Open the Settings</span>
+                    </button>
+
+                    <dl class="o_pai_over_tiles" data-part="figures">
+                        <div t-foreach="tiles" t-as="tile" t-key="tile.name" class="o_pai_over_tile">
+                            <dt t-out="tile.label"/>
+                            <dd class="o_pai_over_figure" t-out="tile.value"/>
+                            <dd class="o_pai_over_note" t-out="tile.note"/>
+                            <dd t-if="tile.meter" class="o_pai_over_meter" aria-hidden="true">
+                                <span t-att-style="tile.meter"/>
+                            </dd>
+                        </div>
+                    </dl>
+
+                    <section
+                        t-foreach="charts"
+                        t-as="chart"
+                        t-key="chart.name"
+                        class="o_pai_over_card"
+                        t-att-data-part="chart.name"
+                    >
+                        <h3 t-out="chart.title"/>
+                        <p class="o_pai_over_total">
+                            <span class="o_pai_over_figure" t-out="chart.total"/>
+                            <span class="o_pai_over_note" t-out="chart.change"/>
+                        </p>
+                        <DayColumns
+                            label="chart.title"
+                            columns="chart.columns"
+                            open="(column) => this.openChart(chart.name, column)"
+                        />
+                        <button type="button" class="o_pai_over_open" t-on-click="() => this.openChart(chart.name)">
+                            See them day by day <i class="fa fa-long-arrow-right" role="img" aria-hidden="true"/>
+                        </button>
+                    </section>
+
+                    <section class="o_pai_over_card" data-part="guides">
+                        <h3>Most followed guides</h3>
+                        <ul t-if="guides.length" class="o_pai_over_rows">
+                            <li t-foreach="guides" t-as="guide" t-key="guide.id">
+                                <button type="button" t-on-click="() => this.openRunsOf(guide)">
+                                    <span class="o_pai_over_label" t-out="guide.name"/>
+                                    <span class="o_pai_over_value" t-out="sayNumber(guide.times)"/>
+                                    <span class="o_pai_over_length" t-att-style="guide.style" aria-hidden="true"/>
+                                </button>
+                            </li>
+                        </ul>
+                        <p t-else="" class="o_pai_over_none">Nobody followed a guide in this period.</p>
+                        <button type="button" class="o_pai_over_open" t-on-click="() => this.openRuns('group_name')">
+                            See all <i class="fa fa-long-arrow-right" role="img" aria-hidden="true"/>
+                        </button>
+                    </section>
+
+                    <section class="o_pai_over_card" data-part="stuck">
+                        <h3>Where users stop</h3>
+                        <ul t-if="state.data.stuck.length" class="o_pai_over_rows">
+                            <li t-foreach="state.data.stuck" t-as="row" t-key="row_index">
+                                <button type="button" t-on-click="() => this.openRecord('phyllobit.ai.guide', row.id)">
+                                    <span class="o_pai_over_label" t-out="row.step"/>
+                                    <span class="o_pai_over_value" t-out="sayTimes(row.times)"/>
+                                    <span class="o_pai_over_small">
+                                        <t t-out="row.name"/> ·
+                                        <span t-if="row.is_lost" class="o_pai_over_lost"><i class="fa fa-exclamation-triangle" role="img" aria-hidden="true"/> Phyllobit can't find it</span>
+                                        <t t-else="">They stop here</t>
+                                    </span>
+                                </button>
+                            </li>
+                        </ul>
+                        <p t-else="" class="o_pai_over_none">Nobody stopped halfway in this period.</p>
+                        <button type="button" class="o_pai_over_open" t-on-click="() => this.openRuns('lost')">
+                            See the guides with a step that was not found <i class="fa fa-long-arrow-right" role="img" aria-hidden="true"/>
+                        </button>
+                    </section>
+
+                    <section class="o_pai_over_card" data-part="unanswered">
+                        <h3>Unanswered questions</h3>
+                        <ul t-if="state.data.unanswered.length" class="o_pai_over_rows">
+                            <li t-foreach="state.data.unanswered" t-as="asked" t-key="asked.text" class="o_pai_over_asked">
+                                <span class="o_pai_over_label" t-out="asked.text"/>
+                                <button type="button" class="o_pai_over_teach" t-on-click="() => this.teach(asked)">Teach It</button>
+                                <span class="o_pai_over_small" t-out="sayAsked(asked)"/>
+                            </li>
+                        </ul>
+                        <p t-else="" class="o_pai_over_none">Phyllobit had an answer for everything.</p>
+                        <button type="button" class="o_pai_over_open" t-on-click="() => this.openQuestions('without_answer')">
+                            See the unanswered questions <i class="fa fa-long-arrow-right" role="img" aria-hidden="true"/>
+                        </button>
+                    </section>
+
+                    <section class="o_pai_over_card" data-part="comments">
+                        <h3>What users missed</h3>
+                        <ul t-if="state.data.comments.length" class="o_pai_over_rows">
+                            <li t-foreach="state.data.comments" t-as="said" t-key="said.key">
+                                <button type="button" t-att-disabled="!said.guide_id and !said.log_id" t-on-click="() => this.openComment(said)">
+                                    <span t-if="said.comment" class="o_pai_over_label" t-out="said.comment"/>
+                                    <span t-else="" class="o_pai_over_label o_pai_over_silent">It was not useful, without a comment</span>
+                                    <span class="o_pai_over_small"><t t-out="said.title"/> · <t t-out="sayDay(said.day)"/></span>
+                                </button>
+                            </li>
+                        </ul>
+                        <p t-else="" class="o_pai_over_none">Nobody missed anything in this period.</p>
+                        <button type="button" class="o_pai_over_open" t-on-click="() => this.openRuns('bad')">
+                            See the guides that were not useful <i class="fa fa-long-arrow-right" role="img" aria-hidden="true"/>
+                        </button>
+                    </section>
+                </main>
+            </Layout>
+        </div>
+    </t>
+</templates>

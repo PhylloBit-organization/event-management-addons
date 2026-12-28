@@ -1,0 +1,20 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_guide_user,phyllobit.ai.guide user,model_phyllobit_ai_guide,group_user,1,0,0,0
+access_guide_manager,phyllobit.ai.guide manager,model_phyllobit_ai_guide,group_manager,1,1,1,1
+access_guide_step_user,phyllobit.ai.guide.step user,model_phyllobit_ai_guide_step,group_user,1,0,0,0
+access_guide_step_manager,phyllobit.ai.guide.step manager,model_phyllobit_ai_guide_step,group_manager,1,1,1,1
+access_guide_option_user,phyllobit.ai.guide.option user,model_phyllobit_ai_guide_option,group_user,1,0,0,0
+access_guide_option_manager,phyllobit.ai.guide.option manager,model_phyllobit_ai_guide_option,group_manager,1,1,1,1
+access_guide_run_user,phyllobit.ai.guide.run user,model_phyllobit_ai_guide_run,group_user,1,0,0,0
+access_guide_run_manager,phyllobit.ai.guide.run manager,model_phyllobit_ai_guide_run,group_manager,1,0,0,1
+access_guide_paste_manager,phyllobit.ai.guide.paste manager,model_phyllobit_ai_guide_paste,group_manager,1,1,1,1
+access_teach_manager,phyllobit.ai.teach manager,model_phyllobit_ai_teach,group_manager,1,1,1,1
+access_log_user,phyllobit.ai.log user,model_phyllobit_ai_log,group_user,1,0,0,0
+access_log_manager,phyllobit.ai.log manager,model_phyllobit_ai_log,group_manager,1,0,0,1
+access_knowledge_user,phyllobit.ai.knowledge user,model_phyllobit_ai_knowledge,group_user,1,0,0,0
+access_knowledge_manager,phyllobit.ai.knowledge manager,model_phyllobit_ai_knowledge,group_manager,1,1,1,1
+access_knowledge_import_manager,phyllobit.ai.knowledge.import manager,model_phyllobit_ai_knowledge_import,group_manager,1,1,1,1
+access_data_model_manager,phyllobit.ai.data_model manager,model_phyllobit_ai_data_model,group_manager,1,1,1,1
+access_data_field_manager,phyllobit.ai.data_field manager,model_phyllobit_ai_data_field,group_manager,1,1,1,1
+access_query_manager,phyllobit.ai.query manager,model_phyllobit_ai_query,group_manager,1,1,1,1
+access_question_manager,phyllobit.ai.question manager,model_phyllobit_ai_question,group_manager,1,1,1,1

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="phyllobit_ai_assistant.DayColumns">
+        <div
+            class="o_pai_days"
+            role="group"
+            tabindex="0"
+            t-att-aria-label="props.label"
+            t-on-keydown="onKeydown"
+            t-on-focusin="onFocusin"
+            t-on-focusout="() => this.point(null)"
+            t-on-pointerleave="onPointerleave"
+        >
+            <div class="o_pai_days_plot">
+                <span class="o_pai_days_line o_pai_days_top"><i t-out="top"/></span>
+                <span class="o_pai_days_line o_pai_days_half"><i t-out="top / 2"/></span>
+                <div class="o_pai_days_bars">
+                    <div
+                        t-foreach="bars"
+                        t-as="bar"
+                        t-key="bar.index"
+                        class="o_pai_days_slot"
+                        t-att-class="{ o_pai_days_at: bar.value and bar.index === state.at }"
+                        t-on-pointerenter="() => this.point(bar.index)"
+                        t-on-click="(ev) => this.onClick(ev, bar.index)"
+                    >
+                        <span class="o_pai_days_bar" t-att-style="bar.style"/>
+                    </div>
+                </div>
+                <div
+                    t-if="tip"
+                    class="o_pai_days_tip"
+                    t-attf-class="o_pai_days_tip_{{ tip.side }}"
+                    t-att-style="tip.style"
+                    aria-live="polite"
+                >
+                    <b t-out="tip.value"/> <span t-out="tip.days"/>
+                </div>
+            </div>
+            <div
+                class="o_pai_days_names"
+                t-att-class="{ o_pai_days_some: days.length !== props.columns.length }"
+                t-attf-style="--pai-days: {{ props.columns.length }}"
+            >
+                <span t-foreach="days" t-as="day" t-key="day.index" t-att-style="day.style" t-out="day.text"/>
+            </div>
+        </div>
+    </t>
+</templates>

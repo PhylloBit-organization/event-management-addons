@@ -1,0 +1,126 @@
+{
+  "data": [
+    {
+      "code": "bills_read",
+      "name": "Vendor bills read with AI",
+      "criterion": "Vendor bills and credit notes read from their PDF",
+      "keywords": [
+        "bills read",
+        "bill reader",
+        "read invoices"
+      ],
+      "sequence": 10,
+      "model": "account.move",
+      "domain": [
+        [
+          "move_type",
+          "in",
+          [
+            "in_invoice",
+            "in_refund"
+          ]
+        ],
+        [
+          "ai_reader_state",
+          "!=",
+          false
+        ],
+        [
+          "state",
+          "!=",
+          "cancel"
+        ]
+      ],
+      "date": "create_date",
+      "menu": "ai_bill_reader.menu_ai_reader_desk",
+      "fields": [
+        {
+          "name": "partner_id",
+          "label": "Vendor",
+          "uses": "filter group show"
+        },
+        {
+          "name": "ref",
+          "label": "Number of the bill",
+          "uses": "filter show"
+        },
+        {
+          "name": "ai_reader_state",
+          "label": "Result of the reading",
+          "uses": "filter group show"
+        },
+        {
+          "name": "ai_reader_note",
+          "label": "Why it has to be reviewed",
+          "uses": "show"
+        },
+        {
+          "name": "state",
+          "label": "Status",
+          "uses": "filter group show"
+        },
+        {
+          "name": "invoice_date",
+          "label": "Date of the bill",
+          "uses": "filter group show"
+        },
+        {
+          "name": "create_date",
+          "label": "Read on",
+          "uses": "filter group"
+        },
+        {
+          "name": "amount_total",
+          "label": "Total with taxes",
+          "uses": "filter measure show"
+        },
+        {
+          "name": "company_id",
+          "label": "Company",
+          "uses": "filter group"
+        }
+      ],
+      "countable": false
+    }
+  ],
+  "queries": [
+    {
+      "code": "bills_to_review",
+      "name": "Read bills to review",
+      "keywords": [
+        "bills to review",
+        "what do I have to review",
+        "bills with problems"
+      ],
+      "data": "bills_read",
+      "sequence": 10,
+      "show": [
+        "ref",
+        "ai_reader_note",
+        "amount_total"
+      ],
+      "filters": [
+        {
+          "field": "ai_reader_state",
+          "operator": "is",
+          "value": "review"
+        },
+        {
+          "field": "state",
+          "operator": "is",
+          "value": "draft"
+        }
+      ],
+      "limit": 8
+    }
+  ],
+  "questions": [
+    {
+      "question": "¿Qué facturas leídas tengo que revisar?",
+      "tool": "search_records",
+      "values": {
+        "dataset": "bills_read"
+      }
+    }
+  ]
+}

@@ -1,0 +1,181 @@
+[
+  {
+    "code": "leave_request",
+    "name": "Request time off",
+    "description": "How many days you have left, the type, the dates and the document, if it needs one.",
+    "keywords": [
+      "holidays",
+      "time off",
+      "sick leave",
+      "day off",
+      "ask for holidays",
+      "i am ill",
+      "how many days off do i have left",
+      "my time off balance"
+    ],
+    "sequence": 10,
+    "start": {
+      "menu": "hr_holidays.hr_leave_menu_new_request"
+    },
+    "models": [
+      "hr.leave"
+    ],
+    "steps": [
+      {
+        "id": "open",
+        "type": "navigate",
+        "menu": "hr_holidays.hr_leave_menu_new_request"
+      },
+      {
+        "id": "left",
+        "type": "point",
+        "text": "These are the days you have left of each type.",
+        "target": ".o_timeoff_dashboard",
+        "wait": "next",
+        "optional": true
+      },
+      {
+        "id": "new",
+        "type": "point",
+        "text": "Press **New**.",
+        "target": [
+          ".btn-time-off",
+          ".o_list_button_add",
+          ".o-kanban-button-new",
+          ".o_form_button_create"
+        ],
+        "wait": "appear",
+        "wait_for": [
+          ".modal .o_field_widget[name='holiday_status_id']",
+          ".o_form_view .o_form_status_indicator_new_record"
+        ],
+        "auto_allowed": true
+      },
+      {
+        "id": "type",
+        "type": "point",
+        "text": "What is it: holiday, sick leave, a personal matter…?",
+        "target": ".o_field_widget[name='holiday_status_id'] input",
+        "wait": "value"
+      },
+      {
+        "id": "days",
+        "type": "point",
+        "text": "From which day to which day?",
+        "target": [
+          ".o_field_widget[name='request_date_from']",
+          ".o_field_widget[name='date_from']"
+        ],
+        "wait": "next"
+      },
+      {
+        "id": "reason",
+        "type": "point",
+        "text": "Say why, if needed.",
+        "target": [
+          ".o_field_widget[name='name'] textarea",
+          ".o_field_widget[name='name'] input"
+        ],
+        "wait": "next",
+        "optional": true
+      },
+      {
+        "id": "paper",
+        "type": "point",
+        "text": "If there's a supporting document, attach it here.",
+        "target": [
+          ".o_field_widget[name='supported_attachment_ids']",
+          ".o_attach"
+        ],
+        "wait": "next",
+        "user_only": true,
+        "optional": true
+      },
+      {
+        "id": "save",
+        "type": "point",
+        "text": "Save it: the request goes off for approval.",
+        "target": ".o_form_button_save",
+        "wait": "disappear",
+        "wait_for": ".modal .o_field_widget[name='holiday_status_id']",
+        "user_only": true
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! This calendar will show whether it's been approved."
+      }
+    ]
+  },
+  {
+    "code": "leave_approve",
+    "name": "Approve my team's time off",
+    "description": "The requests waiting for you, and what to do with each one.",
+    "keywords": [
+      "approve holidays",
+      "approve time off",
+      "requests of my team",
+      "refuse a request"
+    ],
+    "sequence": 20,
+    "start": {
+      "menu": "hr_holidays.menu_open_department_leave_approve"
+    },
+    "models": [
+      "hr.leave"
+    ],
+    "steps": [
+      {
+        "id": "open",
+        "type": "navigate",
+        "menu": "hr_holidays.menu_open_department_leave_approve"
+      },
+      {
+        "id": "row",
+        "type": "point",
+        "text": "These requests are waiting. Open one.",
+        "target": [
+          ".o_data_row",
+          ".o_kanban_record:not(.o_kanban_ghost)"
+        ],
+        "wait": "appear",
+        "wait_for": ".o_form_view .o_control_panel",
+        "otherwise": "none"
+      },
+      {
+        "id": "days",
+        "type": "point",
+        "text": "Check the days, and how much time off they have left.",
+        "target": [
+          ".o_field_widget[name='request_date_from']",
+          ".o_field_widget[name='date_from']",
+          ".o_form_sheet"
+        ],
+        "wait": "next"
+      },
+      {
+        "id": "decide",
+        "type": "point",
+        "text": "**Approve** or **refuse** it. The person is notified.",
+        "target": [
+          "button[name='action_approve']",
+          "button[name='action_validate']",
+          "button[name='action_refuse']"
+        ],
+        "wait": "next",
+        "user_only": true,
+        "optional": true
+      },
+      {
+        "id": "decided",
+        "type": "end",
+        "text": "Done! The team calendar shows who is out each day."
+      },
+      {
+        "id": "none",
+        "type": "end",
+        "text": "You're up to date: no requests are waiting."
+      }
+    ]
+  }
+]

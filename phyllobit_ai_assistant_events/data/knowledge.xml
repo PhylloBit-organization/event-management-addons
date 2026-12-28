@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!-- The first one goes in every question. -->
+    <function
+        model="phyllobit.ai.knowledge"
+        name="_load_manual_files"
+        eval="['phyllobit_ai_assistant_events', {
+            '00_Como_trabaja_la_empresa': '',
+            '01_Tarjetas_NFC': 'stock_picking_nfc',
+            '02_Lector_de_facturas': 'ai_bill_reader',
+            '03_Horas_de_partes_en_la_nomina': 'payroll_timesheet',
+        }, ['00_Como_trabaja_la_empresa']]"
+    />
+</odoo>

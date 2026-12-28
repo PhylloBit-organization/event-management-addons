@@ -1,0 +1,243 @@
+{
+  "data": [
+    {
+      "code": "stock_on_hand",
+      "name": "Stock on hand",
+      "criterion": "What is in the internal locations right now",
+      "keywords": [
+        "inventory",
+        "how many are left",
+        "quantity of a product"
+      ],
+      "sequence": 10,
+      "model": "stock.quant",
+      "domain": [
+        [
+          "location_id.usage",
+          "=",
+          "internal"
+        ]
+      ],
+      "menu": "stock.menu_product_stock",
+      "countable": false,
+      "fields": [
+        {
+          "name": "product_id",
+          "label": "Product",
+          "uses": "filter group show"
+        },
+        {
+          "name": "location_id",
+          "label": "Location",
+          "uses": "filter group show"
+        },
+        {
+          "name": "lot_id",
+          "label": "Lot or serial number",
+          "uses": "filter group"
+        },
+        {
+          "name": "product_categ_id",
+          "label": "Category",
+          "uses": "filter group"
+        },
+        {
+          "name": "quantity",
+          "label": "Quantity",
+          "uses": "filter measure show"
+        },
+        {
+          "name": "reserved_quantity",
+          "label": "Reserved",
+          "uses": "measure show"
+        },
+        {
+          "name": "company_id",
+          "label": "Company",
+          "uses": "filter group"
+        }
+      ]
+    },
+    {
+      "code": "transfers",
+      "name": "Transfers",
+      "criterion": "Receipts, deliveries and transfers, excluding cancelled ones",
+      "keywords": [
+        "receipts",
+        "deliveries",
+        "delivery notes"
+      ],
+      "sequence": 20,
+      "model": "stock.picking",
+      "domain": [
+        [
+          "state",
+          "!=",
+          "cancel"
+        ]
+      ],
+      "date": "scheduled_date",
+      "menu": "stock.menu_stock_root",
+      "fields": [
+        {
+          "name": "name",
+          "label": "Number",
+          "uses": "filter show"
+        },
+        {
+          "name": "picking_type_id",
+          "label": "Operation",
+          "uses": "filter group show"
+        },
+        {
+          "name": "picking_type_code",
+          "label": "Receipt, delivery or internal",
+          "uses": "filter group"
+        },
+        {
+          "name": "partner_id",
+          "label": "Contact",
+          "uses": "filter group show"
+        },
+        {
+          "name": "state",
+          "label": "Status",
+          "uses": "filter group show"
+        },
+        {
+          "name": "scheduled_date",
+          "label": "Scheduled date",
+          "uses": "filter group show"
+        },
+        {
+          "name": "date_done",
+          "label": "Done on",
+          "uses": "filter group show"
+        },
+        {
+          "name": "location_dest_id",
+          "label": "Destination",
+          "uses": "filter group show"
+        },
+        {
+          "name": "to_do",
+          "label": "Still to be done",
+          "domain": "[('state', 'in', ['waiting', 'confirmed', 'assigned'])]"
+        },
+        {
+          "name": "late",
+          "label": "Behind schedule",
+          "domain": "[('state', 'in', ['waiting', 'confirmed', 'assigned']), ('scheduled_date', '<', context_today().strftime('%Y-%m-%d'))]"
+        },
+        {
+          "name": "company_id",
+          "label": "Company",
+          "uses": "filter group"
+        }
+      ]
+    },
+    {
+      "code": "products",
+      "name": "Products",
+      "criterion": "Active products",
+      "keywords": [
+        "articles",
+        "catalogue",
+        "prices"
+      ],
+      "sequence": 30,
+      "model": "product.template",
+      "menu": "stock.menu_product_variant_config_stock",
+      "fields": [
+        {
+          "name": "default_code",
+          "label": "Reference",
+          "uses": "filter show"
+        },
+        {
+          "name": "categ_id",
+          "label": "Category",
+          "uses": "filter group show"
+        },
+        {
+          "name": "type",
+          "label": "Goods or service",
+          "uses": "filter group"
+        },
+        {
+          "name": "list_price",
+          "label": "Sales price",
+          "uses": "filter measure show"
+        },
+        {
+          "name": "standard_price",
+          "label": "Cost",
+          "uses": "show"
+        },
+        {
+          "name": "sale_ok",
+          "label": "Can be sold",
+          "uses": "filter"
+        },
+        {
+          "name": "purchase_ok",
+          "label": "Can be purchased",
+          "uses": "filter"
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "code": "transfers_open",
+      "name": "Transfers still to be done",
+      "keywords": [
+        "pending transfers",
+        "pending deliveries"
+      ],
+      "data": "transfers",
+      "sequence": 10,
+      "group_by": "picking_type_id",
+      "filters": [
+        {
+          "field": "to_do",
+          "operator": "is"
+        }
+      ],
+      "limit": 12
+    },
+    {
+      "code": "transfers_late",
+      "name": "Transfers behind schedule",
+      "keywords": [
+        "late deliveries",
+        "late receipts"
+      ],
+      "data": "transfers",
+      "sequence": 20,
+      "show": [
+        "partner_id",
+        "scheduled_date"
+      ],
+      "filters": [
+        {
+          "field": "late",
+          "operator": "is"
+        }
+      ],
+      "order": "least",
+      "limit": 8
+    }
+  ],
+  "questions": [
+    {
+      "question": "¿Cuántos cascos quedan en el almacén?",
+      "tool": "aggregate",
+      "values": {
+        "dataset": "stock_on_hand",
+        "operation": "sum",
+        "measure": "quantity"
+      }
+    }
+  ]
+}

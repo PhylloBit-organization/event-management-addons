@@ -1,0 +1,185 @@
+[
+  {
+    "code": "stock_on_hand",
+    "name": "See how much stock a product has",
+    "description": "What's in the warehouse, what's reserved and what's on its way.",
+    "keywords": [
+      "stock of a product",
+      "how much is there",
+      "inventory",
+      "available quantity",
+      "is there any left",
+      "how many are left",
+      "what is in the warehouse"
+    ],
+    "sequence": 10,
+    "start": {
+      "menu": "stock.menu_product_stock"
+    },
+    "models": [
+      "product.product"
+    ],
+    "steps": [
+      {
+        "id": "open",
+        "type": "navigate",
+        "menu": "stock.menu_product_stock"
+      },
+      {
+        "id": "search",
+        "type": "point",
+        "text": "Type the product and press **Enter**.",
+        "target": ".o_searchview_input",
+        "wait": "next",
+        "open": ".o_control_panel button:has(> .fa-search):not(.active)"
+      },
+      {
+        "id": "onhand",
+        "type": "point",
+        "text": "**On Hand** is what's in the warehouse right now.",
+        "target": [
+          ".o_list_renderer th[data-name='qty_available']",
+          ".o_kanban_record:not(.o_kanban_ghost)"
+        ],
+        "wait": "next"
+      },
+      {
+        "id": "free",
+        "type": "point",
+        "text": "**Free to use** is what nobody has reserved yet.",
+        "target": ".o_list_renderer th[data-name='free_qty']",
+        "wait": "next",
+        "optional": true
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! Press **History** on a row to see what came in and went out."
+      }
+    ]
+  },
+  {
+    "code": "stock_receive",
+    "name": "Receive goods from a vendor",
+    "description": "Compare the delivery slip with the order and take the goods into stock.",
+    "keywords": [
+      "receipt",
+      "receive goods",
+      "enter in the warehouse",
+      "delivery slip of a vendor",
+      "an order has arrived",
+      "the goods have arrived"
+    ],
+    "sequence": 20,
+    "start": {
+      "menu": "stock.in_picking"
+    },
+    "models": [
+      "stock.picking"
+    ],
+    "steps": [
+      {
+        "id": "open",
+        "type": "navigate",
+        "menu": "stock.in_picking"
+      },
+      {
+        "id": "receipt",
+        "type": "point",
+        "text": "Open that vendor's receipt.",
+        "target": [
+          ".o_data_row",
+          ".o_kanban_record:not(.o_kanban_ghost)"
+        ],
+        "wait": "appear",
+        "wait_for": ".o_form_view .o_control_panel",
+        "otherwise": "none"
+      },
+      {
+        "id": "lines",
+        "type": "point",
+        "text": "Compare it with the delivery slip, and enter what has really arrived in **Quantity**.",
+        "target": ".o_field_widget[name='move_ids_without_package']",
+        "wait": "next",
+        "optional": true
+      },
+      {
+        "id": "validate",
+        "type": "point",
+        "text": "If it matches, validate it: the goods go into stock.",
+        "target": "button[name='button_validate']",
+        "wait": "next",
+        "user_only": true,
+        "optional": true
+      },
+      {
+        "id": "received",
+        "type": "end",
+        "text": "Done! If something is missing, Odoo asks whether you're still expecting it."
+      },
+      {
+        "id": "none",
+        "type": "end",
+        "text": "There are no pending receipts. They appear when a purchase order is confirmed."
+      }
+    ]
+  },
+  {
+    "code": "stock_count",
+    "name": "Count the stock",
+    "description": "Enter what there really is, and Odoo corrects the difference.",
+    "keywords": [
+      "physical inventory",
+      "count the stock",
+      "adjust the stock",
+      "correct a quantity"
+    ],
+    "sequence": 30,
+    "start": {
+      "menu": "stock.menu_action_inventory_tree"
+    },
+    "models": [
+      "stock.quant"
+    ],
+    "steps": [
+      {
+        "id": "open",
+        "type": "navigate",
+        "menu": "stock.menu_action_inventory_tree"
+      },
+      {
+        "id": "search",
+        "type": "point",
+        "text": "Look for the product you've counted.",
+        "target": ".o_searchview_input",
+        "wait": "next",
+        "open": ".o_control_panel button:has(> .fa-search):not(.active)"
+      },
+      {
+        "id": "counted",
+        "type": "point",
+        "text": "Enter what you've counted in this column.",
+        "target": [
+          ".o_list_renderer th[data-name='inventory_quantity']",
+          ".o_data_row",
+          ".o_kanban_record:not(.o_kanban_ghost)"
+        ],
+        "wait": "next",
+        "optional": true
+      },
+      {
+        "id": "difference",
+        "type": "point",
+        "text": "The difference is worked out for you: check it before you continue.",
+        "target": ".o_list_renderer th[data-name='inventory_diff_quantity']",
+        "wait": "next",
+        "optional": true
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "When it's right, press **Apply** on its row: the stock changes at that moment."
+      }
+    ]
+  }
+]

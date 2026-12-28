@@ -1,0 +1,142 @@
+{
+  "data": [
+    {
+      "code": "nfc_tags",
+      "name": "NFC tags",
+      "criterion": "Tags in use, without the retired ones",
+      "keywords": [
+        "tags",
+        "stickers",
+        "chips"
+      ],
+      "sequence": 10,
+      "model": "product.nfc.tag",
+      "date": "written_on",
+      "menu": "stock_picking_nfc.menu_product_nfc_tag",
+      "fields": [
+        {
+          "name": "product_id",
+          "label": "Product",
+          "uses": "filter group show"
+        },
+        {
+          "name": "serial",
+          "label": "Serial number",
+          "uses": "filter show"
+        },
+        {
+          "name": "text",
+          "label": "What it says",
+          "uses": "filter show"
+        },
+        {
+          "name": "written_on",
+          "label": "Written on",
+          "uses": "filter group show"
+        },
+        {
+          "name": "user_id",
+          "label": "Written by",
+          "uses": "filter group show"
+        },
+        {
+          "name": "company_id",
+          "label": "Company",
+          "uses": "filter group"
+        }
+      ]
+    },
+    {
+      "code": "nfc_scans",
+      "name": "NFC scans",
+      "criterion": "Equipment scanned in transfers, without the undone scans",
+      "keywords": [
+        "scans",
+        "what was scanned",
+        "scanned equipment"
+      ],
+      "sequence": 20,
+      "model": "stock.picking.nfc.scan",
+      "domain": [
+        [
+          "undone",
+          "=",
+          false
+        ]
+      ],
+      "date": "create_date",
+      "menu": "stock.menu_stock_root",
+      "fields": [
+        {
+          "name": "product_id",
+          "label": "Product",
+          "uses": "filter group show"
+        },
+        {
+          "name": "picking_id",
+          "label": "Transfer",
+          "uses": "filter group show"
+        },
+        {
+          "name": "quantity",
+          "label": "Quantity",
+          "uses": "filter measure show"
+        },
+        {
+          "name": "create_date",
+          "label": "Scanned on",
+          "uses": "filter group show"
+        },
+        {
+          "name": "user_id",
+          "label": "Scanned by",
+          "uses": "filter group show"
+        },
+        {
+          "name": "company_id",
+          "label": "Company",
+          "uses": "filter group"
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "code": "nfc_scans_week",
+      "name": "Equipment scanned this week",
+      "keywords": [
+        "what has been scanned",
+        "scans of the week"
+      ],
+      "data": "nfc_scans",
+      "sequence": 10,
+      "operation": "sum",
+      "measure": "quantity",
+      "group_by": "product_id",
+      "period": "this_week",
+      "limit": 8
+    },
+    {
+      "code": "nfc_tags_products",
+      "name": "NFC tags of each product",
+      "keywords": [
+        "how many tags do we have",
+        "tags by product"
+      ],
+      "data": "nfc_tags",
+      "sequence": 20,
+      "group_by": "product_id",
+      "limit": 8
+    }
+  ],
+  "questions": [
+    {
+      "question": "¿Cuántas tarjetas NFC hay grabadas de cada producto?",
+      "tool": "top_records",
+      "values": {
+        "dataset": "nfc_tags",
+        "group_by": "product_id"
+      }
+    }
+  ]
+}

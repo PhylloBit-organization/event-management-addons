@@ -1,0 +1,297 @@
+[
+  {
+    "code": "sale_create_quotation",
+    "name": "Create a sales quotation",
+    "description": "Customer, products and prices, ready to send.",
+    "keywords": [
+      "new quotation",
+      "create a quote",
+      "sales order",
+      "make an offer",
+      "send a quotation",
+      "quotation for a client",
+      "price a job"
+    ],
+    "sequence": 10,
+    "start": {
+      "menu": "sale.menu_sale_quotations"
+    },
+    "models": [
+      "sale.order"
+    ],
+    "steps": [
+      {
+        "id": "open",
+        "type": "navigate",
+        "menu": "sale.menu_sale_quotations"
+      },
+      {
+        "id": "new",
+        "type": "point",
+        "text": "Press **New**.",
+        "target": [
+          ".o_list_button_add",
+          ".o-kanban-button-new",
+          ".o_form_button_create"
+        ],
+        "wait": "appear",
+        "wait_for": ".o_form_view .o_form_status_indicator_new_record",
+        "auto_allowed": true,
+        "open": [
+          ".o_cp_switch_buttons .o_switch_view.o_list:not(.active)",
+          ".o-dropdown--menu .o-dropdown-item:has(> .oi-view-list)",
+          ".o_cp_switch_buttons .dropdown-toggle:not(.show)"
+        ]
+      },
+      {
+        "id": "client",
+        "type": "point",
+        "text": "Choose the customer.",
+        "target": ".o_field_widget[name='partner_id'] input",
+        "wait": "value"
+      },
+      {
+        "id": "add",
+        "type": "point",
+        "text": "Add a line for each product.",
+        "target": [
+          ".o_field_widget[name='order_line'] .o_field_x2many_list_row_add a",
+          ".o_field_widget[name='order_line'] .o_x2m_control_panel .o_cp_buttons button:not([name])"
+        ],
+        "wait": "appear",
+        "wait_for": [
+          ".o_field_widget[name='order_line'] .o_selected_row",
+          ".modal .o_form_view"
+        ],
+        "auto_allowed": true,
+        "open": ".o_notebook_headers [name='order_lines']"
+      },
+      {
+        "id": "product",
+        "type": "point",
+        "text": "Type the product and choose it from the list.",
+        "target": [
+          ".o_field_widget[name='order_line'] .o_selected_row .o_field_widget[name='product_template_id'] input",
+          ".modal .o_field_widget[name='product_template_id'] input",
+          ".o_field_widget[name='order_line'] .o_selected_row .o_field_widget[name='product_id'] input",
+          ".modal .o_field_widget[name='product_id'] input"
+        ],
+        "wait": "value"
+      },
+      {
+        "id": "quantity",
+        "type": "point",
+        "text": "How many?",
+        "target": [
+          ".o_field_widget[name='order_line'] .o_selected_row .o_field_widget[name='product_uom_qty'] input",
+          ".modal .o_field_widget[name='product_uom_qty'] input"
+        ],
+        "wait": "value"
+      },
+      {
+        "id": "send",
+        "type": "point",
+        "text": "Check the total. Then, send it by email from here…",
+        "target": "button[name='action_quotation_send']",
+        "wait": "next",
+        "user_only": true
+      },
+      {
+        "id": "confirm",
+        "type": "point",
+        "text": "…and when the customer accepts, confirm it: it becomes an order.",
+        "target": "button[name='action_confirm']",
+        "wait": "next",
+        "user_only": true,
+        "optional": true
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! You'll create the invoice from the order."
+      }
+    ]
+  },
+  {
+    "code": "sale_invoice_order",
+    "name": "Invoice a sales order",
+    "description": "The whole order or a down payment, with its lines already filled in.",
+    "keywords": [
+      "invoice an order",
+      "orders to invoice",
+      "down payment",
+      "create an invoice from an order",
+      "invoice an accepted quotation"
+    ],
+    "sequence": 20,
+    "start": {
+      "menu": "sale.menu_sale_order_invoice"
+    },
+    "models": [
+      "sale.order"
+    ],
+    "steps": [
+      {
+        "id": "open",
+        "type": "navigate",
+        "text": "These are only the orders still to be invoiced.",
+        "menu": "sale.menu_sale_order_invoice"
+      },
+      {
+        "id": "order",
+        "type": "point",
+        "text": "Open the order.",
+        "target": [
+          ".o_data_row",
+          ".o_kanban_record:not(.o_kanban_ghost)"
+        ],
+        "wait": "appear",
+        "wait_for": ".o_form_view .o_control_panel",
+        "otherwise": "none"
+      },
+      {
+        "id": "invoice",
+        "type": "point",
+        "text": "Press **Create Invoice**.",
+        "target": "button[name='%(sale.action_view_sale_advance_payment_inv)d']",
+        "wait": "appear",
+        "wait_for": ".modal .o_field_widget[name='advance_payment_method']",
+        "user_only": true
+      },
+      {
+        "id": "method",
+        "type": "point",
+        "text": "The whole order, or a down payment as a % or an amount.",
+        "target": ".modal .o_field_widget[name='advance_payment_method']",
+        "wait": "next"
+      },
+      {
+        "id": "create",
+        "type": "point",
+        "text": "Create the draft. Nothing is sent to the customer yet.",
+        "target": ".modal-footer button[name='create_invoices']",
+        "wait": "disappear",
+        "wait_for": ".modal .o_field_widget[name='advance_payment_method']",
+        "user_only": true
+      },
+      {
+        "id": "created",
+        "type": "end",
+        "text": "Done! Check the invoice and, if it's right, confirm it yourself."
+      },
+      {
+        "id": "none",
+        "type": "end",
+        "text": "You're up to date: no order is waiting to be invoiced."
+      }
+    ]
+  },
+  {
+    "code": "product_create",
+    "name": "Create a product or a service",
+    "description": "Its name, price and tax, ready to use everywhere.",
+    "keywords": [
+      "new product",
+      "create a product",
+      "add a service",
+      "change a price",
+      "product price"
+    ],
+    "sequence": 30,
+    "start": {
+      "menu": "sale.menu_product_template_action"
+    },
+    "models": [
+      "product.template"
+    ],
+    "steps": [
+      {
+        "id": "open",
+        "type": "navigate",
+        "menu": "sale.menu_product_template_action"
+      },
+      {
+        "id": "exists",
+        "type": "point",
+        "text": "First look for it: it may be there already.",
+        "target": ".o_searchview_input",
+        "wait": "next",
+        "open": ".o_control_panel button:has(> .fa-search):not(.active)"
+      },
+      {
+        "id": "new",
+        "type": "point",
+        "text": "Press **New**.",
+        "target": [
+          ".o_list_button_add",
+          ".o-kanban-button-new",
+          ".o_form_button_create"
+        ],
+        "wait": "appear",
+        "wait_for": ".o_form_view .o_form_status_indicator_new_record",
+        "auto_allowed": true,
+        "open": [
+          ".o_cp_switch_buttons .o_switch_view.o_list:not(.active)",
+          ".o-dropdown--menu .o-dropdown-item:has(> .oi-view-list)",
+          ".o_cp_switch_buttons .dropdown-toggle:not(.show)"
+        ]
+      },
+      {
+        "id": "name",
+        "type": "point",
+        "text": "Type its name, as it should appear on documents.",
+        "target": [
+          ".o_field_widget[name='name'] textarea",
+          ".o_field_widget[name='name'] input"
+        ],
+        "wait": "value"
+      },
+      {
+        "id": "kind",
+        "type": "point",
+        "text": "Is it something you stock, or a service?",
+        "target": ".o_field_widget[name='type']",
+        "wait": "next",
+        "open": ".o_notebook_headers [name='general_information']"
+      },
+      {
+        "id": "price",
+        "type": "point",
+        "text": "The sales price, without tax.",
+        "target": ".o_field_widget[name='list_price'] input",
+        "wait": "value",
+        "optional": true
+      },
+      {
+        "id": "tax",
+        "type": "point",
+        "text": "The tax charged when you sell it.",
+        "target": ".o_field_widget[name='taxes_id']",
+        "wait": "next",
+        "optional": true
+      },
+      {
+        "id": "cost",
+        "type": "point",
+        "text": "And what it costs you, so you know your margin.",
+        "target": ".o_field_widget[name='standard_price'] input",
+        "wait": "value",
+        "optional": true
+      },
+      {
+        "id": "save",
+        "type": "point",
+        "text": "Save the product.",
+        "target": ".o_form_button_save",
+        "wait": "disappear",
+        "wait_for": ".o_form_status_indicator_new_record",
+        "user_only": true
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! You can now choose it in quotations, orders and invoices."
+      }
+    ]
+  }
+]

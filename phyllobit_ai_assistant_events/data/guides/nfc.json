@@ -1,0 +1,177 @@
+[
+  {
+    "code": "nfc_scan",
+    "name": "Prepare a delivery with NFC",
+    "description": "Hold the phone to each piece and Odoo counts it.",
+    "keywords": [
+      "scan nfc",
+      "prepare a delivery",
+      "check the equipment",
+      "scan the tags",
+      "count the chairs"
+    ],
+    "sequence": 10,
+    "modules": [
+      "stock_picking_nfc"
+    ],
+    "start": {
+      "menu": "stock.out_picking"
+    },
+    "models": [
+      "stock.picking"
+    ],
+    "steps": [
+      {
+        "id": "open",
+        "type": "navigate",
+        "menu": "stock.out_picking"
+      },
+      {
+        "id": "picking",
+        "type": "point",
+        "text": "Open the delivery you are preparing.",
+        "target": [
+          ".o_data_row",
+          ".o_kanban_record:not(.o_kanban_ghost)"
+        ],
+        "wait": "appear",
+        "wait_for": ".o_form_view .o_control_panel",
+        "otherwise": "none"
+      },
+      {
+        "id": "scan",
+        "type": "point",
+        "text": "Press **Scan NFC**. On the phone it is at the bottom.",
+        "target": ".o_nfc_scan_button",
+        "wait": "appear",
+        "wait_for": ".modal .o_nfc_manual_form"
+      },
+      {
+        "id": "read",
+        "type": "point",
+        "text": "Hold the phone to each tag. Without a phone, write the reference and the quantity here.",
+        "target": ".o_nfc_manual_form",
+        "wait": "next"
+      },
+      {
+        "id": "finish",
+        "type": "point",
+        "text": "With everything counted, press **Validate**; with a part, **Finish**.",
+        "target": ".modal-footer",
+        "wait": "next",
+        "user_only": true
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! The undo arrow takes back a scan made by mistake."
+      },
+      {
+        "id": "none",
+        "type": "end",
+        "text": "There are no pending deliveries. They appear when a sales order is confirmed."
+      }
+    ]
+  },
+  {
+    "code": "nfc_write",
+    "name": "Write the NFC tag of a product",
+    "description": "The tag says the reference of its product.",
+    "keywords": [
+      "write a tag",
+      "new nfc tag",
+      "record a tag",
+      "put a sticker",
+      "tag a product"
+    ],
+    "sequence": 20,
+    "modules": [
+      "stock_picking_nfc"
+    ],
+    "start": {
+      "menu": "stock_picking_nfc.menu_nfc_board"
+    },
+    "steps": [
+      {
+        "id": "open",
+        "type": "navigate",
+        "menu": "stock_picking_nfc.menu_nfc_board"
+      },
+      {
+        "id": "missing",
+        "type": "point",
+        "text": "**Without a tag** shows the products that still lack one.",
+        "target": ".o_nfc_board_tile_missing",
+        "wait": "click"
+      },
+      {
+        "id": "product",
+        "type": "point",
+        "text": "Choose the product.",
+        "target": ".o_nfc_board_card",
+        "wait": "appear",
+        "wait_for": ".o_nfc_board_panel"
+      },
+      {
+        "id": "write",
+        "type": "point",
+        "text": "Press **Write NFC tag** and hold the tag to the back of the phone. It needs Chrome on Android.",
+        "target": ".o_nfc_board_panel .o_nfc_scan_button",
+        "wait": "next",
+        "user_only": true
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! Without an internal reference, a product cannot have a tag."
+      }
+    ]
+  },
+  {
+    "code": "nfc_bulk",
+    "name": "Count chairs and tables in bulk",
+    "description": "One tag for the whole pile: each scan asks how many.",
+    "keywords": [
+      "in bulk",
+      "count by quantity",
+      "200 chairs",
+      "one tag for all",
+      "count a pile"
+    ],
+    "sequence": 30,
+    "modules": [
+      "stock_picking_nfc"
+    ],
+    "start": {
+      "menu": "stock_picking_nfc.menu_nfc_board"
+    },
+    "steps": [
+      {
+        "id": "open",
+        "type": "navigate",
+        "menu": "stock_picking_nfc.menu_nfc_board"
+      },
+      {
+        "id": "product",
+        "type": "point",
+        "text": "Choose the product. The search is at the top.",
+        "target": ".o_nfc_board_card",
+        "wait": "appear",
+        "wait_for": ".o_nfc_board_panel"
+      },
+      {
+        "id": "bulk",
+        "type": "point",
+        "text": "Turn on **Count in bulk**.",
+        "target": ".o_nfc_board_switch input",
+        "wait": "next",
+        "user_only": true
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! From now on, each scan asks how many, with what is missing already typed."
+      }
+    ]
+  }
+]

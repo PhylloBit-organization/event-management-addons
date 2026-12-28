@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+    <!-- The pieces of the frog, from the back to the front. Which ones are seen in each
+         mood, and how they move, is in frog.scss. -->
+    <t t-name="phyllobit_ai_assistant.Frog">
+        <span t-att-class="classes" t-att-style="style" t-ref="root" aria-hidden="true">
+            <span class="o_frog_shadow"/>
+            <span class="o_frog_flip">
+                <span class="o_frog_all">
+                    <span class="o_frog_trunk">
+                        <i class="o_frog_piece o_frog_sit"/>
+                        <i class="o_frog_piece o_frog_up"/>
+                        <i class="o_frog_piece o_frog_air"/>
+                        <i class="o_frog_piece o_frog_badge"/>
+                    </span>
+                    <i class="o_frog_piece o_frog_arm o_frog_wave"/>
+                    <i class="o_frog_piece o_frog_arm o_frog_open"/>
+                    <i class="o_frog_piece o_frog_arm o_frog_thumb"/>
+                    <span class="o_frog_head o_frog_head_front">
+                        <i class="o_frog_piece o_frog_face"/>
+                        <i class="o_frog_piece o_frog_half"/>
+                        <i class="o_frog_piece o_frog_wide"/>
+                        <span class="o_frog_eye o_frog_eye_face_a">
+                            <i class="o_frog_iris"/>
+                            <i class="o_frog_lid"/>
+                        </span>
+                        <span class="o_frog_eye o_frog_eye_face_b">
+                            <i class="o_frog_iris"/>
+                            <i class="o_frog_lid"/>
+                        </span>
+                    </span>
+                    <span class="o_frog_head o_frog_head_tilted">
+                        <i class="o_frog_piece o_frog_ponder"/>
+                        <span class="o_frog_eye o_frog_eye_ponder_a">
+                            <i class="o_frog_iris"/>
+                            <i class="o_frog_lid"/>
+                        </span>
+                        <span class="o_frog_eye o_frog_eye_ponder_b">
+                            <i class="o_frog_iris"/>
+                            <i class="o_frog_lid"/>
+                        </span>
+                    </span>
+                    <i class="o_frog_piece o_frog_arm o_frog_chin"/>
+                </span>
+            </span>
+            <svg class="o_frog_question" viewBox="0 0 24 34" xmlns="http://www.w3.org/2000/svg" focusable="false">
+                <path class="o_frog_question_edge" d="M5 11 C5 1.5 19 1.5 19 11 C19 17.4 12 16.8 12 23.4 M12 29.6 L12 29.7"/>
+                <path d="M5 11 C5 1.5 19 1.5 19 11 C19 17.4 12 16.8 12 23.4 M12 29.6 L12 29.7"/>
+            </svg>
+        </span>
+    </t>
+
+</templates>

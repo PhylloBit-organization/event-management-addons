@@ -1,0 +1,1 @@
+Guides, data and articles of the assistant for companies that rent equipment for events: writing and scanning NFC tags, the NFC board, vendor bills read with AI and the hours of the staff in the payslip. It also lets the assistant use the key of the bill reader.

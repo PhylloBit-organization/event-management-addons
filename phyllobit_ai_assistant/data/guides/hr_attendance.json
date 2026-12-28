@@ -1,0 +1,48 @@
+[
+  {
+    "code": "attendance_check_in",
+    "name": "Check in and check out",
+    "description": "With one press, from any screen in Odoo.",
+    "keywords": [
+      "check in",
+      "check out",
+      "clock in",
+      "attendance",
+      "start work"
+    ],
+    "sequence": 10,
+    "modules": [
+      "hr_attendance"
+    ],
+    "steps": [
+      {
+        "id": "light",
+        "type": "point",
+        "text": "This light shows your status: **green**, working; **red**, out. Open it.",
+        "target": ".o_menu_systray button:has(> .fa-circle)",
+        "wait": "appear",
+        "wait_for": ".o_att_menu_container",
+        "auto_allowed": true,
+        "otherwise": "none"
+      },
+      {
+        "id": "press",
+        "type": "point",
+        "text": "Press here when you start and when you finish. The time is recorded at that moment.",
+        "target": ".o_att_menu_container button",
+        "wait": "next",
+        "user_only": true
+      },
+      {
+        "id": "checked",
+        "type": "end",
+        "text": "Done! You can see today's hours in the same place."
+      },
+      {
+        "id": "none",
+        "type": "end",
+        "text": "Your company doesn't check in from here. Ask your manager how it's done."
+      }
+    ]
+  }
+]

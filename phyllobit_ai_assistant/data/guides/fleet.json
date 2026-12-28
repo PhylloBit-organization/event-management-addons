@@ -1,0 +1,168 @@
+[
+  {
+    "code": "fleet_vehicle_find",
+    "name": "See a vehicle's details",
+    "description": "Its driver, services, contracts and odometer.",
+    "keywords": [
+      "find a vehicle",
+      "number plate",
+      "who drives a van",
+      "contracts of a vehicle"
+    ],
+    "sequence": 10,
+    "start": {
+      "menu": "fleet.fleet_vehicle_menu"
+    },
+    "models": [
+      "fleet.vehicle"
+    ],
+    "steps": [
+      {
+        "id": "open",
+        "type": "navigate",
+        "menu": "fleet.fleet_vehicle_menu"
+      },
+      {
+        "id": "search",
+        "type": "point",
+        "text": "Type the licence plate, the model or the driver, and press **Enter**.",
+        "target": ".o_searchview_input",
+        "wait": "next",
+        "open": ".o_control_panel button:has(> .fa-search):not(.active)"
+      },
+      {
+        "id": "card",
+        "type": "point",
+        "text": "Open the vehicle.",
+        "target": [
+          ".o_kanban_record:not(.o_kanban_ghost)",
+          ".o_data_row"
+        ],
+        "wait": "appear",
+        "wait_for": ".o_form_view .o_control_panel"
+      },
+      {
+        "id": "buttons",
+        "type": "point",
+        "text": "These buttons open its services, contracts and odometer.",
+        "target": [
+          ".o_form_view .oe_button_box",
+          ".o_form_view .o_form_sheet"
+        ],
+        "wait": "next"
+      },
+      {
+        "id": "tabs",
+        "type": "point",
+        "text": "And the rest is in the tabs.",
+        "target": ".o_form_view .o_notebook_headers",
+        "wait": "next",
+        "optional": true
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! You can change its driver right here."
+      }
+    ]
+  },
+  {
+    "code": "fleet_service",
+    "name": "Record a vehicle repair",
+    "description": "The garage, the date, the cost and the odometer.",
+    "keywords": [
+      "vehicle service",
+      "repair",
+      "oil change",
+      "workshop",
+      "maintenance of a van"
+    ],
+    "sequence": 20,
+    "start": {
+      "menu": "fleet.fleet_vehicle_log_services_menu"
+    },
+    "models": [
+      "fleet.vehicle.log.services"
+    ],
+    "steps": [
+      {
+        "id": "open",
+        "type": "navigate",
+        "menu": "fleet.fleet_vehicle_log_services_menu"
+      },
+      {
+        "id": "new",
+        "type": "point",
+        "text": "Press **New**.",
+        "target": [
+          ".o_list_button_add",
+          ".o-kanban-button-new",
+          ".o_form_button_create"
+        ],
+        "wait": "appear",
+        "wait_for": ".o_form_view .o_form_status_indicator_new_record",
+        "auto_allowed": true,
+        "open": [
+          ".o_cp_switch_buttons .o_switch_view.o_list:not(.active)",
+          ".o-dropdown--menu .o-dropdown-item:has(> .oi-view-list)",
+          ".o_cp_switch_buttons .dropdown-toggle:not(.show)"
+        ]
+      },
+      {
+        "id": "what",
+        "type": "point",
+        "text": "What was done to it?",
+        "target": [
+          ".o_field_widget[name='description'] input",
+          ".o_field_widget[name='service_type_id'] input"
+        ],
+        "wait": "value",
+        "optional": true
+      },
+      {
+        "id": "type",
+        "type": "point",
+        "text": "Choose the type of service.",
+        "target": ".o_field_widget[name='service_type_id'] input",
+        "wait": "value"
+      },
+      {
+        "id": "vehicle",
+        "type": "point",
+        "text": "Which vehicle?",
+        "target": ".o_field_widget[name='vehicle_id'] input",
+        "wait": "value"
+      },
+      {
+        "id": "cost",
+        "type": "point",
+        "text": "What did it cost? If there's a bill, check whether it's already entered.",
+        "target": ".o_field_widget[name='amount'] input",
+        "wait": "value",
+        "optional": true
+      },
+      {
+        "id": "km",
+        "type": "point",
+        "text": "The odometer reading. It tells you when the next service is due.",
+        "target": ".o_field_widget[name='odometer'] input",
+        "wait": "value",
+        "optional": true
+      },
+      {
+        "id": "save",
+        "type": "point",
+        "text": "Save the service.",
+        "target": ".o_form_button_save",
+        "wait": "disappear",
+        "wait_for": ".o_form_status_indicator_new_record",
+        "user_only": true
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! It stays in the vehicle's history."
+      }
+    ]
+  }
+]

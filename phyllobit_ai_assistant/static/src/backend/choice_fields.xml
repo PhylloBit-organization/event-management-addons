@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="phyllobit_ai_assistant.ChoiceField">
+        <span t-if="props.readonly" t-esc="told"/>
+        <Choice
+            t-else=""
+            id="props.id"
+            value="value"
+            options="options"
+            empty="nothing"
+            canWrite="props.canWrite"
+            onChange.bind="change"
+        />
+    </t>
+
+    <t t-name="phyllobit_ai_assistant.SplitField">
+        <span t-if="props.readonly" t-esc="told"/>
+        <div t-else="" class="d-flex gap-3">
+            <Choice
+                id="props.id"
+                value="group"
+                options="options"
+                empty="nothing"
+                onChange.bind="changeGroup"
+            />
+            <Choice t-if="unit" value="unit" options="units" onChange.bind="changeUnit"/>
+        </div>
+    </t>
+
+    <t t-name="phyllobit_ai_assistant.ShowsField">
+        <div class="o_pai_values">
+            <TagsList t-if="tags.length" tags="tags"/>
+            <Choice
+                t-if="canAdd"
+                id="props.id"
+                value="''"
+                options="others"
+                empty="nothing"
+                onChange="(name) => this.changeNames([...names, name])"
+            />
+        </div>
+    </t>
+</templates>

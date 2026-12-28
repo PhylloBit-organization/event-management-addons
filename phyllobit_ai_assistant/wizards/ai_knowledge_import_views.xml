@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="knowledge_import_view_form" model="ir.ui.view">
+        <field name="name">phyllobit.ai.knowledge.import.form</field>
+        <field name="model">phyllobit.ai.knowledge.import</field>
+        <field name="arch" type="xml">
+            <form>
+                <p>Each section of a manual becomes an article that the assistant reads before answering. Import a file again to update it.</p>
+                <p class="text-muted">Word (.docx), Markdown (.md) or text files.</p>
+                <field
+                    name="attachment_ids"
+                    widget="many2many_binary"
+                    nolabel="1"
+                />
+                <footer>
+                    <button
+                        name="action_import"
+                        type="object"
+                        string="Import"
+                        class="btn-primary"
+                        data-hotkey="q"
+                    />
+                    <button string="Discard" special="cancel" data-hotkey="x" />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_knowledge_import" model="ir.actions.act_window">
+        <field name="name">Import Manuals</field>
+        <field name="res_model">phyllobit.ai.knowledge.import</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

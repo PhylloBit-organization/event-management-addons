@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!-- What can be asked about the standard apps, with its quick questions and the
+         ones that measure how often the AI is right: data/assistant/<name>.json. The
+         data of the apps that are not installed is loaded too, but it is not offered
+         until they are. -->
+    <function
+        model="phyllobit.ai.data_model"
+        name="_load_data_files"
+        eval="['phyllobit_ai_assistant', [
+            'account', 'sales', 'purchase', 'stock', 'people', 'work', 'fleet',
+        ]]"
+    />
+</odoo>

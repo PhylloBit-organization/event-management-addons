@@ -1,0 +1,90 @@
+[
+  {
+    "code": "calendar_meeting",
+    "name": "Schedule a meeting",
+    "description": "The day, the time and the guests, with a reminder.",
+    "keywords": [
+      "new meeting",
+      "schedule an appointment",
+      "calendar",
+      "invite someone",
+      "new event",
+      "meet a customer"
+    ],
+    "sequence": 10,
+    "start": {
+      "menu": "calendar.mail_menu_calendar"
+    },
+    "models": [
+      "calendar.event"
+    ],
+    "steps": [
+      {
+        "id": "open",
+        "type": "navigate",
+        "menu": "calendar.mail_menu_calendar"
+      },
+      {
+        "id": "new",
+        "type": "point",
+        "text": "Press **New**, or press the time directly on the calendar.",
+        "target": [
+          ".o-calendar-button-new",
+          ".o_list_button_add",
+          ".o-kanban-button-new",
+          ".o_form_button_create"
+        ],
+        "wait": "appear",
+        "wait_for": ".o_form_view .o_form_status_indicator_new_record",
+        "auto_allowed": true
+      },
+      {
+        "id": "name",
+        "type": "point",
+        "text": "What is it about?",
+        "target": [
+          ".o_field_widget[name='name'] input",
+          ".o_field_widget[name='name']"
+        ],
+        "wait": "value"
+      },
+      {
+        "id": "when",
+        "type": "point",
+        "text": "The day and the time.",
+        "target": ".o_field_widget[name='start']",
+        "wait": "next"
+      },
+      {
+        "id": "guests",
+        "type": "point",
+        "text": "Who is coming? Type their names.",
+        "target": ".o_field_widget[name='partner_ids'] input",
+        "wait": "next",
+        "optional": true
+      },
+      {
+        "id": "reminder",
+        "type": "point",
+        "text": "If you like, add a reminder before it starts.",
+        "target": ".o_field_widget[name='alarm_ids'] input",
+        "wait": "next",
+        "optional": true
+      },
+      {
+        "id": "save",
+        "type": "point",
+        "text": "Save it. Careful: guests get the invitation **by email**.",
+        "target": ".o_form_button_save",
+        "wait": "disappear",
+        "wait_for": ".o_form_status_indicator_new_record",
+        "user_only": true
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! To change its time, drag it in the calendar."
+      }
+    ]
+  }
+]

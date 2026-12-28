@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="guide_run_view_list" model="ir.ui.view">
+        <field name="name">phyllobit.ai.guide.run.list</field>
+        <field name="model">phyllobit.ai.guide.run</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0">
+                <field
+                    name="create_date"
+                    string="Date"
+                    options="{'show_seconds': False}"
+                />
+                <field name="user_id" widget="many2one_avatar_user" />
+                <field name="name" />
+                <field name="mode" optional="hide" />
+                <field
+                    name="state"
+                    widget="badge"
+                    decoration-success="state == 'finished'"
+                    decoration-warning="state == 'left'"
+                    decoration-muted="state == 'started'"
+                />
+                <field
+                    name="last_step"
+                    optional="show"
+                    invisible="state == 'finished'"
+                />
+                <field name="lost_step" optional="show" decoration-danger="lost_step" />
+                <field
+                    name="rating"
+                    widget="badge"
+                    decoration-success="rating == 'good'"
+                    decoration-danger="rating == 'bad'"
+                    optional="show"
+                />
+                <field name="comment" optional="show" />
+                <field name="screen" optional="hide" />
+                <field
+                    name="company_id"
+                    groups="base.group_multi_company"
+                    optional="hide"
+                />
+            </list>
+        </field>
+    </record>
+
+    <record id="guide_run_view_graph" model="ir.ui.view">
+        <field name="name">phyllobit.ai.guide.run.graph</field>
+        <field name="model">phyllobit.ai.guide.run</field>
+        <field name="arch" type="xml">
+            <graph type="bar" order="DESC">
+                <field name="name" />
+                <field name="state" />
+            </graph>
+        </field>
+    </record>
+
+    <record id="guide_run_view_pivot" model="ir.ui.view">
+        <field name="name">phyllobit.ai.guide.run.pivot</field>
+        <field name="model">phyllobit.ai.guide.run</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="name" type="row" />
+                <field name="state" type="col" />
+            </pivot>
+        </field>
+    </record>
+
+    <record id="guide_run_view_search" model="ir.ui.view">
+        <field name="name">phyllobit.ai.guide.run.search</field>
+        <field name="model">phyllobit.ai.guide.run</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <field name="user_id" />
+                <field name="lost_step" />
+                <filter
+                    name="lost"
+                    string="With a Step Not Found"
+                    domain="[('lost_step', 'not in', [False, ''])]"
+                />
+                <filter
+                    name="bad"
+                    string="Not Useful"
+                    domain="[('rating', '=', 'bad')]"
+                />
+                <filter
+                    name="commented"
+                    string="With a Comment"
+                    domain="[('comment', 'not in', [False, ''])]"
+                />
+                <separator />
+                <filter name="date" string="Date" date="create_date" />
+                <group>
+                    <filter
+                        name="group_name"
+                        string="Guide"
+                        context="{'group_by': 'name'}"
+                    />
+                    <filter
+                        name="group_state"
+                        string="How It Ended"
+                        context="{'group_by': 'state'}"
+                    />
+                    <filter
+                        name="group_user"
+                        string="User"
+                        context="{'group_by': 'user_id'}"
+                    />
+                    <filter
+                        name="group_month"
+                        string="Month"
+                        context="{'group_by': 'create_date:month'}"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_guide_run" model="ir.actions.act_window">
+        <field name="name">Guides Followed</field>
+        <field name="res_model">phyllobit.ai.guide.run</field>
+        <field name="view_mode">list,graph,pivot</field>
+        <field name="path">assistant-usage</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nobody has followed a guide yet</p>
+            <p>Here you will see which guides are followed, which ones help and at which step users stop.</p>
+        </field>
+    </record>
+</odoo>

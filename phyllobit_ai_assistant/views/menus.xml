@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <menuitem
+        id="menu_root"
+        name="Phyllobit AI Assistant"
+        web_icon="phyllobit_ai_assistant,static/description/icon.png"
+        groups="phyllobit_ai_assistant.group_manager"
+        sequence="240"
+    />
+    <menuitem
+        id="menu_overview"
+        name="Overview"
+        parent="menu_root"
+        action="action_overview"
+        sequence="5"
+    />
+    <menuitem
+        id="menu_guide"
+        name="Guides"
+        parent="menu_root"
+        action="action_guide"
+        sequence="10"
+    />
+    <menuitem
+        id="menu_knowledge"
+        name="Manuals"
+        parent="menu_root"
+        action="action_knowledge"
+        sequence="20"
+    />
+    <menuitem id="menu_data" name="Data" parent="menu_root" sequence="30" />
+    <menuitem
+        id="menu_data_model"
+        name="What Can Be Asked"
+        parent="menu_data"
+        action="action_data_model"
+        sequence="10"
+    />
+    <menuitem
+        id="menu_query"
+        name="Quick Questions"
+        parent="menu_data"
+        action="action_query"
+        sequence="20"
+    />
+    <menuitem
+        id="menu_question"
+        name="Accuracy"
+        parent="menu_data"
+        action="action_question"
+        sequence="30"
+    />
+    <menuitem id="menu_usage" name="Usage" parent="menu_root" sequence="40" />
+    <menuitem
+        id="menu_log"
+        name="Questions"
+        parent="menu_usage"
+        action="action_log"
+        sequence="20"
+    />
+    <menuitem
+        id="menu_guide_run"
+        name="Guides Followed"
+        parent="menu_usage"
+        action="action_guide_run"
+        sequence="10"
+    />
+    <menuitem
+        id="menu_configuration"
+        name="Configuration"
+        parent="menu_root"
+        sequence="90"
+    />
+    <menuitem
+        id="menu_settings"
+        name="Settings"
+        parent="menu_configuration"
+        action="action_settings"
+        groups="base.group_system"
+        sequence="10"
+    />
+</odoo>

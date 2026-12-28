@@ -1,0 +1,619 @@
+{
+  "data": [
+    {
+      "code": "vendor_bills",
+      "name": "Vendor bills",
+      "criterion": "Vendor bills and their credit notes, excluding cancelled ones",
+      "keywords": [
+        "bills",
+        "purchase invoices",
+        "bills received",
+        "what we owe"
+      ],
+      "sequence": 10,
+      "model": "account.move",
+      "domain": [
+        [
+          "move_type",
+          "in",
+          [
+            "in_invoice",
+            "in_refund"
+          ]
+        ],
+        [
+          "state",
+          "!=",
+          "cancel"
+        ]
+      ],
+      "date": "invoice_date",
+      "menu": "account.menu_action_move_in_invoice_type",
+      "fields": [
+        {
+          "name": "unpaid",
+          "label": "Posted and not paid",
+          "domain": "[('state', '=', 'posted'), ('payment_state', 'in', ['not_paid', 'partial'])]"
+        },
+        {
+          "name": "late",
+          "label": "Overdue and not paid",
+          "domain": "[('state', '=', 'posted'), ('payment_state', 'in', ['not_paid', 'partial']), ('invoice_date_due', '<', context_today().strftime('%Y-%m-%d'))]"
+        },
+        {
+          "name": "partner_id",
+          "label": "Vendor",
+          "uses": "filter group show"
+        },
+        {
+          "name": "name",
+          "label": "Number",
+          "uses": "filter"
+        },
+        {
+          "name": "ref",
+          "label": "Reference",
+          "uses": "filter show"
+        },
+        {
+          "name": "move_type",
+          "label": "Kind of document",
+          "uses": "filter group"
+        },
+        {
+          "name": "state",
+          "label": "Status",
+          "uses": "filter group show"
+        },
+        {
+          "name": "payment_state",
+          "label": "Payment",
+          "uses": "filter group show"
+        },
+        {
+          "name": "invoice_date",
+          "label": "Invoice date",
+          "uses": "filter group show"
+        },
+        {
+          "name": "invoice_date_due",
+          "label": "Due date",
+          "uses": "filter group show"
+        },
+        {
+          "name": "date",
+          "label": "Accounting date",
+          "uses": "filter group"
+        },
+        {
+          "name": "create_date",
+          "label": "Added to Odoo on",
+          "uses": "filter group"
+        },
+        {
+          "name": "amount_untaxed_signed",
+          "label": "Amount without VAT",
+          "uses": "filter measure show",
+          "opposite": true
+        },
+        {
+          "name": "amount_total_signed",
+          "label": "Total with VAT",
+          "uses": "filter measure show",
+          "opposite": true
+        },
+        {
+          "name": "amount_residual_signed",
+          "label": "Still to pay",
+          "uses": "filter measure show",
+          "opposite": true
+        },
+        {
+          "name": "company_id",
+          "label": "Company",
+          "uses": "filter group"
+        }
+      ]
+    },
+    {
+      "code": "customer_invoices",
+      "name": "Customer invoices",
+      "criterion": "Customer invoices and their credit notes, excluding cancelled ones",
+      "keywords": [
+        "sales invoices",
+        "issued invoices",
+        "turnover",
+        "what we are owed"
+      ],
+      "sequence": 20,
+      "model": "account.move",
+      "domain": [
+        [
+          "move_type",
+          "in",
+          [
+            "out_invoice",
+            "out_refund"
+          ]
+        ],
+        [
+          "state",
+          "!=",
+          "cancel"
+        ]
+      ],
+      "date": "invoice_date",
+      "menu": "account.menu_action_move_out_invoice_type",
+      "fields": [
+        {
+          "name": "unpaid",
+          "label": "Posted and not collected",
+          "domain": "[('state', '=', 'posted'), ('payment_state', 'in', ['not_paid', 'partial'])]"
+        },
+        {
+          "name": "late",
+          "label": "Overdue and not collected",
+          "domain": "[('state', '=', 'posted'), ('payment_state', 'in', ['not_paid', 'partial']), ('invoice_date_due', '<', context_today().strftime('%Y-%m-%d'))]"
+        },
+        {
+          "name": "partner_id",
+          "label": "Customer",
+          "uses": "filter group show"
+        },
+        {
+          "name": "name",
+          "label": "Number",
+          "uses": "filter"
+        },
+        {
+          "name": "ref",
+          "label": "Reference",
+          "uses": "filter show"
+        },
+        {
+          "name": "move_type",
+          "label": "Kind of document",
+          "uses": "filter group"
+        },
+        {
+          "name": "state",
+          "label": "Status",
+          "uses": "filter group show"
+        },
+        {
+          "name": "payment_state",
+          "label": "Payment",
+          "uses": "filter group show"
+        },
+        {
+          "name": "invoice_date",
+          "label": "Invoice date",
+          "uses": "filter group show"
+        },
+        {
+          "name": "invoice_date_due",
+          "label": "Due date",
+          "uses": "filter group show"
+        },
+        {
+          "name": "date",
+          "label": "Accounting date",
+          "uses": "filter group"
+        },
+        {
+          "name": "create_date",
+          "label": "Added to Odoo on",
+          "uses": "filter group"
+        },
+        {
+          "name": "amount_untaxed_signed",
+          "label": "Amount without VAT",
+          "uses": "filter measure show"
+        },
+        {
+          "name": "amount_total_signed",
+          "label": "Total with VAT",
+          "uses": "filter measure show"
+        },
+        {
+          "name": "amount_residual_signed",
+          "label": "Still to collect",
+          "uses": "filter measure show"
+        },
+        {
+          "name": "company_id",
+          "label": "Company",
+          "uses": "filter group"
+        },
+        {
+          "name": "invoice_user_id",
+          "label": "Salesperson",
+          "uses": "filter group"
+        }
+      ]
+    },
+    {
+      "code": "journal_items",
+      "name": "Accounting entries",
+      "criterion": "Posted journal items. This is a query, not an official report",
+      "keywords": [
+        "balance of an account",
+        "accounting",
+        "ledger"
+      ],
+      "sequence": 30,
+      "model": "account.move.line",
+      "domain": [
+        [
+          "parent_state",
+          "=",
+          "posted"
+        ],
+        [
+          "display_type",
+          "not in",
+          [
+            "line_section",
+            "line_note"
+          ]
+        ]
+      ],
+      "date": "date",
+      "menu": "account.menu_action_account_moves_all",
+      "groups": [
+        "account.group_account_readonly",
+        "account.group_account_user",
+        "account.group_account_invoice"
+      ],
+      "fields": [
+        {
+          "name": "account_id",
+          "label": "Account",
+          "uses": "filter group show"
+        },
+        {
+          "name": "partner_id",
+          "label": "Partner",
+          "uses": "filter group"
+        },
+        {
+          "name": "journal_id",
+          "label": "Journal",
+          "uses": "filter group"
+        },
+        {
+          "name": "name",
+          "label": "Label",
+          "uses": "filter"
+        },
+        {
+          "name": "date",
+          "label": "Accounting date",
+          "uses": "filter group show"
+        },
+        {
+          "name": "debit",
+          "label": "Debit",
+          "uses": "measure show"
+        },
+        {
+          "name": "credit",
+          "label": "Credit",
+          "uses": "measure show"
+        },
+        {
+          "name": "balance",
+          "label": "Balance",
+          "uses": "filter measure show"
+        },
+        {
+          "name": "company_id",
+          "label": "Company",
+          "uses": "filter group"
+        }
+      ]
+    },
+    {
+      "code": "payments",
+      "name": "Payments",
+      "criterion": "Payments made and received, excluding drafts and cancelled ones",
+      "keywords": [
+        "collections",
+        "paid",
+        "collected"
+      ],
+      "sequence": 40,
+      "model": "account.payment",
+      "domain": [
+        [
+          "state",
+          "not in",
+          [
+            "draft",
+            "canceled",
+            "rejected"
+          ]
+        ]
+      ],
+      "date": "date",
+      "menu": "account.menu_action_account_payments_payable",
+      "fields": [
+        {
+          "name": "payment_type",
+          "label": "Payment or collection",
+          "uses": "filter group show"
+        },
+        {
+          "name": "partner_id",
+          "label": "Partner",
+          "uses": "filter group show"
+        },
+        {
+          "name": "journal_id",
+          "label": "Bank or cash",
+          "uses": "filter group show"
+        },
+        {
+          "name": "date",
+          "label": "Date",
+          "uses": "filter group show"
+        },
+        {
+          "name": "amount_company_currency_signed",
+          "label": "Amount",
+          "uses": "measure show"
+        },
+        {
+          "name": "state",
+          "label": "Status",
+          "uses": "filter group show"
+        },
+        {
+          "name": "company_id",
+          "label": "Company",
+          "uses": "filter group"
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "code": "vendor_bills_month",
+      "name": "Vendor bills this month",
+      "keywords": [
+        "how many bills have come this month",
+        "bills of the month",
+        "bills received this month",
+        "how many vendor bills came this month"
+      ],
+      "data": "vendor_bills",
+      "sequence": 10,
+      "period": "this_month"
+    },
+    {
+      "code": "vendor_bills_unpaid",
+      "name": "What we still owe",
+      "keywords": [
+        "how much do we owe",
+        "unpaid bills",
+        "pending payments to vendors"
+      ],
+      "data": "vendor_bills",
+      "sequence": 20,
+      "operation": "sum",
+      "measure": "amount_residual_signed",
+      "group_by": "partner_id",
+      "filters": [
+        {
+          "field": "unpaid",
+          "operator": "is"
+        }
+      ],
+      "limit": 8
+    },
+    {
+      "code": "vendor_bills_late",
+      "name": "Overdue vendor bills",
+      "keywords": [
+        "overdue bills",
+        "overdue vendor bills",
+        "late payments to vendors"
+      ],
+      "data": "vendor_bills",
+      "sequence": 25,
+      "operation": "sum",
+      "measure": "amount_residual_signed",
+      "group_by": "partner_id",
+      "filters": [
+        {
+          "field": "late",
+          "operator": "is"
+        }
+      ],
+      "limit": 8
+    },
+    {
+      "code": "vendor_bills_top",
+      "name": "Spend by vendor this year",
+      "keywords": [
+        "biggest vendors",
+        "top vendors",
+        "which vendor do we spend most with",
+        "spent by vendor",
+        "how much have we spent with each vendor"
+      ],
+      "data": "vendor_bills",
+      "sequence": 30,
+      "operation": "sum",
+      "measure": "amount_untaxed_signed",
+      "group_by": "partner_id",
+      "period": "this_year",
+      "filters": [
+        {
+          "field": "state",
+          "operator": "is",
+          "value": "posted"
+        }
+      ],
+      "limit": 8
+    },
+    {
+      "code": "customer_invoices_month",
+      "name": "Invoiced this month",
+      "keywords": [
+        "how much have we invoiced this month",
+        "turnover of the month",
+        "sales of the month"
+      ],
+      "data": "customer_invoices",
+      "sequence": 40,
+      "operation": "sum",
+      "measure": "amount_untaxed_signed",
+      "period": "this_month",
+      "filters": [
+        {
+          "field": "state",
+          "operator": "is",
+          "value": "posted"
+        }
+      ]
+    },
+    {
+      "code": "customer_invoices_unpaid",
+      "name": "What we are still owed",
+      "keywords": [
+        "who owes us money",
+        "unpaid customer invoices",
+        "pending collections"
+      ],
+      "data": "customer_invoices",
+      "sequence": 50,
+      "operation": "sum",
+      "measure": "amount_residual_signed",
+      "group_by": "partner_id",
+      "filters": [
+        {
+          "field": "unpaid",
+          "operator": "is"
+        }
+      ],
+      "limit": 8
+    },
+    {
+      "code": "customer_invoices_year",
+      "name": "Invoiced this year",
+      "keywords": [
+        "invoicing by month",
+        "turnover of the year",
+        "invoicing month by month"
+      ],
+      "data": "customer_invoices",
+      "sequence": 60,
+      "operation": "sum",
+      "measure": "amount_untaxed_signed",
+      "group_by": "invoice_date:month",
+      "period": "this_year",
+      "filters": [
+        {
+          "field": "state",
+          "operator": "is",
+          "value": "posted"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "question": "¿Cuántas facturas de proveedor llegaron en diciembre?",
+      "tool": "count_records",
+      "values": {
+        "dataset": "vendor_bills",
+        "period": "2026-12"
+      }
+    },
+    {
+      "question": "¿Cuántas facturas de proveedor llegaron este mes?",
+      "tool": "count_records",
+      "values": {
+        "dataset": "vendor_bills",
+        "period": "this_month"
+      }
+    },
+    {
+      "question": "¿Cuánto debemos a los proveedores?",
+      "tool": "aggregate",
+      "values": {
+        "dataset": "vendor_bills",
+        "operation": "sum",
+        "measure": "amount_residual_signed"
+      }
+    },
+    {
+      "question": "¿Cuántas facturas de proveedor están vencidas y sin pagar?",
+      "tool": "count_records",
+      "values": {
+        "dataset": "vendor_bills",
+        "filters": [
+          {
+            "field": "late",
+            "operator": "is"
+          }
+        ]
+      }
+    },
+    {
+      "question": "Los 5 proveedores con más facturas este año",
+      "tool": "top_records",
+      "values": {
+        "dataset": "vendor_bills",
+        "group_by": "partner_id",
+        "limit": 5,
+        "period": "this_year"
+      }
+    },
+    {
+      "question": "Compara lo que hemos gastado en facturas este mes con el mes pasado",
+      "tool": "compare_periods",
+      "values": {
+        "dataset": "vendor_bills",
+        "measure": "amount_untaxed_signed",
+        "period": "this_month"
+      }
+    },
+    {
+      "question": "¿Cuánto hemos facturado este año sin IVA?",
+      "tool": "aggregate",
+      "values": {
+        "dataset": "customer_invoices",
+        "operation": "sum",
+        "measure": "amount_untaxed_signed",
+        "period": "this_year"
+      }
+    },
+    {
+      "question": "Enséñame la lista de facturas de proveedor en borrador",
+      "tool": "open_view",
+      "values": {
+        "dataset": "vendor_bills"
+      }
+    },
+    {
+      "question": "¿Qué clientes nos deben más dinero?",
+      "tool": "top_records",
+      "values": {
+        "dataset": "customer_invoices",
+        "group_by": "partner_id",
+        "measure": "amount_residual_signed"
+      }
+    },
+    {
+      "question": "¿Qué saldo tiene la cuenta 572?",
+      "tool": "aggregate",
+      "values": {
+        "dataset": "journal_items",
+        "operation": "sum",
+        "measure": "balance"
+      }
+    }
+  ]
+}

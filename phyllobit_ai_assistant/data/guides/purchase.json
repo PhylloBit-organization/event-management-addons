@@ -1,0 +1,123 @@
+[
+  {
+    "code": "purchase_create_order",
+    "name": "Order from a vendor",
+    "description": "From the request for quotation to the confirmed purchase order.",
+    "keywords": [
+      "purchase order",
+      "buy",
+      "request for quotation",
+      "order from a vendor",
+      "rfq"
+    ],
+    "sequence": 10,
+    "start": {
+      "menu": "purchase.menu_purchase_rfq"
+    },
+    "models": [
+      "purchase.order"
+    ],
+    "steps": [
+      {
+        "id": "open",
+        "type": "navigate",
+        "menu": "purchase.menu_purchase_rfq"
+      },
+      {
+        "id": "new",
+        "type": "point",
+        "text": "Press **New**.",
+        "target": [
+          ".o_list_button_add",
+          ".o-kanban-button-new",
+          ".o_form_button_create"
+        ],
+        "wait": "appear",
+        "wait_for": ".o_form_view .o_form_status_indicator_new_record",
+        "auto_allowed": true,
+        "open": [
+          ".o_cp_switch_buttons .o_switch_view.o_list:not(.active)",
+          ".o-dropdown--menu .o-dropdown-item:has(> .oi-view-list)",
+          ".o_cp_switch_buttons .dropdown-toggle:not(.show)"
+        ]
+      },
+      {
+        "id": "vendor",
+        "type": "point",
+        "text": "Choose the vendor.",
+        "target": ".o_field_widget[name='partner_id'] input",
+        "wait": "value"
+      },
+      {
+        "id": "add",
+        "type": "point",
+        "text": "Add a line for each product.",
+        "target": [
+          ".o_field_widget[name='order_line'] .o_field_x2many_list_row_add a",
+          ".o_field_widget[name='order_line'] .o_x2m_control_panel .o_cp_buttons button:not([name])"
+        ],
+        "wait": "appear",
+        "wait_for": [
+          ".o_field_widget[name='order_line'] .o_selected_row",
+          ".modal .o_form_view"
+        ],
+        "auto_allowed": true,
+        "open": ".o_notebook_headers [name='products']"
+      },
+      {
+        "id": "product",
+        "type": "point",
+        "text": "Type the product and choose it from the list.",
+        "target": [
+          ".o_field_widget[name='order_line'] .o_selected_row .o_field_widget[name='product_id'] input",
+          ".modal .o_field_widget[name='product_id'] input"
+        ],
+        "wait": "value"
+      },
+      {
+        "id": "quantity",
+        "type": "point",
+        "text": "How many?",
+        "target": [
+          ".o_field_widget[name='order_line'] .o_selected_row .o_field_widget[name='product_qty'] input",
+          ".modal .o_field_widget[name='product_qty'] input"
+        ],
+        "wait": "value"
+      },
+      {
+        "id": "price",
+        "type": "point",
+        "text": "And the price you've agreed.",
+        "target": [
+          ".o_field_widget[name='order_line'] .o_selected_row .o_field_widget[name='price_unit'] input",
+          ".modal .o_field_widget[name='price_unit'] input"
+        ],
+        "wait": "value",
+        "optional": true
+      },
+      {
+        "id": "send",
+        "type": "point",
+        "text": "You can send it to the vendor to ask for the price…",
+        "target": "button[name='action_rfq_send']",
+        "wait": "next",
+        "user_only": true,
+        "optional": true
+      },
+      {
+        "id": "confirm",
+        "type": "point",
+        "text": "…and when you agree, confirm the order yourself.",
+        "target": "button[name='button_confirm']",
+        "wait": "next",
+        "user_only": true,
+        "optional": true
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! The receipt and the bill will be linked to this order."
+      }
+    ]
+  }
+]

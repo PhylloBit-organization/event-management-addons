@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- The first values of the settings. Odoo deletes the parameter of an unticked box:
+     without «forcecreate», an update would tick it again.
+     «phyllobit_ai_assistant.ai» is not here: nothing goes to an outside service until an
+     administrator turns it on, after reading in the settings what is sent. -->
+<odoo noupdate="1">
+    <record id="parameter_enabled" model="ir.config_parameter" forcecreate="0">
+        <field name="key">phyllobit_ai_assistant.enabled</field>
+        <field name="value">True</field>
+    </record>
+    <record id="parameter_retention_days" model="ir.config_parameter" forcecreate="0">
+        <field name="key">phyllobit_ai_assistant.retention_days</field>
+        <field name="value">180</field>
+    </record>
+    <record id="parameter_data" model="ir.config_parameter" forcecreate="0">
+        <field name="key">phyllobit_ai_assistant.data</field>
+        <field name="value">True</field>
+    </record>
+    <record id="parameter_wide" model="ir.config_parameter" forcecreate="0">
+        <field name="key">phyllobit_ai_assistant.wide</field>
+        <field name="value">True</field>
+    </record>
+    <record id="parameter_fill" model="ir.config_parameter" forcecreate="0">
+        <field name="key">phyllobit_ai_assistant.fill</field>
+        <field name="value">True</field>
+    </record>
+    <record id="parameter_level" model="ir.config_parameter" forcecreate="0">
+        <field name="key">phyllobit_ai_assistant.level</field>
+        <field name="value">basic</field>
+    </record>
+    <record id="parameter_threshold" model="ir.config_parameter" forcecreate="0">
+        <field name="key">phyllobit_ai_assistant.threshold</field>
+        <field name="value">0.7</field>
+    </record>
+    <record id="parameter_daily_quota" model="ir.config_parameter" forcecreate="0">
+        <field name="key">phyllobit_ai_assistant.daily_quota</field>
+        <field name="value">40</field>
+    </record>
+    <record id="parameter_monthly_limit" model="ir.config_parameter" forcecreate="0">
+        <field name="key">phyllobit_ai_assistant.monthly_limit</field>
+        <field name="value">10</field>
+    </record>
+    <record id="parameter_model_basic" model="ir.config_parameter" forcecreate="0">
+        <field name="key">phyllobit_ai_assistant.model_basic</field>
+        <field name="value">claude-haiku-5-5</field>
+    </record>
+    <record id="parameter_model_advanced" model="ir.config_parameter" forcecreate="0">
+        <field name="key">phyllobit_ai_assistant.model_advanced</field>
+        <field name="value">claude-sonnet-5-6</field>
+    </record>
+    <record id="parameter_prices" model="ir.config_parameter" forcecreate="0">
+        <field name="key">phyllobit_ai_assistant.prices</field>
+        <field name="value">{"claude-haiku-5-5": {"input": 0.1, "output": 0.5, "cache_write": 0.2, "cache_read": 0.01, "long": {"above": 100000, "input": 0.5, "output": 2.5, "cache_write": 1.0, "cache_read": 0.05}}, "claude-sonnet-5-6": {"input": 2.0, "output": 10.0, "cache_write": 4.0, "cache_read": 0.1}}</field>
+    </record>
+</odoo>

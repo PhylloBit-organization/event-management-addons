@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="query_view_list" model="ir.ui.view">
+        <field name="name">phyllobit.ai.query.list</field>
+        <field name="model">phyllobit.ai.query</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle" />
+                <field name="name" />
+                <field name="data_model_id" />
+                <field name="answer_type" />
+                <field name="period_label" optional="show" />
+                <field name="customized" optional="hide" />
+                <button
+                    name="action_try"
+                    type="object"
+                    string="Try It"
+                    icon="fa-play"
+                />
+            </list>
+        </field>
+    </record>
+
+    <record id="query_view_form" model="ir.ui.view">
+        <field name="name">phyllobit.ai.query.form</field>
+        <field name="model">phyllobit.ai.query</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button
+                        name="action_try"
+                        type="object"
+                        string="Try It"
+                        class="btn-primary"
+                        invisible="not id or not active"
+                    />
+                    <button
+                        name="action_open"
+                        type="object"
+                        string="See the Records"
+                        invisible="not id"
+                    />
+                    <button
+                        name="action_restore"
+                        type="object"
+                        string="Restore the Original"
+                        invisible="not customized or not package"
+                        confirm="Your changes here will be lost. Do you want to continue?"
+                    />
+                </header>
+                <sheet>
+                    <widget
+                        name="web_ribbon"
+                        title="Archived"
+                        bg_color="text-bg-danger"
+                        invisible="active"
+                    />
+                    <field name="active" invisible="1" />
+                    <field name="customized" invisible="1" />
+                    <field name="package" invisible="1" />
+                    <div class="oe_title">
+                        <label for="name" string="Question" />
+                        <h1>
+                            <field name="name" placeholder="e.g. Bills of this month" />
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="The Answer" name="answer">
+                            <field name="choices" invisible="1" />
+                            <field name="data_model_id" options="{'no_create': True}" />
+                            <field
+                                name="answer_type"
+                                widget="radio"
+                                options="{'horizontal': True}"
+                            />
+                            <field name="operation" invisible="answer_type == 'list'" />
+                            <field
+                                name="measure"
+                                widget="phyllobit_ai_choice"
+                                options="{'list': 'measures'}"
+                                placeholder="Choose…"
+                                invisible="answer_type == 'list' or operation == 'count'"
+                                required="answer_type != 'list' and operation != 'count'"
+                            />
+                            <field
+                                name="group_by"
+                                widget="phyllobit_ai_split"
+                                options="{'list': 'groups'}"
+                                placeholder="Don't split it"
+                                invisible="answer_type == 'list'"
+                            />
+                            <field
+                                name="show"
+                                widget="phyllobit_ai_shows"
+                                options="{'list': 'shows'}"
+                                placeholder="Add a field…"
+                                invisible="answer_type != 'list'"
+                            />
+                            <!-- By days or by months, it goes in their order. -->
+                            <field
+                                name="order"
+                                invisible="(answer_type != 'list' and (not group_by or ':' in (group_by or ''))) or (answer_type == 'list' and ('next' in (period or '') or period == 'from_today'))"
+                            />
+                            <field
+                                name="limit"
+                                invisible="answer_type != 'list' and (not group_by or ':' in (group_by or ''))"
+                            />
+                        </group>
+                        <group string="When" name="period">
+                            <field
+                                name="period"
+                                widget="phyllobit_ai_choice"
+                                options="{'list': 'periods', 'can_write': True}"
+                                placeholder="Always"
+                            />
+                            <field
+                                name="date_field"
+                                widget="phyllobit_ai_choice"
+                                options="{'list': 'dates', 'empty': 'usual_date'}"
+                                placeholder="Choose…"
+                                invisible="not period"
+                            />
+                            <field
+                                name="compare_with"
+                                widget="phyllobit_ai_choice"
+                                options="{'list': 'compare', 'can_write': True}"
+                                placeholder="Nothing"
+                                invisible="answer_type == 'list' or not period or group_by"
+                            />
+                            <field
+                                name="code"
+                                groups="base.group_no_one"
+                                required="id"
+                                placeholder="bills_month"
+                            />
+                        </group>
+                    </group>
+                    <group string="Filters" name="filters" invisible="not data_model_id">
+                        <field
+                            name="filters"
+                            widget="phyllobit_ai_filters"
+                            nolabel="1"
+                            colspan="2"
+                        />
+                    </group>
+                    <group string="How It Is Asked" name="keywords">
+                        <field
+                            name="keywords"
+                            nolabel="1"
+                            colspan="2"
+                            placeholder="One phrase per line, as users say it"
+                        />
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="query_view_search" model="ir.ui.view">
+        <field name="name">phyllobit.ai.query.search</field>
+        <field name="model">phyllobit.ai.query</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', ('name', 'ilike', self), ('keywords', 'ilike', self)]" />
+                <field name="data_model_id" />
+                <filter
+                    name="inactive"
+                    string="Archived"
+                    domain="[('active', '=', False)]"
+                />
+                <group>
+                    <filter
+                        name="group_data"
+                        string="Data"
+                        context="{'group_by': 'data_model_id'}"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_query" model="ir.actions.act_window">
+        <field name="name">Quick Questions</field>
+        <field name="res_model">phyllobit.ai.query</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add a frequently asked question</p>
+            <p>Phyllobit answers it at once, without the AI: the bills of this month, the late activities…</p>
+        </field>
+    </record>
+</odoo>

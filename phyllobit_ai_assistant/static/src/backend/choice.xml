@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="phyllobit_ai_assistant.Choice">
+        <select t-if="!isWritten" class="o_input pe-3" t-att-id="props.id" t-on-change="onSelect">
+            <option t-if="props.empty !== undefined" value="" t-att-selected="!props.value" t-esc="props.empty"/>
+            <option
+                t-foreach="options"
+                t-as="option"
+                t-key="option[0]"
+                t-att-value="option[0]"
+                t-att-selected="option[0] === props.value"
+                t-esc="option[1]"
+            />
+            <option t-if="props.canWrite" t-att-value="OTHER">Exact dates…</option>
+        </select>
+        <div t-else="" class="d-flex align-items-center gap-2">
+            <input
+                type="text"
+                class="o_input"
+                t-ref="input"
+                t-att-id="props.id"
+                t-att-value="isKnown ? '' : props.value"
+                t-att-placeholder="hint"
+                t-on-change="onWrite"
+                t-on-blur="onLeave"
+            />
+            <button type="button" class="btn btn-link p-0" title="Back to the list" t-on-click="backToTheList">
+                <i class="fa fa-list-ul"/>
+            </button>
+        </div>
+    </t>
+</templates>

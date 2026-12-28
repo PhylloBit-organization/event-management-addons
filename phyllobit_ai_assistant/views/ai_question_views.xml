@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="question_view_list" model="ir.ui.view">
+        <field name="name">phyllobit.ai.question.list</field>
+        <field name="model">phyllobit.ai.question</field>
+        <field name="arch" type="xml">
+            <list
+                editable="bottom"
+                decoration-danger="state == 'wrong'"
+                multi_edit="1"
+            >
+                <header>
+                    <button
+                        name="action_run"
+                        type="object"
+                        string="Put Them to the AI"
+                        class="btn-primary"
+                    />
+                </header>
+                <field name="question" />
+                <field name="lang" optional="hide" />
+                <field name="tool" string="Tool" />
+                <field name="expected" />
+                <field
+                    name="state"
+                    widget="badge"
+                    decoration-success="state == 'right'"
+                    decoration-danger="state == 'wrong'"
+                />
+                <field name="got" optional="show" />
+                <field name="checked_model" optional="hide" />
+                <field name="checked_on" optional="hide" />
+            </list>
+        </field>
+    </record>
+
+    <record id="question_view_search" model="ir.ui.view">
+        <field name="name">phyllobit.ai.question.search</field>
+        <field name="model">phyllobit.ai.question</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="question" />
+                <field name="tool" />
+                <filter
+                    name="wrong"
+                    string="Wrong"
+                    domain="[('state', '=', 'wrong')]"
+                />
+                <filter
+                    name="not_asked"
+                    string="Not Asked Yet"
+                    domain="[('state', '=', False)]"
+                />
+                <group>
+                    <filter
+                        name="group_state"
+                        string="Result"
+                        context="{'group_by': 'state'}"
+                    />
+                    <filter
+                        name="group_tool"
+                        string="Right Tool"
+                        context="{'group_by': 'tool'}"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_question" model="ir.actions.act_window">
+        <field name="name">Accuracy</field>
+        <field name="res_model">phyllobit.ai.question</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Write a question and its right answer</p>
+            <p>Put them all to the AI after changing the data or the model, to see how many it gets right. Each one is a request.</p>
+        </field>
+    </record>
+</odoo>

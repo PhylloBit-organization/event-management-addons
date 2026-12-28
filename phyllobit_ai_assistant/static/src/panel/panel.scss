@@ -1,0 +1,589 @@
+// The panel of the assistant: a card beside the frog, a sheet at the bottom of a
+// phone. It uses the variables and the buttons of assistant.scss.
+
+/*rtl:begin:ignore*/
+
+.o_pai .o_pai_panel {
+    position: absolute;
+}
+
+/*rtl:end:ignore*/
+
+.o_pai {
+    .o_pai_panel {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border: 1px solid $pai-edge;
+        border-radius: 20px;
+        background-color: $o-view-background-color;
+        box-shadow: 0 2px 6px rgba($pai-navy, 0.07), 0 22px 48px -16px rgba($pai-navy, 0.38);
+        pointer-events: auto;
+        animation: o-pai-panel 160ms ease-out;
+    }
+
+    .o_pai_panel_head {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        padding: 16px 14px 12px 20px;
+
+        h2 {
+            flex: 1 1 auto;
+            margin: 0;
+            font-size: 1.22rem;
+            font-weight: 700;
+            letter-spacing: -0.015em;
+        }
+
+        .o_pai_icon {
+            margin: 0;
+        }
+    }
+
+    .o_pai_icon_on {
+        background-color: rgba($pai-accent, 0.18);
+        color: $o-main-text-color;
+    }
+
+    .o_pai_back {
+        margin-inline-start: -8px !important;
+    }
+
+    .o_pai_panel_body {
+        // The conversation measures from here where each question is.
+        position: relative;
+        flex: 1 1 auto;
+        min-height: 0;
+        padding: 0 12px 10px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: $pai-line transparent;
+
+        h3 {
+            margin: 12px 6px 4px;
+            color: $pai-muted;
+            font-size: 0.8rem;
+            font-weight: 600;
+
+            &:first-child {
+                margin-top: 0;
+            }
+        }
+    }
+
+    .o_pai_title {
+        display: flex;
+        gap: 8px;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-top: 12px;
+
+        h3 {
+            margin-top: 0;
+        }
+
+        .o_pai_btn_text {
+            padding: 3px 8px;
+            font-size: 0.82rem;
+
+            > .fa {
+                margin-inline-end: 4px;
+                color: $pai-rec;
+                font-size: 0.68rem;
+                vertical-align: 1px;
+            }
+        }
+    }
+
+    .o_pai_empty {
+        margin: 14px 6px 18px;
+        color: $pai-muted;
+        font-size: 0.92rem;
+    }
+
+    // What can be done on the screen of the user, first and in the color of the frog.
+    .o_pai_here {
+        margin-bottom: 14px;
+        padding: 6px;
+        border-radius: 16px;
+        background-color: $pai-tint;
+
+        .o_pai_guides {
+            margin-top: 4px;
+        }
+
+        .o_pai_guide_open {
+            background-color: $o-view-background-color;
+        }
+
+        .o_pai_guide_name:hover {
+            background-color: rgba($pai-accent, 0.16);
+        }
+    }
+
+    .o_pai_tour {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        padding: 11px 14px;
+        border: 0;
+        border-radius: 12px;
+        background-color: $pai-accent;
+        color: $pai-ink;
+        font-size: 0.98rem;
+        font-weight: 650;
+        line-height: 1.3;
+        text-align: start;
+        cursor: pointer;
+        transition: background-color 120ms ease-out;
+
+        > .fa {
+            font-size: 1.1em;
+            transition: transform 160ms ease-out;
+        }
+
+        &:hover {
+            background-color: mix(#fff, $pai-accent, 22%);
+
+            > .fa {
+                transform: translateX(3px);
+            }
+        }
+
+        &:focus-visible {
+            outline: 2px solid $pai-accent;
+            outline-offset: 2px;
+        }
+    }
+
+    // -------------------------------------------------------------- figures
+    // The figures of this app before asking for them: the belly of the frog.
+    .o_pai_tiles {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 14px;
+    }
+
+    .o_pai_tile {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        justify-content: space-between;
+        min-height: 82px;
+        padding: 10px 13px 11px;
+        border: 0;
+        border-radius: 15px;
+        background-color: $pai-belly;
+        color: inherit;
+        text-align: start;
+        cursor: pointer;
+        transition: box-shadow 140ms ease-out, transform 140ms ease-out;
+
+        strong {
+            overflow: hidden;
+            max-width: 100%;
+            font-size: 1.32rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            line-height: 1.2;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        &:hover {
+            box-shadow: 0 0 0 1px $pai-edge, 0 8px 18px -10px rgba($pai-navy, 0.32);
+            transform: translateY(-1px);
+        }
+
+        &:focus-visible {
+            outline: 2px solid $pai-accent;
+            outline-offset: 2px;
+        }
+
+        // One alone, or the last one of three: the whole line.
+        &:last-child:nth-child(odd) {
+            grid-column: 1 / -1;
+            min-height: 0;
+        }
+    }
+
+    .o_pai_tile_name {
+        color: mix($o-main-text-color, $pai-belly, 78%);
+        font-size: 0.82rem;
+        line-height: 1.3;
+    }
+
+    .o_pai_tile_wait {
+        width: 46%;
+        height: 0.82rem;
+        margin-bottom: 6px;
+        border-radius: 6px;
+        background-color: rgba($o-main-text-color, 0.1);
+    }
+
+    // -------------------------------------------------------- rows with an icon
+    .o_pai_row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        width: 100%;
+        padding: 8px 9px;
+        border: 0;
+        border-radius: 10px;
+        background: none;
+        color: inherit;
+        font-size: 0.94rem;
+        line-height: 1.35;
+        text-align: start;
+        cursor: pointer;
+
+        > .fa {
+            flex: 0 0 auto;
+            width: 18px;
+            color: $pai-link;
+            text-align: center;
+        }
+
+        > .fa-angle-right {
+            width: auto;
+            color: $pai-muted;
+        }
+
+        > span {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        kbd {
+            padding: 1px 7px 2px;
+            border: 1px solid $pai-line;
+            border-radius: 6px;
+            background: none;
+            color: $pai-muted;
+            font-family: inherit;
+            font-size: 0.74rem;
+        }
+
+        &:hover {
+            background-color: $pai-soft;
+        }
+
+        &:focus-visible {
+            outline: 2px solid $pai-accent;
+            outline-offset: -2px;
+        }
+    }
+
+    .o_pai_row_back {
+        margin-bottom: 10px;
+        padding: 10px 12px;
+        border-radius: 13px;
+        background-color: $pai-soft;
+
+        &:hover {
+            background-color: rgba($o-main-text-color, 0.1);
+        }
+    }
+
+    .o_pai_row_ask {
+        margin-top: 10px;
+        padding-block: 11px;
+        border-top: 1px solid $pai-line;
+        border-radius: 0 0 10px 10px;
+        font-weight: 600;
+    }
+
+    // --------------------------------------------------------------- guides
+    .o_pai_guides {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .o_pai_guide {
+        border-radius: 10px;
+    }
+
+    .o_pai_guide_open {
+        margin: 2px 0 4px;
+        background-color: $pai-soft;
+    }
+
+    .o_pai_guide_name {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        width: 100%;
+        padding: 7px 8px;
+        border: 0;
+        border-radius: 10px;
+        background: none;
+        color: inherit;
+        font-size: 0.94rem;
+        line-height: 1.35;
+        text-align: start;
+        cursor: pointer;
+
+        > span {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        > .fa {
+            color: $pai-muted;
+            transition: transform 140ms ease-out;
+        }
+
+        &:hover {
+            background-color: $pai-soft;
+        }
+
+        &:focus-visible {
+            outline: 2px solid $pai-accent;
+            outline-offset: -2px;
+        }
+    }
+
+    .o_pai_guide_text {
+        display: grid;
+        gap: 1px;
+
+        small {
+            color: $pai-muted;
+            font-size: 0.8rem;
+            font-weight: 400;
+        }
+    }
+
+    // The only one of an answer: there is nothing to open.
+    .o_pai_guide_alone {
+        margin: 0;
+        padding-top: 9px;
+        background: none;
+
+        > .o_pai_guide_text {
+            margin: 0;
+            padding: 0 9px 5px;
+            font-size: 0.96rem;
+            font-weight: 600;
+            line-height: 1.35;
+        }
+    }
+
+    .o_pai_guide_open .o_pai_guide_name {
+        font-weight: 600;
+
+        &:hover {
+            background: none;
+        }
+
+        > .fa {
+            transform: rotate(90deg);
+        }
+    }
+
+    .o_pai_guide_more {
+        padding: 0 8px 10px;
+
+        p {
+            margin: 0 0 9px;
+            color: $pai-muted;
+            font-size: 0.88rem;
+            line-height: 1.4;
+        }
+    }
+
+    .o_pai_guide_modes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .o_pai_group_head {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        width: 100%;
+        padding: 7px 8px;
+        border: 0;
+        border-radius: 10px;
+        background: none;
+        color: inherit;
+        font-size: 0.94rem;
+        font-weight: 600;
+        text-align: start;
+        cursor: pointer;
+
+        > .fa {
+            color: $pai-muted;
+            transition: transform 140ms ease-out;
+        }
+
+        &[aria-expanded="true"] > .fa {
+            transform: rotate(90deg);
+        }
+
+        &:hover {
+            background-color: $pai-soft;
+        }
+
+        &:focus-visible {
+            outline: 2px solid $pai-accent;
+            outline-offset: -2px;
+        }
+    }
+
+    .o_pai_group_icon {
+        flex: 0 0 auto;
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+        object-fit: contain;
+    }
+
+    .o_pai_group_name {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .o_pai_group_count {
+        color: $pai-muted;
+        font-size: 0.82rem;
+        font-weight: 400;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .o_pai_group .o_pai_guides {
+        margin: 0 0 6px;
+        margin-inline-start: 19px;
+        padding-inline-start: 7px;
+        border-inline-start: 1px solid $pai-line;
+    }
+
+    // ------------------------------------------------------------------ ask
+    .o_pai_ask {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: flex-end;
+        position: relative;
+        padding: 10px 12px 12px;
+        border-top: 1px solid $pai-line;
+    }
+
+    .o_pai_send {
+        display: grid;
+        flex: 0 0 auto;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border: 0;
+        border-radius: 13px;
+        background-color: $pai-accent;
+        color: $pai-ink;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: background-color 120ms ease-out, opacity 120ms ease-out;
+
+        &:hover {
+            background-color: mix(#fff, $pai-accent, 22%);
+        }
+
+        &:focus-visible {
+            outline: 2px solid $pai-accent;
+            outline-offset: 2px;
+        }
+
+        &:disabled {
+            opacity: 0.38;
+            cursor: default;
+        }
+    }
+
+    // What the frog already knows, while the user writes in the conversation.
+    .o_pai_hints {
+        position: absolute;
+        right: 12px;
+        bottom: calc(100% + 6px);
+        left: 12px;
+        margin: 0;
+        padding: 5px;
+        border: 1px solid $pai-line;
+        border-radius: 14px;
+        background-color: $o-view-background-color;
+        box-shadow: 0 14px 30px -14px rgba($pai-navy, 0.42);
+        list-style: none;
+    }
+
+    .o_pai_warning {
+        flex: 1 1 100%;
+        margin: -1px 4px -4px;
+        color: $pai-muted;
+        font-size: 0.75rem;
+        line-height: 1.3;
+        text-align: center;
+    }
+
+    .o_pai_input {
+        flex: 1 1 0;
+        min-width: 0;
+        height: 40px;
+        padding: 9px 14px;
+        resize: none;
+        scrollbar-width: thin;
+        border: 1px solid $pai-line;
+        border-radius: 13px;
+        outline: 0;
+        background-color: $o-view-background-color;
+        color: $o-main-text-color;
+        font-size: 0.95rem;
+        line-height: 1.3;
+
+        &::placeholder {
+            color: $pai-muted;
+            opacity: 1;
+        }
+
+        &:focus {
+            border-color: $pai-accent;
+            box-shadow: 0 0 0 3px rgba($pai-accent, 0.18);
+        }
+    }
+
+    // ---------------------------------------------------------------- phone
+    &.o_pai_small {
+        .o_pai_panel {
+            border-width: 1px 0 0;
+            border-radius: 20px 20px 0 0;
+        }
+
+        .o_pai_guide_name,
+        .o_pai_group_head,
+        .o_pai_row {
+            padding-block: 10px;
+        }
+
+        // Safari zooms in on smaller fields.
+        .o_pai_input {
+            font-size: 16px;
+        }
+    }
+}
+
+@keyframes o-pai-panel {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .o_pai .o_pai_panel {
+        animation: none;
+    }
+}

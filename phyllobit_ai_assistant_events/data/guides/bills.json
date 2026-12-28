@@ -1,0 +1,71 @@
+[
+  {
+    "code": "bill_reader",
+    "name": "Read vendor bills in PDF",
+    "description": "Drop the PDFs and check each one beside what was read.",
+    "keywords": [
+      "read a bill",
+      "upload a vendor bill",
+      "scan an invoice",
+      "bill reader",
+      "enter a vendor bill from its pdf"
+    ],
+    "sequence": 10,
+    "modules": [
+      "ai_bill_reader"
+    ],
+    "start": {
+      "menu": "ai_bill_reader.menu_ai_reader_desk"
+    },
+    "steps": [
+      {
+        "id": "open",
+        "type": "navigate",
+        "menu": "ai_bill_reader.menu_ai_reader_desk"
+      },
+      {
+        "id": "drop",
+        "type": "point",
+        "text": "Drop here the PDFs, one or several.",
+        "target": [
+          ".o_bill_desk_drop",
+          ".o_bill_desk_problem"
+        ],
+        "wait": "next"
+      },
+      {
+        "id": "list",
+        "type": "point",
+        "text": "Each bill says how it was read. **Checked** means that its numbers add up.",
+        "target": [
+          ".o_bill_desk_rows",
+          ".o_bill_desk_empty"
+        ],
+        "wait": "next"
+      },
+      {
+        "id": "bill",
+        "type": "point",
+        "text": "Open one to see it beside its PDF.",
+        "target": ".o_bill_desk_row",
+        "wait": "appear",
+        "wait_for": ".o_bill_desk_split",
+        "optional": true
+      },
+      {
+        "id": "form",
+        "type": "point",
+        "text": "If it is right, open the bill and confirm it. Phyllobit never does that for you.",
+        "target": ".o_bill_desk_top .btn-primary",
+        "wait": "next",
+        "user_only": true,
+        "optional": true
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! Look first at the ones **To review**: they say why."
+      }
+    ]
+  }
+]

@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+    <t t-name="phyllobit_ai_assistant.RecorderBubble">
+        <div class="o_pai_rec">
+            <div class="o_pai_head">
+                <span class="o_pai_rec_on">Recording Now</span>
+                <span t-if="rec.marks.length" class="o_pai_count" t-out="count"/>
+                <span class="flex-grow-1"/>
+                <button type="button" class="o_pai_icon" title="Leave the recording"
+                        aria-label="Leave the recording" t-on-click="() => this.recorder.leave()">
+                    <i class="fa fa-times" role="img" aria-hidden="true"/>
+                </button>
+            </div>
+
+            <t t-if="rec.mode === 'leave'">
+                <p class="o_pai_text"><strong>Leave the recording?</strong></p>
+                <p class="o_pai_text">The recorded steps will be lost.</p>
+                <div class="o_pai_actions">
+                    <button type="button" class="o_pai_btn"
+                            t-on-click="() => this.recorder.stop()">Leave without saving</button>
+                    <button type="button" class="o_pai_btn o_pai_btn_main"
+                            t-on-click="() => this.recorder.setMode('watch')">Keep recording</button>
+                </div>
+            </t>
+
+            <t t-elif="rec.mode === 'point'">
+                <p class="o_pai_text">Press the element that the guide should point at. It won't open.</p>
+                <p class="o_pai_rec_over" t-out="rec.label"/>
+                <div class="o_pai_actions">
+                    <button type="button" class="o_pai_btn_text"
+                            t-on-click="() => this.recorder.setMode('watch')">Cancel</button>
+                </div>
+            </t>
+
+            <form t-elif="rec.mode === 'say'" t-on-submit.prevent="say">
+                <p class="o_pai_text">What should the guide explain here?</p>
+                <textarea class="o_pai_input" t-ref="input" t-model="view.words" rows="3"
+                          t-on-keydown="onKeydown"
+                          maxlength="400" aria-label="What should the guide explain here?"
+                          placeholder="One short instruction"/>
+                <div class="o_pai_actions">
+                    <button type="button" class="o_pai_btn_text"
+                            t-on-click="() => this.recorder.setMode('watch')">Cancel</button>
+                    <button type="submit" class="o_pai_btn o_pai_btn_main"
+                            t-att-disabled="!view.words.trim()">Add it</button>
+                </div>
+            </form>
+
+            <form t-elif="rec.mode === 'name'" t-on-submit.prevent="save">
+                <p class="o_pai_text">What does this guide teach?</p>
+                <input type="text" class="o_pai_input" t-ref="input" t-model="view.name"
+                       maxlength="120" autocomplete="off" aria-label="What does this guide teach?"
+                       placeholder="e.g. Deliver a tool"/>
+                <p class="o_pai_hint">It's saved as a draft. There you can review its texts, try it out and publish it.</p>
+                <t t-call="phyllobit_ai_assistant.RecorderNote"/>
+                <div class="o_pai_actions">
+                    <button type="button" class="o_pai_btn_text"
+                            t-on-click="() => this.recorder.setMode('watch')">Keep recording</button>
+                    <button type="submit" class="o_pai_btn o_pai_btn_main"
+                            t-att-disabled="view.isSaving or !view.name.trim()">Save the guide</button>
+                </div>
+            </form>
+
+            <t t-else="">
+                <p t-if="!rec.marks.length" class="o_pai_text">
+                    Do the task as usual, starting from its menu, and each step will be recorded. You are working on real data: whatever you save is saved.
+                </p>
+                <ol t-else="" class="o_pai_rec_steps" aria-live="polite">
+                    <li t-foreach="lines" t-as="line" t-key="line.number">
+                        <span class="o_pai_rec_number" t-out="line.number"/>
+                        <span class="o_pai_text">
+                            <t t-foreach="line.pieces" t-as="piece" t-key="piece_index">
+                                <strong t-if="piece.strong" t-out="piece.text"/>
+                                <t t-else="" t-out="piece.text"/>
+                            </t>
+                        </span>
+                        <button t-if="line.isLast" type="button" class="o_pai_icon"
+                                title="Remove the last step" aria-label="Remove the last step"
+                                t-on-click="() => this.recorder.undo()">
+                            <i class="fa fa-undo" role="img" aria-hidden="true"/>
+                        </button>
+                    </li>
+                </ol>
+                <t t-call="phyllobit_ai_assistant.RecorderNote"/>
+                <div class="o_pai_actions">
+                    <button type="button" class="o_pai_btn_text"
+                            title="Point at something without pressing it, and say what it is"
+                            t-on-click="() => this.recorder.setMode('point')">
+                        <i class="fa fa-hand-pointer-o" role="img" aria-hidden="true"/> Point at
+                    </button>
+                    <button type="button" class="o_pai_btn_text"
+                            title="Explain something at this point in the guide"
+                            t-on-click="() => this.recorder.setMode('say')">
+                        <i class="fa fa-commenting-o" role="img" aria-hidden="true"/> Say
+                    </button>
+                    <span class="flex-grow-1"/>
+                    <button t-if="done" type="button" class="o_pai_btn o_pai_btn_main"
+                            t-on-click="() => this.recorder.setMode('name')">Finish</button>
+                    <button t-else="" type="button" class="o_pai_btn"
+                            t-on-click="() => this.recorder.stop()">Exit</button>
+                </div>
+            </t>
+        </div>
+    </t>
+
+    <t t-name="phyllobit_ai_assistant.RecorderNote">
+        <p t-if="rec.note" class="o_pai_note">
+            <i class="fa fa-exclamation-circle" role="img" aria-hidden="true"/>
+            <span t-out="rec.note"/>
+        </p>
+    </t>
+
+</templates>

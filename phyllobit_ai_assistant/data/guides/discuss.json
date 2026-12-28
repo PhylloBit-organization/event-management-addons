@@ -1,0 +1,48 @@
+[
+  {
+    "code": "discuss_message",
+    "name": "Write to a colleague",
+    "description": "A direct message, without leaving Odoo or sending an email.",
+    "keywords": [
+      "send a message to a colleague",
+      "chat",
+      "direct message",
+      "talk to someone"
+    ],
+    "sequence": 10,
+    "start": {
+      "menu": "mail.menu_root_discuss"
+    },
+    "steps": [
+      {
+        "id": "open",
+        "type": "navigate",
+        "menu": "mail.menu_root_discuss"
+      },
+      {
+        "id": "new",
+        "type": "point",
+        "text": "Press this **+** and choose the person. If you've talked before, press the name.",
+        "target": [
+          ".o-mail-DiscussSidebarCategory-chat .o-mail-DiscussSidebarCategory-add",
+          ".o-mail-DiscussSidebarCategory-chat",
+          ".o-mail-MessagingMenu-tab"
+        ],
+        "wait": "next"
+      },
+      {
+        "id": "write",
+        "type": "point",
+        "text": "Write the message and press **Enter**.",
+        "target": ".o-mail-Discuss-content .o-mail-Composer-input",
+        "wait": "next",
+        "optional": true
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! The reply will show in the bubble icon at the top."
+      }
+    ]
+  }
+]

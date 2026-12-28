@@ -1,0 +1,971 @@
+[
+  {
+    "code": "welcome",
+    "name": "Meet Phyllobit",
+    "description": "Who I am and how to ask me for help, in half a minute.",
+    "keywords": [
+      "how do I use the assistant",
+      "who are you",
+      "what can you do",
+      "help",
+      "tour"
+    ],
+    "sequence": 1,
+    "steps": [
+      {
+        "id": "hello",
+        "type": "say",
+        "text": "Hello! I'm Phyllobit, the frog that guides you through Odoo. When you don't know how to do something, **ask me**."
+      },
+      {
+        "id": "apps",
+        "type": "point",
+        "text": "I point at the button you need, like this one, and go on when you press it.",
+        "target": [
+          ".o_phyllobit_apps_btn",
+          ".o_navbar_apps_menu button",
+          ".o_menu_toggle",
+          ".o_phyllobit_sidebar_home"
+        ],
+        "wait": "next"
+      },
+      {
+        "id": "yours",
+        "type": "say",
+        "text": "I can open menus and screens for you. Saving, confirming and deleting are **always up to you**."
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "That's all. Press me whenever you need me."
+      }
+    ]
+  },
+  {
+    "code": "search_list",
+    "name": "Search, filter and group a list",
+    "description": "Find any record in a list, and see it by customer, month or status.",
+    "keywords": [
+      "search",
+      "how do I search",
+      "filter a list",
+      "group by",
+      "find a record",
+      "remove a filter",
+      "I cannot see all the records",
+      "i cannot find something in a list"
+    ],
+    "sequence": 10,
+    "views": [
+      "list",
+      "kanban"
+    ],
+    "steps": [
+      {
+        "id": "list",
+        "type": "say",
+        "text": "Open any list in Odoo, the contacts for example, and I'll show you its search box.",
+        "wait_for": ".o_list_view .o_control_panel, .o_kanban_view .o_control_panel"
+      },
+      {
+        "id": "search",
+        "type": "point",
+        "text": "Type what you're looking for here and press **Enter**.",
+        "target": ".o_searchview_input",
+        "wait": "next",
+        "open": ".o_control_panel button:has(> .fa-search):not(.active)"
+      },
+      {
+        "id": "menu",
+        "type": "point",
+        "text": "The filters and groups are under this arrow. Open it.",
+        "target": ".o_searchview_dropdown_toggler",
+        "wait": "appear",
+        "wait_for": ".o_filter_menu",
+        "open": ".o_control_panel button:has(> .fa-search):not(.active)",
+        "auto_allowed": true
+      },
+      {
+        "id": "filters",
+        "type": "point",
+        "text": "Choose a filter. Filters in the same block add up: they show **more** records.",
+        "target": ".o_filter_menu",
+        "wait": "next"
+      },
+      {
+        "id": "groups",
+        "type": "point",
+        "text": "And here you can group the list: by customer, status, month…",
+        "target": ".o_group_by_menu",
+        "wait": "next",
+        "optional": true
+      },
+      {
+        "id": "facet",
+        "type": "point",
+        "text": "Whatever is applied always shows here. Press its **×** to remove it.",
+        "target": ".o_searchview_facet",
+        "wait": "next",
+        "optional": true
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Every list in Odoo works the same way."
+      }
+    ]
+  },
+  {
+    "code": "save_favorite",
+    "name": "Save a search to reuse it",
+    "description": "Save your filters and groups under a name, and reuse them on the list.",
+    "keywords": [
+      "save a search",
+      "save filter",
+      "favorites",
+      "default filter",
+      "always the same filter"
+    ],
+    "sequence": 20,
+    "views": [
+      "list",
+      "kanban"
+    ],
+    "steps": [
+      {
+        "id": "list",
+        "type": "say",
+        "text": "Open the list and set it up as you like, with its filters and groups.",
+        "wait_for": ".o_list_view .o_control_panel, .o_kanban_view .o_control_panel"
+      },
+      {
+        "id": "menu",
+        "type": "point",
+        "text": "Open this arrow.",
+        "target": ".o_searchview_dropdown_toggler",
+        "wait": "appear",
+        "wait_for": ".o_favorite_menu",
+        "open": ".o_control_panel button:has(> .fa-search):not(.active)",
+        "auto_allowed": true
+      },
+      {
+        "id": "current",
+        "type": "point",
+        "text": "Press **Save current search**.",
+        "target": ".o_favorite_menu .o_add_favorite",
+        "wait": "appear",
+        "wait_for": ".o_favorite_menu .o_save_favorite"
+      },
+      {
+        "id": "name",
+        "type": "point",
+        "text": "Give it a name.",
+        "target": ".o_favorite_menu .o_accordion_values input[type='text']",
+        "wait": "value"
+      },
+      {
+        "id": "default",
+        "type": "point",
+        "text": "Tick **Default filter** if you want this list to always open like this.",
+        "target": ".o_favorite_menu .o_accordion_values .o-checkbox",
+        "wait": "next",
+        "optional": true
+      },
+      {
+        "id": "save",
+        "type": "point",
+        "text": "Save the search.",
+        "target": ".o_favorite_menu .o_save_favorite",
+        "user_only": true
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! It's in **Favorites**, under the same arrow."
+      }
+    ]
+  },
+  {
+    "code": "export_list",
+    "name": "Export a list to Excel",
+    "description": "Choose the records and the columns, and download them.",
+    "keywords": [
+      "export",
+      "export to excel",
+      "download a list",
+      "excel",
+      "csv",
+      "spreadsheet"
+    ],
+    "sequence": 30,
+    "views": [
+      "list",
+      "kanban"
+    ],
+    "steps": [
+      {
+        "id": "list",
+        "type": "say",
+        "text": "Open the list you want in Excel, with its filters.",
+        "wait_for": ".o_list_view .o_control_panel, .o_kanban_view .o_control_panel"
+      },
+      {
+        "id": "as_list",
+        "type": "point",
+        "text": "Switch to the list: you can't export from the cards.",
+        "target": ".o_kanban_view .o_switch_view.o_list",
+        "wait": "appear",
+        "wait_for": ".o_list_view .o_list_renderer",
+        "auto_allowed": true,
+        "optional": true
+      },
+      {
+        "id": "select",
+        "type": "point",
+        "text": "Tick this box to select all the rows, or tick only the ones you need.",
+        "target": ".o_list_renderer thead .o_list_record_selector",
+        "wait": "appear",
+        "wait_for": ".o_list_selection_box",
+        "otherwise": "boxes"
+      },
+      {
+        "id": "all",
+        "type": "point",
+        "text": "Only this page is selected. Press here if you want **all** the records.",
+        "target": ".o_list_selection_box .o_list_select_domain",
+        "wait": "next",
+        "optional": true
+      },
+      {
+        "id": "actions",
+        "type": "point",
+        "text": "Open this menu.",
+        "target": ".o_cp_action_menus button:has(> .fa-cog)",
+        "wait": "appear",
+        "wait_for": ".o-dropdown--menu .o_menu_item:has(.fa-upload)",
+        "auto_allowed": true
+      },
+      {
+        "id": "export",
+        "type": "point",
+        "text": "Choose **Export**.",
+        "target": ".o-dropdown--menu .o_menu_item:has(.fa-upload)",
+        "wait": "appear",
+        "wait_for": ".modal .o_right_field_panel"
+      },
+      {
+        "id": "fields",
+        "type": "point",
+        "text": "The available fields are on the left; the ones you'll export, on the right. Add them with the **+**.",
+        "target": ".modal .o_right_field_panel",
+        "wait": "next"
+      },
+      {
+        "id": "download",
+        "type": "point",
+        "text": "Download the file.",
+        "target": ".modal-footer .o_select_button",
+        "user_only": true
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! You'll find the file in your downloads."
+      },
+      {
+        "id": "boxes",
+        "type": "end",
+        "text": "The rows have no tick box here. Odoo hides it on phones: do this on a computer."
+      }
+    ]
+  },
+  {
+    "code": "schedule_activity",
+    "name": "Schedule an activity or a reminder",
+    "description": "So Odoo reminds you, or a colleague, of a call, a meeting or a task.",
+    "keywords": [
+      "schedule an activity",
+      "reminder",
+      "follow up",
+      "call a customer",
+      "schedule a call",
+      "remind me",
+      "assign a task to a colleague"
+    ],
+    "sequence": 40,
+    "modules": [
+      "mail"
+    ],
+    "views": [
+      "form"
+    ],
+    "steps": [
+      {
+        "id": "record",
+        "type": "say",
+        "text": "Open the record you want to follow: a customer, an opportunity, a bill…",
+        "wait_for": [
+          ".o_form_view .o-mail-Chatter-topbar",
+          ".o_form_view .btn-show-ovn"
+        ]
+      },
+      {
+        "id": "button",
+        "type": "point",
+        "text": "Press **Activities**.",
+        "target": ".o-mail-Chatter-activity",
+        "open": ".o_form_view .btn-show-ovn",
+        "wait": "appear",
+        "wait_for": ".modal .o_field_widget[name='activity_type_id']"
+      },
+      {
+        "id": "type",
+        "type": "point",
+        "text": "What kind is it: a call, a meeting, a task?",
+        "target": ".modal .o_field_widget[name='activity_type_id']",
+        "wait": "next"
+      },
+      {
+        "id": "summary",
+        "type": "point",
+        "text": "Say in a few words what needs doing.",
+        "target": ".modal .o_field_widget[name='summary'] input",
+        "wait": "value",
+        "optional": true
+      },
+      {
+        "id": "date",
+        "type": "point",
+        "text": "By when?",
+        "target": ".modal .o_field_widget[name='date_deadline']",
+        "wait": "next"
+      },
+      {
+        "id": "who",
+        "type": "point",
+        "text": "And who will do it. They'll see it in the **clock** at the top.",
+        "target": ".modal .o_field_widget[name='activity_user_id']",
+        "wait": "next"
+      },
+      {
+        "id": "save",
+        "type": "point",
+        "text": "If it's right, schedule it.",
+        "target": ".modal-footer button[name='action_schedule_activities']",
+        "user_only": true
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! When you've finished, press **Mark done** in the record."
+      }
+    ]
+  },
+  {
+    "code": "chatter_note",
+    "name": "Leave a note or write to the customer",
+    "description": "The difference between a message, which is sent by email, and an internal note.",
+    "keywords": [
+      "leave a note",
+      "send a message",
+      "internal note",
+      "mention a colleague",
+      "write to a client",
+      "comment",
+      "send an email",
+      "add a note",
+      "leave a note"
+    ],
+    "sequence": 50,
+    "modules": [
+      "mail"
+    ],
+    "views": [
+      "form"
+    ],
+    "steps": [
+      {
+        "id": "record",
+        "type": "say",
+        "text": "Open the record where you want to write.",
+        "wait_for": [
+          ".o_form_view .o-mail-Chatter-topbar",
+          ".o_form_view .btn-show-ovn"
+        ]
+      },
+      {
+        "id": "who",
+        "type": "ask",
+        "text": "Who is it for?",
+        "options": [
+          {
+            "label": "Only for my team",
+            "goto": "note"
+          },
+          {
+            "label": "For the customer",
+            "goto": "message"
+          }
+        ]
+      },
+      {
+        "id": "note",
+        "type": "point",
+        "text": "Press **Log note**: only your colleagues see it.",
+        "target": ".o-mail-Chatter-logNote",
+        "open": ".o_form_view .btn-show-ovn",
+        "goto": "write_note"
+      },
+      {
+        "id": "message",
+        "type": "point",
+        "text": "Press **Send message**. It is **sent by email** to the customer and the followers.",
+        "target": ".o-mail-Chatter-sendMessage",
+        "open": ".o_form_view .btn-show-ovn",
+        "goto": "write_message"
+      },
+      {
+        "id": "write_note",
+        "type": "point",
+        "text": "Write it. Type **@** and a name to notify that person.",
+        "target": ".o-mail-Chatter .o-mail-Composer-input",
+        "wait": "value",
+        "goto": "send"
+      },
+      {
+        "id": "write_message",
+        "type": "point",
+        "text": "Write the message.",
+        "target": ".o-mail-Chatter .o-mail-Composer-input",
+        "wait": "value",
+        "goto": "send"
+      },
+      {
+        "id": "send",
+        "type": "point",
+        "text": "Read it through and send it yourself.",
+        "target": ".o-mail-Chatter .o-mail-Composer-send",
+        "user_only": true
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! It stays in the record's history."
+      }
+    ]
+  },
+  {
+    "code": "my_preferences",
+    "name": "Change my language, photo or signature",
+    "description": "Your preferences: only you can see them.",
+    "keywords": [
+      "my preferences",
+      "change language",
+      "change my photo",
+      "email signature",
+      "time zone",
+      "change my password",
+      "my profile",
+      "odoo in spanish"
+    ],
+    "sequence": 60,
+    "steps": [
+      {
+        "id": "menu",
+        "type": "point",
+        "text": "Press your name or your photo.",
+        "target": [
+          ".o_user_menu button",
+          ".o_mobile_menu_toggle:has(> .o_burger_menu_avatar)"
+        ],
+        "wait": "appear",
+        "wait_for": [
+          "[data-menu='settings']",
+          ".o_user_menu_mobile"
+        ],
+        "auto_allowed": true
+      },
+      {
+        "id": "settings",
+        "type": "point",
+        "text": "Open your preferences.",
+        "target": [
+          "[data-menu='settings']",
+          ".o_user_menu_mobile"
+        ],
+        "wait": "appear",
+        "wait_for": ".modal .o_field_widget[name='signature'], .o_field_widget[name='signature']",
+        "auto_allowed": true
+      },
+      {
+        "id": "form",
+        "type": "point",
+        "text": "Here you can change your language, photo, time zone and email signature.",
+        "target": [
+          ".modal .o_form_view .o_form_sheet",
+          ".modal .o_form_view",
+          ".o_form_view"
+        ],
+        "wait": "next"
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Save your changes when you finish."
+      }
+    ]
+  },
+  {
+    "code": "my_activities",
+    "name": "See what I have to do",
+    "description": "The calls, meetings and tasks Odoo reminds you about.",
+    "keywords": [
+      "my activities",
+      "what do I have to do today",
+      "pending activities",
+      "late activities",
+      "mark an activity as done",
+      "my tasks",
+      "my pending tasks"
+    ],
+    "sequence": 45,
+    "modules": [
+      "mail"
+    ],
+    "steps": [
+      {
+        "id": "clock",
+        "type": "point",
+        "text": "Everything you have pending is in this clock. Open it.",
+        "target": ".o_menu_systray button:has(> .fa-clock-o)",
+        "wait": "appear",
+        "wait_for": ".o-mail-ActivityMenu",
+        "auto_allowed": true
+      },
+      {
+        "id": "group",
+        "type": "point",
+        "text": "What's **late**, what's for **today** and what's coming up. Press a line.",
+        "target": ".o-mail-ActivityMenu .o-mail-ActivityGroup",
+        "otherwise": "none"
+      },
+      {
+        "id": "record",
+        "type": "point",
+        "text": "Open the one you're going to do.",
+        "target": [
+          ".o_activity_record",
+          ".o_data_row",
+          ".o_kanban_record:not(.o_kanban_ghost)"
+        ],
+        "wait": "appear",
+        "wait_for": ".o_form_view .o_control_panel"
+      },
+      {
+        "id": "done",
+        "type": "point",
+        "text": "When you've done it, press **Mark Done** and say how it went.",
+        "target": ".o-mail-Activity-markDone",
+        "open": ".o_form_view .btn-show-ovn",
+        "wait": "next",
+        "user_only": true
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! It leaves the clock and stays in the record's history."
+      },
+      {
+        "id": "none",
+        "type": "end",
+        "text": "You have nothing pending. What you schedule in a record appears in that clock."
+      }
+    ]
+  },
+  {
+    "code": "attach_file",
+    "name": "Attach a file to a record",
+    "description": "So the document stays with its customer, order or bill.",
+    "keywords": [
+      "attach a file",
+      "upload a document",
+      "add a pdf",
+      "add a photo",
+      "paperclip",
+      "where are the attachments",
+      "upload a signed contract"
+    ],
+    "sequence": 52,
+    "modules": [
+      "mail"
+    ],
+    "views": [
+      "form"
+    ],
+    "steps": [
+      {
+        "id": "record",
+        "type": "say",
+        "text": "Open the record where you want to keep the file.",
+        "wait_for": [
+          ".o_form_view .o-mail-Chatter-topbar",
+          ".o_form_view .btn-show-ovn"
+        ]
+      },
+      {
+        "id": "clip",
+        "type": "point",
+        "text": "Press the paperclip and choose the file. You can also drag it onto the record.",
+        "target": ".o-mail-Chatter-attachFiles",
+        "open": ".o_form_view .btn-show-ovn",
+        "wait": "next",
+        "user_only": true
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! Anyone who can see the record can see its files, in that paperclip."
+      }
+    ]
+  },
+  {
+    "code": "follow_record",
+    "name": "Follow a record",
+    "description": "Follow it, or add a colleague, and Odoo will tell you what happens.",
+    "keywords": [
+      "follow a record",
+      "get notified",
+      "add a follower",
+      "stop receiving emails",
+      "unfollow"
+    ],
+    "sequence": 54,
+    "modules": [
+      "mail"
+    ],
+    "views": [
+      "form"
+    ],
+    "steps": [
+      {
+        "id": "record",
+        "type": "say",
+        "text": "Open the record you want to follow.",
+        "wait_for": [
+          ".o_form_view .o-mail-Chatter-topbar",
+          ".o_form_view .btn-show-ovn"
+        ]
+      },
+      {
+        "id": "follow",
+        "type": "point",
+        "text": "Press here to follow it. Press it again to stop.",
+        "target": ".o-mail-Chatter-follow",
+        "open": ".o_form_view .btn-show-ovn",
+        "wait": "next",
+        "user_only": true
+      },
+      {
+        "id": "others",
+        "type": "point",
+        "text": "Here you can see who follows it, and add a colleague.",
+        "target": ".o-mail-Followers-button",
+        "wait": "next"
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Done! You'll get the record's messages; internal notes, only if they mention you."
+      }
+    ]
+  },
+  {
+    "code": "print_record",
+    "name": "Print a document as a PDF",
+    "description": "The quotation, the invoice, the delivery slip… from its own record.",
+    "keywords": [
+      "print",
+      "print a pdf",
+      "download the pdf",
+      "get the document"
+    ],
+    "sequence": 56,
+    "views": [
+      "form"
+    ],
+    "steps": [
+      {
+        "id": "record",
+        "type": "say",
+        "text": "Open the document you want to print.",
+        "wait_for": ".o_form_view .o_control_panel"
+      },
+      {
+        "id": "cog",
+        "type": "point",
+        "text": "Open this menu.",
+        "target": ".o_cp_action_menus button:has(> .fa-cog)",
+        "wait": "appear",
+        "wait_for": ".o-dropdown--menu",
+        "auto_allowed": true,
+        "optional": true
+      },
+      {
+        "id": "print",
+        "type": "point",
+        "text": "Choose what to print: it downloads as a PDF.",
+        "target": [
+          ".o-dropdown--menu .dropdown-toggle:has(.fa-print)",
+          ".o-dropdown--menu .o_menu_item:has(.fa-print)"
+        ],
+        "wait": "next",
+        "user_only": true,
+        "otherwise": "none"
+      },
+      {
+        "id": "printed",
+        "type": "end",
+        "text": "Done! It's in your downloads."
+      },
+      {
+        "id": "none",
+        "type": "end",
+        "text": "This record has nothing to print in that menu. Some have their own **Print** button at the top."
+      }
+    ]
+  },
+  {
+    "code": "manage_record",
+    "name": "Duplicate, archive or delete a record",
+    "description": "How the three differ, so nothing is lost by mistake.",
+    "keywords": [
+      "delete a record",
+      "archive",
+      "duplicate",
+      "copy a record",
+      "remove a client",
+      "recover something archived",
+      "delete a repeated contact"
+    ],
+    "sequence": 58,
+    "views": [
+      "form"
+    ],
+    "steps": [
+      {
+        "id": "record",
+        "type": "say",
+        "text": "Open the record.",
+        "wait_for": ".o_form_view .o_control_panel"
+      },
+      {
+        "id": "what",
+        "type": "ask",
+        "text": "What do you need?",
+        "options": [
+          {
+            "label": "Make a copy",
+            "goto": "duplicate"
+          },
+          {
+            "label": "Hide it",
+            "goto": "archive"
+          },
+          {
+            "label": "Delete it for good",
+            "goto": "delete"
+          }
+        ]
+      },
+      {
+        "id": "duplicate",
+        "type": "point",
+        "text": "**Duplicate** makes an identical copy, so you only change what's different.",
+        "target": ".o-dropdown--menu .o_menu_item:has(.fa-clone)",
+        "open": ".o_cp_action_menus button:has(> .fa-cog)",
+        "user_only": true,
+        "goto": "copied"
+      },
+      {
+        "id": "archive",
+        "type": "point",
+        "text": "**Archive** hides it and **nothing is lost**. Its documents stay as they are.",
+        "target": ".o-dropdown--menu .o_menu_item:has(.oi-archive)",
+        "open": ".o_cp_action_menus button:has(> .fa-cog)",
+        "user_only": true,
+        "goto": "archived",
+        "otherwise": "cannot"
+      },
+      {
+        "id": "delete",
+        "type": "point",
+        "text": "**Delete** cannot be undone. If it already has documents, archive it instead.",
+        "target": ".o-dropdown--menu .o_menu_item:has(.fa-trash-o)",
+        "open": ".o_cp_action_menus button:has(> .fa-cog)",
+        "user_only": true,
+        "goto": "deleted",
+        "otherwise": "cannot"
+      },
+      {
+        "id": "copied",
+        "type": "end",
+        "text": "Done! This is the copy: change what you need and save it."
+      },
+      {
+        "id": "archived",
+        "type": "end",
+        "text": "Done! To get it back, use the **Archived** filter and choose **Unarchive** from the same menu."
+      },
+      {
+        "id": "cannot",
+        "type": "end",
+        "text": "This record doesn't allow it, usually because of its status: a posted entry, for example, is corrected with another one."
+      },
+      {
+        "id": "deleted",
+        "type": "end",
+        "text": "Done! If Odoo didn't let you, something else is using it: archive it instead."
+      }
+    ]
+  },
+  {
+    "code": "import_list",
+    "name": "Import data from Excel",
+    "description": "Customers, products or any other list, without typing them one by one.",
+    "keywords": [
+      "import",
+      "import from excel",
+      "load a file",
+      "upload a list",
+      "csv",
+      "bulk load"
+    ],
+    "sequence": 35,
+    "views": [
+      "list",
+      "kanban"
+    ],
+    "steps": [
+      {
+        "id": "list",
+        "type": "say",
+        "text": "Open the list the data goes into: contacts, products…",
+        "wait_for": ".o_list_view .o_control_panel, .o_kanban_view .o_control_panel"
+      },
+      {
+        "id": "cog",
+        "type": "point",
+        "text": "Open this menu.",
+        "target": ".o_cp_action_menus button:has(> .fa-cog)",
+        "wait": "appear",
+        "wait_for": ".o-dropdown--menu .o-dropdown-item",
+        "auto_allowed": true,
+        "otherwise": "cannot"
+      },
+      {
+        "id": "import",
+        "type": "point",
+        "text": "Choose **Import records**.",
+        "target": ".o-dropdown--menu .o_import_menu",
+        "wait": "appear",
+        "wait_for": ".o_import_action",
+        "otherwise": "cannot"
+      },
+      {
+        "id": "file",
+        "type": "point",
+        "text": "Upload the file. Its first row must have the column names.",
+        "target": ".o_control_panel .o_import_file",
+        "wait": "appear",
+        "wait_for": ".o_import_action .o_import_data_content",
+        "user_only": true
+      },
+      {
+        "id": "columns",
+        "type": "point",
+        "text": "Each column of your file and the field it goes to. Change any that aren't right.",
+        "target": ".o_import_action .o_import_data_content",
+        "wait": "next"
+      },
+      {
+        "id": "test",
+        "type": "point",
+        "text": "Press **Test** first: it saves nothing, it just looks for errors.",
+        "target": "div:has(> .o_import_action) .o_control_panel_main_buttons .btn-primary + .btn-secondary",
+        "wait": "next",
+        "user_only": true
+      },
+      {
+        "id": "run",
+        "type": "point",
+        "text": "When everything looks right, press **Import**.",
+        "target": "div:has(> .o_import_action) .o_control_panel_main_buttons .btn-primary",
+        "wait": "next",
+        "user_only": true
+      },
+      {
+        "id": "imported",
+        "type": "end",
+        "text": "Done! If it's your first time, try with three rows before loading everything."
+      },
+      {
+        "id": "cannot",
+        "type": "end",
+        "text": "That option isn't here. If you have rows ticked, untick them; if not, this list can't be imported or you don't have permission."
+      }
+    ]
+  },
+  {
+    "code": "switch_company",
+    "name": "Switch company",
+    "description": "Work in one company, or see several at the same time.",
+    "keywords": [
+      "change company",
+      "switch company",
+      "see all the companies",
+      "other company",
+      "I cannot see the records of another company"
+    ],
+    "sequence": 62,
+    "steps": [
+      {
+        "id": "open",
+        "type": "point",
+        "text": "This is the company you're working in. Open it.",
+        "target": [
+          ".o_switch_company_menu button",
+          ".o_mobile_menu_toggle:has(> .o_burger_menu_avatar)"
+        ],
+        "wait": "appear",
+        "wait_for": [
+          ".o_switch_company_item",
+          ".o_burger_menu"
+        ],
+        "otherwise": "one"
+      },
+      {
+        "id": "choose",
+        "type": "point",
+        "text": "Press a **name** to work in that company. Tick the **boxes** to see several together.",
+        "target": [
+          ".o_switch_company_menu_items",
+          ".o_burger_menu_companies",
+          ".o-dropdown--menu:has(.o_switch_company_item)"
+        ],
+        "wait": "next",
+        "user_only": true,
+        "otherwise": "one"
+      },
+      {
+        "id": "end",
+        "type": "end",
+        "text": "Careful: what you create belongs to the company shown at the top."
+      },
+      {
+        "id": "one",
+        "type": "end",
+        "text": "You only work in one company: there's nothing to switch."
+      }
+    ]
+  }
+]

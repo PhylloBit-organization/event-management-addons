@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="teach_view_form" model="ir.ui.view">
+        <field name="name">phyllobit.ai.teach.form</field>
+        <field name="model">phyllobit.ai.teach</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="question" />
+                    <field
+                        name="guide_id"
+                        placeholder="The one that explains it"
+                        options="{'no_create': True, 'no_open': True}"
+                    />
+                </group>
+                <p class="text-muted mb-0">
+                    None yet? Open Phyllobit and press «Record a guide»: do the task once and its steps are written down.
+                </p>
+                <footer>
+                    <button
+                        name="action_teach"
+                        string="Teach It"
+                        type="object"
+                        class="btn-primary"
+                        data-hotkey="q"
+                    />
+                    <button string="Discard" special="cancel" data-hotkey="x" />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_teach" model="ir.actions.act_window">
+        <field name="name">Teach a Question to Phyllobit</field>
+        <field name="res_model">phyllobit.ai.teach</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

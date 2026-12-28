@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="phyllobit_ai_assistant.FiltersField">
+        <div class="o_pai_filters">
+            <t t-if="props.readonly or !choices">
+                <div t-foreach="rows" t-as="row" t-key="row.index" t-esc="sentence(row)"/>
+            </t>
+            <t t-else="">
+                <div
+                    t-foreach="rows"
+                    t-as="row"
+                    t-key="row.index"
+                    class="o_pai_filter"
+                    t-att-class="{ o_pai_filter_missing: isInvalid and row.isMissing }"
+                >
+                    <Choice
+                        value="row.field"
+                        options="names"
+                        empty="choose"
+                        onChange="(name) => this.setField(row, name)"
+                    />
+                    <Choice
+                        t-if="row.operators.length > 1"
+                        value="row.operator"
+                        options="row.operators"
+                        onChange="(operator) => this.setOperator(row, operator)"
+                    />
+                    <div class="o_pai_values">
+                        <Choice
+                            t-if="row.editor === 'answer'"
+                            value="row.isYes ? 'yes' : 'no'"
+                            options="answers"
+                            onChange="(answer) => this.setAnswer(row, answer)"
+                        />
+                        <Choice
+                            t-elif="row.editor === 'period'"
+                            value="row.values[0] or ''"
+                            options="choices.periods"
+                            empty="choose"
+                            canWrite="true"
+                            onChange="(period) => this.setText(row, period)"
+                        />
+                        <input
+                            t-elif="row.editor === 'number'"
+                            type="number"
+                            step="any"
+                            class="o_input"
+                            t-att-value="row.values[0]"
+                            t-att-placeholder="hint(row)"
+                            t-on-change="(ev) => this.setNumber(row, ev.target.value)"
+                        />
+                        <input
+                            t-elif="row.editor === 'text'"
+                            type="text"
+                            class="o_input"
+                            t-att-value="row.values[0]"
+                            t-att-placeholder="hint(row)"
+                            t-on-change="(ev) => this.setText(row, ev.target.value)"
+                        />
+                        <t t-elif="row.editor">
+                            <TagsList t-if="row.values.length" tags="tags(row)"/>
+                            <Choice
+                                t-if="row.editor === 'options' and optionsLeft(row).length"
+                                value="''"
+                                options="optionsLeft(row)"
+                                empty="hint(row)"
+                                onChange="(value) => this.addValue(row, value)"
+                            />
+                            <AutoComplete
+                                t-if="row.editor === 'records'"
+                                t-key="row.values.length"
+                                sources="sources(row)"
+                                placeholder="hint(row)"
+                                resetOnSelect="true"
+                                onSelect="({ value }) => this.addValue(row, value)"
+                                onChange="(change) => this.addWritten(row, change)"
+                            />
+                        </t>
+                    </div>
+                    <button
+                        type="button"
+                        class="o_pai_filter_delete btn btn-link p-1"
+                        title="Delete this filter"
+                        t-on-click="() => this.remove(row)"
+                    >
+                        <i class="fa fa-trash-o"/>
+                    </button>
+                </div>
+                <button type="button" class="btn btn-link px-0" t-on-click="add">
+                    <i class="fa fa-plus me-1"/>Add a filter
+                </button>
+            </t>
+        </div>
+    </t>
+</templates>

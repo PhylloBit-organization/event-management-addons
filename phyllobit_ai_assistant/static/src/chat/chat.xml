@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+    <t t-name="phyllobit_ai_assistant.Conversation">
+        <div class="o_pai_talk o_pai_selectable" t-ref="list" aria-live="polite">
+            <t t-foreach="state.messages" t-as="said" t-key="said.id">
+                <p t-if="said.from === 'user'" class="o_pai_asked" t-out="said.text"/>
+                <div t-else="" class="o_pai_answer">
+                    <div t-if="said.text" class="o_pai_text">
+                        <t t-foreach="blocks(said.text)" t-as="block" t-key="block_index">
+                            <ol t-if="block.kind === 'steps'" t-att-start="block.start">
+                                <li t-foreach="block.lines" t-as="line" t-key="line_index">
+                                    <t t-call="phyllobit_ai_assistant.Words"/>
+                                </li>
+                            </ol>
+                            <ul t-elif="block.kind === 'list'">
+                                <li t-foreach="block.lines" t-as="line" t-key="line_index">
+                                    <t t-call="phyllobit_ai_assistant.Words"/>
+                                </li>
+                            </ul>
+                            <p t-else="">
+                                <t t-set="line" t-value="block.lines.join('\n')"/>
+                                <t t-call="phyllobit_ai_assistant.Words"/>
+                            </p>
+                        </t>
+                    </div>
+                    <Filled t-if="said.filled" filled="said.filled"
+                            kept="said.kept || ''" isLast="said.id === lastFilled"
+                            onSave="() => this.chat.keep(said)"
+                            onReview="() => this.chat.review(said)"/>
+                    <Card t-foreach="said.cards || []" t-as="answer" t-key="answer_index"
+                          card="answer" onOpen="(action) => this.openCard(action)"/>
+                    <ul t-foreach="listsOf(said)" t-as="offer" t-key="offer.kind"
+                        class="o_pai_guides o_pai_offer">
+                        <t t-foreach="offer.items" t-as="item" t-key="item.code">
+                            <li t-if="offer.kind === 'figures'">
+                                <button type="button" class="o_pai_row"
+                                        t-on-click="() => this.chat.figure(item.code)">
+                                    <i class="fa fa-bar-chart" role="img" aria-hidden="true"/>
+                                    <span t-out="item.name"/>
+                                </button>
+                            </li>
+                            <GuideItem t-else="" guide="item" open="isOpen(said, item)"
+                                       isAlone="offer.items.length === 1"
+                                       onToggle="() => this.toggle(said, item)"
+                                       onPlay="(mode) => this.assistant.play(item.code, mode)"/>
+                        </t>
+                    </ul>
+                    <p t-if="said.hint" class="o_pai_note">
+                        <i class="fa fa-exclamation-circle" role="img" aria-hidden="true"/>
+                        <span t-out="said.hint"/>
+                        <button t-if="said.act and said.act.kind === 'new'" type="button"
+                                class="o_pai_btn" t-on-click="() => this.chat.goOn(said)">Go on</button>
+                        <button t-elif="said.act" type="button" class="o_pai_btn"
+                                t-on-click="() => this.chat.go(said.act)">Take me there</button>
+                    </p>
+                    <div t-if="nextOf(said).length" class="o_pai_next">
+                        <button t-foreach="nextOf(said)" t-as="next" t-key="next_index"
+                                type="button" class="o_pai_chip" t-out="next"
+                                t-on-click="() => this.chat.ask(next)"/>
+                    </div>
+                    <div class="o_pai_answer_end">
+                        <button t-if="said.canRetry" type="button" class="o_pai_btn_text"
+                                t-on-click="() => this.chat.retry(said)">Try again</button>
+                        <button t-if="said.isGuess" type="button" class="o_pai_btn_text"
+                                t-on-click="() => this.chat.deny(said)">That's not what I need</button>
+                        <button t-if="canCopy(said)" type="button" class="o_pai_icon o_pai_copy"
+                                title="Copy the text" aria-label="Copy the text"
+                                t-on-click="() => this.copy(said)">
+                            <i class="fa" role="img" aria-hidden="true"
+                               t-att-class="view.copied === said.id ? 'fa-check' : 'fa-clone'"/>
+                        </button>
+                        <Rating t-if="canRate(said)" isShort="true"
+                                onRate="(rating, comment) => this.chat.rate(said, rating, comment)"/>
+                    </div>
+                </div>
+            </t>
+            <p t-if="state.waiting" class="o_pai_waiting" role="status">
+                <span class="o_pai_dots" aria-hidden="true"><i/><i/><i/></span>
+                <t t-if="state.doing" t-out="state.doing"/>
+                <t t-elif="state.waiting === 'long'">Still working on it…</t>
+                <t t-else="">One moment…</t>
+            </p>
+        </div>
+    </t>
+
+    <!-- A line with its **bold** words -->
+    <t t-name="phyllobit_ai_assistant.Words">
+        <t t-foreach="pieces(line)" t-as="piece" t-key="piece_index">
+            <strong t-if="piece.strong" t-out="piece.text"/>
+            <t t-else="" t-out="piece.text"/>
+        </t>
+    </t>
+
+    <!-- What has been written in a form. The last thing that is read is that it is not
+         saved: the user does it. -->
+    <t t-name="phyllobit_ai_assistant.Filled">
+        <article class="o_pai_card o_pai_filled">
+            <t t-if="!isEmpty">
+                <h4><i class="fa fa-check" role="img" aria-hidden="true"/>Ready for you to review</h4>
+                <dl t-if="props.filled.fields.length">
+                    <div t-foreach="props.filled.fields" t-as="field" t-key="field_index">
+                        <dt t-out="field.label"/>
+                        <dd t-out="field.told"/>
+                    </div>
+                </dl>
+                <div t-foreach="props.filled.lines" t-as="list" t-key="list_index" class="o_pai_filled_lines">
+                    <h5 t-out="list.label"/>
+                    <ol>
+                        <li t-foreach="list.rows" t-as="row" t-key="row_index">
+                            <b t-out="row.title"/>
+                            <span t-foreach="row.cells" t-as="cell" t-key="cell_index">
+                                <t t-out="cell.label"/>: <em t-out="cell.told"/>
+                            </span>
+                        </li>
+                    </ol>
+                </div>
+            </t>
+            <div t-if="props.filled.left.length" class="o_pai_filled_left">
+                <h5>I couldn't fill this in</h5>
+                <ul>
+                    <li t-foreach="props.filled.left" t-as="item" t-key="item_index">
+                        <b t-out="item.label"/><t t-if="item.told">: <t t-out="item.told"/></t>
+                        <small t-if="item.why" t-out="item.why"/>
+                    </li>
+                </ul>
+            </div>
+            <p t-if="props.filled.missing.length" class="o_pai_filled_missing">
+                Still missing: <b t-out="missing"/>
+            </p>
+            <p t-if="props.kept" class="o_pai_filled_kept" role="status">
+                <i class="fa fa-check-circle" role="img" aria-hidden="true"/>
+                Saved in Odoo: <b t-out="props.kept"/>
+            </p>
+            <t t-elif="!isEmpty">
+                <p class="o_pai_card_criterion">Nothing is saved until you save it.</p>
+                <div t-if="props.isLast" class="o_pai_filled_end">
+                    <button type="button" class="o_pai_btn o_pai_btn_main"
+                            t-if="!props.filled.missing.length"
+                            t-on-click="() => props.onSave()">Save in Odoo</button>
+                    <button type="button" class="o_pai_btn"
+                            t-att-class="{ o_pai_btn_main: props.filled.missing.length }"
+                            t-on-click="() => props.onReview()">Review it first</button>
+                </div>
+            </t>
+        </article>
+    </t>
+
+    <!-- The figure is always the first thing that is read, and what has been counted is
+         always beside it. -->
+    <t t-name="phyllobit_ai_assistant.Card">
+        <article class="o_pai_card">
+            <h4>
+                <t t-out="props.card.title"/>
+                <span t-if="props.card.kind === 'records'" class="o_pai_card_count"
+                      t-out="props.card.figure"/>
+            </h4>
+            <p t-if="props.card.what" class="o_pai_card_what" t-out="props.card.what"/>
+            <div t-if="props.card.kind === 'compare'" class="o_pai_card_compare">
+                <p class="o_pai_card_figure" t-out="props.card.figure"/>
+                <p class="o_pai_card_change">
+                    <i t-if="props.card.trend" class="fa" role="img" aria-hidden="true"
+                       t-att-class="props.card.trend > 0 ? 'fa-arrow-up' : 'fa-arrow-down'"/>
+                    <span t-out="props.card.change || props.card.difference"/>
+                </p>
+                <p class="o_pai_card_period">
+                    <span class="o_pai_card_label" t-out="props.card.period"/>
+                    <span class="o_pai_card_value" t-out="props.card.figure"/>
+                    <span class="o_pai_length" t-att-style="widthOf(props.card.share)"/>
+                </p>
+                <p class="o_pai_card_period o_pai_card_before">
+                    <span class="o_pai_card_label" t-out="props.card.other_period"/>
+                    <span class="o_pai_card_value" t-out="props.card.other"/>
+                    <span class="o_pai_length" t-att-style="widthOf(props.card.other_share)"/>
+                </p>
+            </div>
+            <p t-elif="props.card.kind !== 'records'" class="o_pai_card_figure"
+               t-out="props.card.figure"/>
+            <ul t-if="props.card.rows.length" class="o_pai_card_rows">
+                <li t-foreach="props.card.rows" t-as="row" t-key="row_index">
+                    <button type="button" t-on-click="() => this.openRow(row)">
+                        <span class="o_pai_card_label" t-att-title="row.label" t-out="row.label"/>
+                        <span t-if="row.value" class="o_pai_card_value">
+                            <t t-out="row.value"/><small t-if="row.part" t-out="row.part"/>
+                        </span>
+                        <span t-if="row.share !== undefined" class="o_pai_length"
+                              t-att-style="widthOf(row.share)"/>
+                        <span t-if="row.values and row.values.length" class="o_pai_card_details">
+                            <span t-foreach="row.values" t-as="detail" t-key="detail_index">
+                                <t t-out="detail.label"/>: <b t-out="detail.value"/>
+                            </span>
+                        </span>
+                    </button>
+                </li>
+            </ul>
+            <p t-if="props.card.kind === 'records' and !props.card.rows.length" class="o_pai_card_what">
+                No results.
+            </p>
+            <p class="o_pai_card_criterion" t-out="props.card.criterion"/>
+            <button type="button" class="o_pai_card_open" t-on-click="() => props.onOpen(props.card.action)">
+                <span t-if="props.card.more">See all in Odoo</span>
+                <span t-else="">See it in Odoo</span>
+                <i class="fa fa-angle-right" role="img" aria-hidden="true"/>
+            </button>
+        </article>
+    </t>
+
+</templates>

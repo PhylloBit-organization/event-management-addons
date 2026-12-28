@@ -1,0 +1,37 @@
+// What the assistant has written in a form, until the user saves it or changes it. It has
+// the color of the belly of the frog, as its figures: a background and nothing else, so
+// that the text is read as always and nothing moves.
+
+@keyframes o-pai-written {
+    from {
+        background-color: rgba($pai-accent, 0.42);
+        box-shadow: 0 0 0 4px rgba($pai-accent, 0.42);
+    }
+}
+
+.o_form_view {
+    .o_field_widget.o_pai_written {
+        border-radius: 5px;
+        background-color: $pai-belly;
+        box-shadow: 0 0 0 4px $pai-belly;
+        animation: o-pai-written 900ms ease-out;
+    }
+
+    // A tick or a switch: only around it.
+    .o_field_boolean.o_pai_written,
+    .o_field_boolean_toggle.o_pai_written {
+        width: fit-content;
+    }
+
+    .o_list_renderer .o_data_row.o_pai_written_row > td,
+    .o_kanban_renderer .o_kanban_record.o_pai_written_row {
+        background-color: $pai-belly;
+        box-shadow: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .o_form_view .o_field_widget.o_pai_written {
+        animation: none;
+    }
+}
