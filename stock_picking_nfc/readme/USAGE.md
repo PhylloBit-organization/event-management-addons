@@ -13,6 +13,16 @@ number of the chip tells the pieces apart. A broken or lost tag is
 **Retired** there: it no longer counts in transfers. Write a new tag for the
 piece; writing a retired tag again from Odoo restores it.
 
+Chairs, tables and anything that goes by the pile: set **Count with NFC** to
+**In bulk** in the product. One tag is enough for the whole pile: each scan asks
+how many, with what is missing already typed, and the same tag can be scanned
+again to add more. A quantity can also be typed beside a reference written by
+hand.
+
+Inventory › Products › **NFC board** shows which equipment has its tag, which
+one lacks it, what is counted in bulk and what has been scanned lately. A
+product opens a side panel to write, retire or restore its tags.
+
 Prepare a transfer:
 
 1. Open the transfer on the phone and tap **Scan NFC**.

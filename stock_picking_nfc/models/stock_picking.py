@@ -1,8 +1,9 @@
 # Copyright 2026 Guiovany Abril
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo import api, fields, models
-from odoo.tools import float_compare, format_date
+from odoo.tools import float_round, format_date
 
+from ..tools.nfc_quantity import split_quantity
 from ..tools.nfc_text import (
     clean_serial,
     clean_text,
@@ -26,7 +27,11 @@ class StockPicking(models.Model):
     @api.depends("nfc_scan_ids.undone")
     def _compute_nfc_scan_count(self):
         groups = self.env["stock.picking.nfc.scan"]._read_group(
-            [("picking_id", "in", self.ids), ("undone", "=", False)],
+            [
+                ("picking_id", "in", self.ids),
+                ("undone", "=", False),
+                ("main_scan_id", "=", False),
+            ],
             ["picking_id"],
             ["__count"],
         )
@@ -51,15 +56,17 @@ class StockPicking(models.Model):
         self.check_access("read")
         return self._nfc_state()
 
-    def nfc_scan(self, text="", serial="", confirm=""):
+    def nfc_scan(self, text="", serial="", confirm="", quantity=0):
         """Count one tag in the transfer.
 
         :param text: text read on the tag (internal reference or name)
         :param serial: serial number of the chip, if the phone gives it
         :param confirm: "extra_product" or "extra_quantity" once the person
             accepted the question that a first call returned
-        :return: dict with "status" (ok, confirm, duplicate or error), "code",
-            "title", "message" and the new "state" of the transfer
+        :param quantity: how many, for a product in bulk or a reference typed by
+            hand. Without it, a product in bulk answers with the question
+        :return: dict with "status" (ok, quantity, confirm, duplicate or error),
+            "code", "title", "message" and the new "state" of the transfer
         """
         self.ensure_one()
         self.check_access("write")
@@ -78,7 +85,7 @@ class StockPicking(models.Model):
             previous = self.nfc_scan_ids.filtered(
                 lambda scan: scan.tag_serial == serial and not scan.undone
             )[:1]
-            if previous:
+            if previous and not previous.product_id._nfc_is_bulk():
                 return self._nfc_result(
                     "duplicate",
                     "duplicate",
@@ -160,9 +167,20 @@ class StockPicking(models.Model):
         moves = self._nfc_moves().filtered(
             lambda move: move.product_id == product and move.state != "done"
         )
+        is_bulk = product._nfc_is_bulk()
+        if serial and not is_bulk:
+            # The chip is one piece, whatever the person typed.
+            quantity = 1.0
+        quantity = float_round(
+            quantity or 0.0, precision_rounding=product.uom_id.rounding
+        )
+        if quantity <= 0:
+            if is_bulk:
+                return self._nfc_ask_quantity(product, moves)
+            quantity = 1.0
         if self.state == "draft":
-            return self._nfc_scan_draft(product, moves, text, serial, confirm)
-        return self._nfc_scan_picked(product, moves, text, serial, confirm)
+            return self._nfc_scan_draft(product, moves, text, serial, confirm, quantity)
+        return self._nfc_scan_picked(product, moves, text, serial, confirm, quantity)
 
     def nfc_undo(self, scan_id):
         """Undo one scan of this transfer (the dialog's undo arrow)."""
@@ -178,87 +196,94 @@ class StockPicking(models.Model):
                 self.env._("It can no longer be undone"),
                 self.env._("The scan was already undone or the transfer is closed."),
             )
+        number = self.env["stock.move"]._nfc_number(scan._nfc_total())
         scan._nfc_revert()
         return self._nfc_result(
             "undone",
             "undone",
-            self.env._("%(product)s −1", product=scan.product_id.name),
+            self.env._(
+                "%(product)s −%(quantity)s",
+                product=scan.product_id.name,
+                quantity=number,
+            ),
             self.env._("Scan undone: the tag can be scanned again."),
             scan.product_id,
         )
 
     # Counting ---------------------------------------------------------------
 
-    def _nfc_scan_draft(self, product, moves, text, serial, confirm):
-        """Draft transfer: each tag raises the demand of the product's line."""
+    def _nfc_scan_draft(self, product, moves, text, serial, confirm, quantity):
+        """Draft transfer: what is counted raises the demand of the product's line."""
         move = moves[:1]
         if move:
-            unit = self._nfc_unit(product, move.product_uom)
-            move.product_uom_qty += unit
-            scan = self._nfc_log(product, move, text, serial, unit, demand_added=True)
+            amount = self._nfc_unit(product, move.product_uom, quantity)
+            move.product_uom_qty += amount
+            scan = self._nfc_log(product, move, text, serial, amount, demand_added=True)
             return self._nfc_counted(product, move, scan)
         if self._nfc_has_order() and confirm != "extra_product":
             return self._nfc_ask_extra_product(product)
-        move = self._nfc_new_move(product, 1.0)
+        move = self._nfc_new_move(product, quantity)
         scan = self._nfc_log(
-            product, move, text, serial, 1.0, added_line=True, demand_added=True
+            product, move, text, serial, quantity, added_line=True, demand_added=True
         )
         return self._nfc_counted(product, move, scan)
 
-    def _nfc_scan_picked(self, product, moves, text, serial, confirm):
-        """Transfer to prepare: each tag picks one unit, up to the demand."""
-        for move in moves:
-            unit = self._nfc_unit(product, move.product_uom)
-            scanned = move._nfc_scanned()
-            rounding = move.product_uom.rounding
-            if (
-                float_compare(
-                    scanned + unit, move.product_uom_qty, precision_rounding=rounding
-                )
-                <= 0
-            ):
-                move._nfc_set_scanned(scanned + unit)
-                scan = self._nfc_log(
-                    product, move, text, serial, unit, picked_added=True
-                )
-                return self._nfc_counted(product, move, scan)
+    def _nfc_scan_picked(self, product, moves, text, serial, confirm, quantity):
+        """Transfer to prepare: what is counted is picked, up to the demand.
+
+        A pile can fill several lines of the product (the same chairs for two
+        parts of the event). Nothing is written before the questions are answered.
+        """
         has_order = self._nfc_has_order()
-        if moves:
-            if has_order and confirm != "extra_quantity":
-                return self._nfc_ask_extra_quantity(product, moves)
-            move = moves[-1:]
-            unit = self._nfc_unit(product, move.product_uom)
-            scanned = move._nfc_scanned()
-            if not has_order:
-                # Made by hand in the warehouse: what is scanned is what goes.
-                move.product_uom_qty += unit
-            move._nfc_set_scanned(scanned + unit)
+        if not moves:
+            if has_order and confirm != "extra_product":
+                return self._nfc_ask_extra_product(product)
+            move = self._nfc_new_move(product, quantity)
+            amount = self._nfc_unit(product, move.product_uom, quantity)
+            move._nfc_set_scanned(move._nfc_scanned() + amount)
             scan = self._nfc_log(
                 product,
                 move,
                 text,
                 serial,
-                unit,
-                demand_added=not has_order,
+                amount,
+                added_line=True,
+                demand_added=True,
                 picked_added=True,
             )
             return self._nfc_counted(product, move, scan)
-        if has_order and confirm != "extra_product":
-            return self._nfc_ask_extra_product(product)
-        move = self._nfc_new_move(product, 1.0)
-        unit = self._nfc_unit(product, move.product_uom)
-        move._nfc_set_scanned(move._nfc_scanned() + unit)
-        scan = self._nfc_log(
-            product,
-            move,
-            text,
-            serial,
-            unit,
-            added_line=True,
-            demand_added=True,
-            picked_added=True,
+        takes, left = split_quantity(
+            quantity,
+            [move._nfc_missing() for move in moves],
+            can_split=quantity > 1,
+            tolerance=product.uom_id.rounding / 2,
         )
-        return self._nfc_counted(product, move, scan)
+        if left and has_order and confirm != "extra_quantity":
+            return self._nfc_ask_extra_quantity(product, moves, left)
+        parts = [
+            (move, take, False) for move, take in zip(moves, takes, strict=True) if take
+        ]
+        if left:
+            # Made by hand in the warehouse: what is scanned is what goes.
+            parts.append((moves[-1:], left, not has_order))
+        scans = self.env["stock.picking.nfc.scan"]
+        for move, take, raises_demand in parts:
+            amount = self._nfc_unit(product, move.product_uom, take)
+            scanned = move._nfc_scanned()
+            if raises_demand:
+                move.product_uom_qty += amount
+            move._nfc_set_scanned(scanned + amount)
+            scans += self._nfc_log(
+                product,
+                move,
+                text,
+                serial,
+                amount,
+                demand_added=raises_demand,
+                picked_added=True,
+                main_scan_id=scans[:1].id,
+            )
+        return self._nfc_counted(product, parts[-1][0], scans[:1])
 
     def _nfc_new_move(self, product, quantity):
         """Add the product to the transfer, as «Add a line» of the form does."""
@@ -293,9 +318,11 @@ class StockPicking(models.Model):
             )[-1:]
         )
 
-    def _nfc_unit(self, product, uom):
-        """One piece of equipment in the unit of the line."""
-        return product.uom_id._compute_quantity(1.0, uom, rounding_method="HALF-UP")
+    def _nfc_unit(self, product, uom, quantity=1.0):
+        """What was counted, in the unit of the line."""
+        return product.uom_id._compute_quantity(
+            quantity, uom, rounding_method="HALF-UP"
+        )
 
     def _nfc_log(
         self,
@@ -307,6 +334,7 @@ class StockPicking(models.Model):
         added_line=False,
         demand_added=False,
         picked_added=False,
+        main_scan_id=False,
     ):
         """Record the scan and what it changed, for duplicates and undo."""
         self.ensure_one()
@@ -323,6 +351,7 @@ class StockPicking(models.Model):
                 "added_line": added_line,
                 "demand_added": demand_added,
                 "picked_added": picked_added,
+                "main_scan_id": main_scan_id,
             }
         )
 
@@ -333,23 +362,29 @@ class StockPicking(models.Model):
         return f"{move._nfc_number(move._nfc_scanned())} / {demand}"
 
     def _nfc_counted(self, product, move, scan):
+        number = move._nfc_number
+        moves = scan.part_ids.move_id | scan.move_id | move
         if self.state == "draft":
             message = self.env._(
                 "%(quantity)s in the transfer",
-                quantity=move._nfc_number(move.product_uom_qty),
+                quantity=number(move.product_uom_qty),
             )
         else:
-            message = self.env._(
-                "%(done)s of %(demand)s",
-                done=move._nfc_number(move._nfc_scanned()),
-                demand=move._nfc_number(move.product_uom_qty),
-            )
+            done = number(sum(line._nfc_scanned() for line in moves))
+            demand = number(sum(moves.mapped("product_uom_qty")))
+            message = self.env._("%(done)s of %(demand)s", done=done, demand=demand)
+            if len(moves) > 1:
+                scan.progress = f"{done} / {demand}"
         if scan.added_line:
             message = self.env._("New line · %(message)s", message=message)
         return self._nfc_result(
             "ok",
             "counted",
-            self.env._("%(product)s +1", product=product.name),
+            self.env._(
+                "%(product)s +%(quantity)s",
+                product=product.name,
+                quantity=number(scan._nfc_total()),
+            ),
             message,
             product,
             move,
@@ -462,18 +497,67 @@ class StockPicking(models.Model):
             )
         return self._nfc_result("confirm", "extra_product", title, message, product)
 
-    def _nfc_ask_extra_quantity(self, product, moves):
-        demand = sum(moves.mapped("product_uom_qty"))
+    def _nfc_ask_quantity(self, product, moves):
+        """Product in bulk: how many are there? What is missing comes proposed."""
+        number = self.env["stock.move"]._nfc_number
+        missing = 0.0
+        if self.state != "draft":
+            missing = sum(move._nfc_missing() for move in moves)
+        missing = float_round(missing, precision_rounding=product.uom_id.rounding)
+        if missing > 0:
+            message = self.env._(
+                "%(missing)s %(unit)s still to count.",
+                missing=number(missing),
+                unit=product.uom_id.name,
+            )
+        elif moves:
+            demand = sum(
+                move.product_uom._compute_quantity(
+                    move.product_uom_qty, product.uom_id, round=False
+                )
+                for move in moves
+            )
+            message = self.env._(
+                "The transfer already has %(quantity)s: type how many you add.",
+                quantity=number(demand),
+            )
+        else:
+            message = self.env._("Type how many there are.")
+        return dict(
+            self._nfc_result(
+                "quantity",
+                "quantity",
+                self.env._("How many %(product)s?", product=product.name),
+                message,
+                product,
+            ),
+            suggested=missing,
+            unit=product.uom_id.name,
+        )
+
+    def _nfc_ask_extra_quantity(self, product, moves, extra):
+        number = moves[:1]._nfc_number
+        demand = number(sum(moves.mapped("product_uom_qty")))
+        if extra == 1 and all(move._nfc_missing() <= 0 for move in moves):
+            message = self.env._(
+                "%(product)s: the %(demand)s ordered are already scanned. "
+                "Add one more?",
+                product=product.display_name,
+                demand=demand,
+            )
+        else:
+            message = self.env._(
+                "%(product)s: %(demand)s are ordered and this makes %(extra)s more. "
+                "Count them anyway?",
+                product=product.display_name,
+                demand=demand,
+                extra=number(extra),
+            )
         return self._nfc_result(
             "confirm",
             "extra_quantity",
             self.env._("More units than ordered"),
-            self.env._(
-                "%(product)s: the %(demand)s ordered are already scanned. "
-                "Add one more?",
-                product=product.display_name,
-                demand=moves[:1]._nfc_number(demand),
-            ),
+            message,
             product,
         )
 
@@ -527,9 +611,12 @@ class StockPicking(models.Model):
                     "uom": move.product_uom.name,
                     "progress": progress,
                     "added": move.nfc_added,
+                    "bulk": move.product_id._nfc_is_bulk(),
                 }
             )
-        recent = self.nfc_scan_ids.filtered(lambda scan: not scan.undone)[:RECENT_SCANS]
+        recent = self.nfc_scan_ids.filtered(
+            lambda scan: not scan.undone and not scan.main_scan_id
+        )[:RECENT_SCANS]
         states = dict(self._fields["state"]._description_selection(self.env))
         return {
             "id": self.id,
@@ -550,6 +637,7 @@ class StockPicking(models.Model):
                 {
                     "id": scan.id,
                     "name": scan.product_id.name,
+                    "quantity": number(scan._nfc_total()),
                     "progress": scan.progress,
                     "added_line": scan.added_line,
                 }

@@ -19,11 +19,11 @@
                                 <span t-if="!record.active.raw_value" class="badge text-bg-danger">Retired</span>
                             </div>
                             <div class="o_nfc_tag_kanban_code">
-                                <span class="text-muted">Reads</span>
+                                <span class="text-muted me-1">Reads</span>
                                 <field name="text" class="o_nfc_tag_kanban_text"/>
                             </div>
                             <div class="o_nfc_tag_kanban_serial">
-                                <span class="text-muted">Chip</span>
+                                <span class="text-muted me-1">Chip</span>
                                 <field name="serial" class="font-monospace"/>
                             </div>
                             <footer class="pt-1 text-muted small">

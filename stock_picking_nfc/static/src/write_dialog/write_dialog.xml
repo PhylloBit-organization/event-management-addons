@@ -33,7 +33,7 @@
                 </div>
                 <div t-elif="state.phase === 'waiting'" class="o_nfc_write_status">
                     <strong>Hold the tag to the back of the phone</strong>
-                    <span t-if="state.written">Use the tag of the next piece: each piece has its own.</span>
+                    <span t-if="state.written and !info.bulk">Use the tag of the next piece: each piece has its own.</span>
                     <span>Keep it still until the phone vibrates.</span>
                 </div>
                 <div t-elif="state.phase === 'written'" class="o_nfc_banner o_nfc_banner_ok">
@@ -53,6 +53,7 @@
                     </div>
                 </div>
                 <ol t-else="" class="o_nfc_write_steps">
+                    <li t-if="info.bulk">One tag is enough for the whole pile: when it is scanned, it asks how many.</li>
                     <li>Tap “Write”.</li>
                     <li>Hold the tag to the back of the phone and keep it still until it vibrates.</li>
                 </ol>

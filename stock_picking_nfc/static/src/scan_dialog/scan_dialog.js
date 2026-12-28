@@ -60,11 +60,14 @@ export class NfcScanDialog extends Component {
             manualOpen: !this.supported,
             manualText: "",
             manualSerial: "",
+            manualQuantity: "",
+            quantity: "",
             flash: 0,
             pulse: 0,
         });
         this.linesRef = useRef("lines");
         this.manualRef = useRef("manualInput");
+        this.quantityRef = useRef("quantityInput");
         this.queue = Promise.resolve();
         this.feedId = 0;
         this.lastTag = { serial: "", at: 0 };
@@ -107,6 +110,15 @@ export class NfcScanDialog extends Component {
                 line?.scrollIntoView({ block: "nearest", behavior: "smooth" });
             },
             () => [this.state.pulse]
+        );
+        useEffect(
+            (isAsking) => {
+                if (isAsking) {
+                    this.quantityRef.el?.focus();
+                    this.quantityRef.el?.select();
+                }
+            },
+            () => [this.isAskingQuantity]
         );
     }
 
@@ -192,6 +204,10 @@ export class NfcScanDialog extends Component {
             return;
         }
         this.lastTag = { serial, at: now };
+        if (this.state.pending && serial && serial === this.state.pending.serial) {
+            // The tag of the pile is still by the phone while its quantity is typed.
+            return;
+        }
         if (this.state.pending) {
             feedback("warn");
             this.push("warn", _t("Answer the question first"), _t("Then scan the tag again."));
@@ -208,16 +224,16 @@ export class NfcScanDialog extends Component {
         return this.queue;
     }
 
-    async send({ text = "", serial = "", confirm = "" }) {
+    async send({ text = "", serial = "", confirm = "", quantity = 0 }) {
         this.state.busy = true;
         try {
             const result = await this.orm.call(
                 "stock.picking",
                 "nfc_scan",
                 [[this.props.pickingId]],
-                { text, serial, confirm }
+                { text, serial, confirm, quantity }
             );
-            this.apply(result, { text, serial });
+            this.apply(result, { text, serial, quantity });
         } catch (error) {
             feedback("error");
             this.push(
@@ -235,6 +251,19 @@ export class NfcScanDialog extends Component {
         this.state.picking = result.state;
         if (result.state.closed) {
             this.stop();
+        }
+        if (result.status === "quantity") {
+            feedback("ok");
+            this.state.quantity = result.suggested ? String(result.suggested) : "";
+            this.state.pending = {
+                ...read,
+                isQuantity: true,
+                suggested: result.suggested,
+                unit: result.unit,
+                title: result.title,
+                message: result.message,
+            };
+            return;
         }
         if (result.status === "confirm") {
             feedback("warn");
@@ -262,6 +291,31 @@ export class NfcScanDialog extends Component {
     push(kind, title, message) {
         const item = { id: ++this.feedId, kind, title, message };
         this.state.feed = [item, ...this.state.feed].slice(0, FEED_SIZE);
+    }
+
+    get isAskingQuantity() {
+        return Boolean(this.state.pending?.isQuantity);
+    }
+
+    /** What is typed, or 0 when it is not a quantity yet. */
+    get typedQuantity() {
+        const value = Number(String(this.state.quantity).replace(",", "."));
+        return Number.isFinite(value) && value > 0 ? value : 0;
+    }
+
+    /** − and + beside the quantity: a thumb is enough. */
+    step(change) {
+        this.state.quantity = String(Math.max(this.typedQuantity + change, 0) || "");
+    }
+
+    acceptQuantity() {
+        const { pending } = this.state;
+        const quantity = this.typedQuantity;
+        if (!quantity) {
+            return;
+        }
+        this.state.pending = null;
+        this.enqueue({ ...pending, quantity }).then(() => this.focusManual());
     }
 
     accept() {
@@ -312,9 +366,12 @@ export class NfcScanDialog extends Component {
             return;
         }
         const serial = this.state.manualSerial.trim();
+        const typed = Number(String(this.state.manualQuantity).replace(",", "."));
+        const quantity = typed > 0 ? typed : 0;
         this.state.manualText = "";
         this.state.manualSerial = "";
-        this.enqueue({ text, serial });
+        this.state.manualQuantity = "";
+        this.enqueue({ text, serial, quantity });
     }
 
     lineClass(line) {

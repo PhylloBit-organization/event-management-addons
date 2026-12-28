@@ -16,6 +16,7 @@
             <field name="default_code" position="after">
                 <field name="nfc_tag_summary"
                        invisible="not id or type != 'consu' or product_variant_count != 1"/>
+                <field name="nfc_count_mode" invisible="type != 'consu'"/>
             </field>
         </field>
     </record>
@@ -47,6 +48,7 @@
             </xpath>
             <field name="default_code" position="after">
                 <field name="nfc_tag_summary" invisible="not id or type != 'consu'"/>
+                <field name="nfc_count_mode" invisible="type != 'consu'"/>
             </field>
         </field>
     </record>

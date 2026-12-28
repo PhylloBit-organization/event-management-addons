@@ -29,8 +29,14 @@ msgstr "%(done)s de %(demand)s"
 #. module: stock_picking_nfc
 #. odoo-python
 #: code:addons/stock_picking_nfc/models/stock_picking.py:0
-msgid "%(product)s +1"
-msgstr "%(product)s +1"
+msgid "%(missing)s %(unit)s still to count."
+msgstr "Faltan %(missing)s %(unit)s por contar."
+
+#. module: stock_picking_nfc
+#. odoo-python
+#: code:addons/stock_picking_nfc/models/stock_picking.py:0
+msgid "%(product)s +%(quantity)s"
+msgstr "%(product)s +%(quantity)s"
 
 #. module: stock_picking_nfc
 #. odoo-python
@@ -59,8 +65,14 @@ msgstr "%(product)s se sigue por lote o número de serie: añádelo a mano en el
 #. module: stock_picking_nfc
 #. odoo-python
 #: code:addons/stock_picking_nfc/models/stock_picking.py:0
-msgid "%(product)s −1"
-msgstr "%(product)s −1"
+msgid "%(product)s −%(quantity)s"
+msgstr "%(product)s −%(quantity)s"
+
+#. module: stock_picking_nfc
+#. odoo-python
+#: code:addons/stock_picking_nfc/models/stock_picking.py:0
+msgid "%(product)s: %(demand)s are ordered and this makes %(extra)s more. Count them anyway?"
+msgstr "%(product)s: hay %(demand)s pedidas y con estas son %(extra)s más. ¿Contarlas igualmente?"
 
 #. module: stock_picking_nfc
 #. odoo-python
@@ -82,19 +94,37 @@ msgstr "%s líneas"
 
 #. module: stock_picking_nfc
 #. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/board/board.js:0
+msgid "%s tags"
+msgstr "%s tarjetas"
+
+#. module: stock_picking_nfc
+#. odoo-javascript
 #: code:addons/stock_picking_nfc/static/src/scan_dialog/scan_dialog.js:0
 msgid "1 line"
 msgstr "1 línea"
 
 #. module: stock_picking_nfc
-#: model_terms:ir.ui.view,arch_db:stock_picking_nfc.view_product_nfc_tag_kanban
-msgid "<span class=\"text-muted\">Chip</span>"
-msgstr "<span class=\"text-muted\">Chip</span>"
+#. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/board/board.js:0
+msgid "1 tag"
+msgstr "1 tarjeta"
+
+#. module: stock_picking_nfc
+#. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/board/board.xml:0
+msgid ": it works, but write it again when you can."
+msgstr ": funciona, pero vuelve a grabarla cuando puedas."
 
 #. module: stock_picking_nfc
 #: model_terms:ir.ui.view,arch_db:stock_picking_nfc.view_product_nfc_tag_kanban
-msgid "<span class=\"text-muted\">Reads</span>"
-msgstr "<span class=\"text-muted\">Dice</span>"
+msgid "<span class=\"text-muted me-1\">Chip</span>"
+msgstr "<span class=\"text-muted me-1\">Chip</span>"
+
+#. module: stock_picking_nfc
+#: model_terms:ir.ui.view,arch_db:stock_picking_nfc.view_product_nfc_tag_kanban
+msgid "<span class=\"text-muted me-1\">Reads</span>"
+msgstr "<span class=\"text-muted me-1\">Dice</span>"
 
 #. module: stock_picking_nfc
 #: model:ir.model.fields,field_description:stock_picking_nfc.field_product_nfc_tag__active
@@ -120,6 +150,24 @@ msgstr "añadida por NFC"
 
 #. module: stock_picking_nfc
 #. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/board/board.xml:0
+msgid "All the categories"
+msgstr "Todas las categorías"
+
+#. module: stock_picking_nfc
+#. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/board/board.xml:0
+msgid "All the tags"
+msgstr "Todas las tarjetas"
+
+#. module: stock_picking_nfc
+#. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/board/board.js:0
+msgid "All your equipment has its tag."
+msgstr "Todo el equipo tiene su tarjeta."
+
+#. module: stock_picking_nfc
+#. odoo-javascript
 #: code:addons/stock_picking_nfc/static/src/scan_dialog/scan_dialog.js:0
 msgid "Answer the question first"
 msgstr "Responde antes a la pregunta"
@@ -129,6 +177,12 @@ msgstr "Responde antes a la pregunta"
 #: code:addons/stock_picking_nfc/static/src/write_dialog/write_dialog.js:0
 msgid "Before it read “%s”."
 msgstr "Antes decía «%s»."
+
+#. module: stock_picking_nfc
+#. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/board/board.xml:0
+msgid "Category"
+msgstr "Categoría"
 
 #. module: stock_picking_nfc
 #. odoo-javascript
@@ -150,6 +204,7 @@ msgstr "Chrome no tiene permiso para usar el NFC. Toca el candado junto a la dir
 
 #. module: stock_picking_nfc
 #. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/board/board.xml:0
 #: code:addons/stock_picking_nfc/static/src/write_dialog/write_dialog.xml:0
 msgid "Close"
 msgstr "Cerrar"
@@ -163,8 +218,25 @@ msgstr "Compañía"
 #. module: stock_picking_nfc
 #. odoo-javascript
 #: code:addons/stock_picking_nfc/static/src/scan_dialog/scan_dialog.xml:0
+msgid "Count"
+msgstr "Contar"
+
+#. module: stock_picking_nfc
+#. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/board/board.xml:0
+msgid "Count in bulk"
+msgstr "Contar a granel"
+
+#. module: stock_picking_nfc
+#. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/scan_dialog/scan_dialog.xml:0
 msgid "Count it"
 msgstr "Contar"
+
+#. module: stock_picking_nfc
+#: model:ir.model.fields,field_description:stock_picking_nfc.field_product_template__nfc_count_mode
+msgid "Count with NFC"
+msgstr "Contar con NFC"
 
 #. module: stock_picking_nfc
 #: model_terms:ir.ui.view,arch_db:stock_picking_nfc.view_stock_picking_nfc_scan_search
@@ -175,6 +247,12 @@ msgstr "Contados"
 #: model:ir.model.fields,field_description:stock_picking_nfc.field_stock_picking_nfc_scan__picked_added
 msgid "Counted as picked"
 msgstr "Contado como preparado"
+
+#. module: stock_picking_nfc
+#. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/board/board.js:0
+msgid "Counted in bulk"
+msgstr "A granel"
 
 #. module: stock_picking_nfc
 #: model:ir.model.fields,field_description:stock_picking_nfc.field_product_nfc_tag__create_uid
@@ -214,6 +292,12 @@ msgstr "Nombre para mostrar"
 #: code:addons/stock_picking_nfc/static/src/scan_dialog/scan_dialog.xml:0
 msgid "Do not add"
 msgstr "No añadir"
+
+#. module: stock_picking_nfc
+#. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/scan_dialog/scan_dialog.xml:0
+msgid "Do not count"
+msgstr "No contar"
 
 #. module: stock_picking_nfc
 #. odoo-python
@@ -258,6 +342,12 @@ msgid "Hold the tag to the back of the phone and keep it still until it vibrates
 msgstr "Acerca la tarjeta a la parte de atrás del móvil y mantenla quieta hasta que vibre."
 
 #. module: stock_picking_nfc
+#. odoo-python
+#: code:addons/stock_picking_nfc/models/stock_picking.py:0
+msgid "How many %(product)s?"
+msgstr "¿Cuántas? %(product)s"
+
+#. module: stock_picking_nfc
 #: model:ir.model.fields,help:stock_picking_nfc.field_stock_picking_nfc_scan__progress
 msgid "How the line stood right after the scan, e.g. 1 / 4."
 msgstr "Cómo quedó la línea justo después del escaneo, p. ej. 1 / 4."
@@ -267,6 +357,19 @@ msgstr "Cómo quedó la línea justo después del escaneo, p. ej. 1 / 4."
 #: model:ir.model.fields,field_description:stock_picking_nfc.field_stock_picking_nfc_scan__id
 msgid "ID"
 msgstr "ID"
+
+#. module: stock_picking_nfc
+#. odoo-javascript
+#: model:ir.model.fields.selection,name:stock_picking_nfc.selection__product_template__nfc_count_mode__bulk
+#: code:addons/stock_picking_nfc/static/src/board/board.xml:0
+msgid "In bulk"
+msgstr "A granel"
+
+#. module: stock_picking_nfc
+#. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/scan_dialog/scan_dialog.xml:0
+msgid "in bulk"
+msgstr "a granel"
 
 #. module: stock_picking_nfc
 #: model:ir.model.fields,field_description:stock_picking_nfc.field_product_nfc_tag__product_code
@@ -293,6 +396,12 @@ msgstr "Ya no se puede deshacer"
 
 #. module: stock_picking_nfc
 #. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/board/board.xml:0
+msgid "It has no tag yet."
+msgstr "Todavía no tiene tarjeta."
+
+#. module: stock_picking_nfc
+#. odoo-javascript
 #. odoo-python
 #: code:addons/stock_picking_nfc/models/stock_picking.py:0
 #: code:addons/stock_picking_nfc/static/src/scan_dialog/scan_dialog.js:0
@@ -304,6 +413,12 @@ msgstr "Está hecho o cancelado: ya no se puede escanear."
 #: code:addons/stock_picking_nfc/static/src/scan_dialog/scan_dialog.js:0
 msgid "It is not an NFC Forum tag or it moved away too soon. Try again."
 msgstr "No es una tarjeta NFC Forum o se apartó demasiado pronto. Vuelve a intentarlo."
+
+#. module: stock_picking_nfc
+#. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/board/board.xml:0
+msgid "It still says"
+msgstr "Todavía dice"
 
 #. module: stock_picking_nfc
 #. odoo-python
@@ -331,6 +446,13 @@ msgstr "Mantenla quieta hasta que el móvil vibre."
 
 #. module: stock_picking_nfc
 #. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/board/board.xml:0
+msgid "Last one written on"
+msgstr "La última, grabada el"
+
+#. module: stock_picking_nfc
+#. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/board/board.xml:0
 #: code:addons/stock_picking_nfc/static/src/scan_dialog/scan_dialog.xml:0
 msgid "Last scans"
 msgstr "Últimos escaneos"
@@ -364,6 +486,11 @@ msgid "Listening… scan one tag after another."
 msgstr "Escuchando… escanea una tarjeta tras otra."
 
 #. module: stock_picking_nfc
+#: model:ir.model.fields,field_description:stock_picking_nfc.field_stock_picking_nfc_scan__main_scan_id
+msgid "Main scan"
+msgstr "Escaneo principal"
+
+#. module: stock_picking_nfc
 #: model:ir.model.fields.selection,name:stock_picking_nfc.selection__stock_move__nfc_progress_state__over
 msgid "More than the demand"
 msgstr "Más que la demanda"
@@ -373,6 +500,12 @@ msgstr "Más que la demanda"
 #: code:addons/stock_picking_nfc/models/stock_picking.py:0
 msgid "More units than ordered"
 msgstr "Más unidades de las pedidas"
+
+#. module: stock_picking_nfc
+#. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/board/board.xml:0
+msgid "Name, reference or chip"
+msgstr "Nombre, referencia o chip"
 
 #. module: stock_picking_nfc
 #: model:ir.model.fields,field_description:stock_picking_nfc.field_stock_picking_nfc_scan__added_line
@@ -390,6 +523,14 @@ msgstr "línea nueva"
 #: code:addons/stock_picking_nfc/models/stock_picking.py:0
 msgid "New line · %(message)s"
 msgstr "Línea nueva · %(message)s"
+
+#. module: stock_picking_nfc
+#. odoo-javascript
+#: model:ir.actions.client,name:stock_picking_nfc.action_nfc_board
+#: model:ir.ui.menu,name:stock_picking_nfc.menu_nfc_board
+#: code:addons/stock_picking_nfc/static/src/board/board.xml:0
+msgid "NFC board"
+msgstr "Tablero NFC"
 
 #. module: stock_picking_nfc
 #. odoo-javascript
@@ -446,11 +587,14 @@ msgid "NFC tag written from Odoo"
 msgstr "Tarjeta NFC grabada desde Odoo"
 
 #. module: stock_picking_nfc
+#. odoo-javascript
 #: model:ir.model.fields,field_description:stock_picking_nfc.field_product_product__nfc_tag_ids
 #: model:ir.model.fields,field_description:stock_picking_nfc.field_product_product__nfc_tag_count
 #: model:ir.model.fields,field_description:stock_picking_nfc.field_product_template__nfc_tag_count
 #: model_terms:ir.ui.view,arch_db:stock_picking_nfc.product_template_form_view_nfc_tags
 #: model:ir.actions.act_window,name:stock_picking_nfc.action_product_nfc_tag
+#: model:ir.ui.menu,name:stock_picking_nfc.menu_product_nfc_tag
+#: code:addons/stock_picking_nfc/static/src/board/board.xml:0
 msgid "NFC tags"
 msgstr "Tarjetas NFC"
 
@@ -458,6 +602,30 @@ msgstr "Tarjetas NFC"
 #: model_terms:ir.actions.act_window,help:stock_picking_nfc.action_product_nfc_tag
 msgid "No NFC tag written yet"
 msgstr "Todavía no hay tarjetas NFC grabadas"
+
+#. module: stock_picking_nfc
+#. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/board/board.js:0
+msgid "No product is counted in bulk. Open one here and mark it: one tag for the whole pile."
+msgstr "Ningún producto se cuenta a granel. Abre uno aquí y márcalo: una tarjeta para todo el montón."
+
+#. module: stock_picking_nfc
+#. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/board/board.xml:0
+msgid "No reference"
+msgstr "Sin referencia"
+
+#. module: stock_picking_nfc
+#. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/board/board.js:0
+msgid "No retired tags."
+msgstr "No hay tarjetas de baja."
+
+#. module: stock_picking_nfc
+#. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/board/board.js:0
+msgid "No tag written yet. Open a product on an Android phone and tap «Write NFC tag»."
+msgstr "Todavía no hay tarjetas grabadas. Abre un producto en un móvil Android y toca «Grabar tarjeta NFC»."
 
 #. module: stock_picking_nfc
 #. odoo-python
@@ -478,6 +646,54 @@ msgid "Not added"
 msgstr "No añadido"
 
 #. module: stock_picking_nfc
+#. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/board/board.js:0
+msgid "Nothing matches. Try other words or another category."
+msgstr "No hay coincidencias. Prueba con otras palabras o con otra categoría."
+
+#. module: stock_picking_nfc
+#. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/board/board.xml:0
+msgid "Nothing yet."
+msgstr "Todavía nada."
+
+#. module: stock_picking_nfc
+#. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/board/board.xml:0
+msgid "Now each piece has its own tag and counts once."
+msgstr "Ahora cada pieza lleva su tarjeta y cuenta una vez."
+
+#. module: stock_picking_nfc
+#. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/board/board.xml:0
+msgid "on hand"
+msgstr "a mano"
+
+#. module: stock_picking_nfc
+#. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/scan_dialog/scan_dialog.xml:0
+msgid "One less"
+msgstr "Una menos"
+
+#. module: stock_picking_nfc
+#. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/scan_dialog/scan_dialog.xml:0
+msgid "One more"
+msgstr "Una más"
+
+#. module: stock_picking_nfc
+#. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/board/board.xml:0
+msgid "One tag for the whole pile: each scan asks how many."
+msgstr "Una tarjeta para todo el montón: cada escaneo pregunta cuántas."
+
+#. module: stock_picking_nfc
+#. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/write_dialog/write_dialog.xml:0
+msgid "One tag is enough for the whole pile: when it is scanned, it asks how many."
+msgstr "Con una tarjeta basta para todo el montón: al escanearla, pregunta cuántas."
+
+#. module: stock_picking_nfc
 #. odoo-python
 #: code:addons/stock_picking_nfc/models/product.py:0
 msgid "Only goods go in transfers: services and combos have no tag."
@@ -489,9 +705,30 @@ msgid "Open a product on an Android phone and tap «Write NFC tag»: every tag w
 msgstr "Abre un producto en un móvil Android y toca «Grabar tarjeta NFC»: cada tarjeta grabada aparece aquí, con su producto y el número de serie de su chip."
 
 #. module: stock_picking_nfc
+#. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/board/board.xml:0
+msgid "Open the product"
+msgstr "Abrir el producto"
+
+#. module: stock_picking_nfc
+#: model:ir.model.fields,field_description:stock_picking_nfc.field_stock_picking_nfc_scan__part_ids
+msgid "Other lines"
+msgstr "Otras líneas"
+
+#. module: stock_picking_nfc
 #: model:ir.model.fields.selection,name:stock_picking_nfc.selection__stock_move__nfc_progress_state__partial
 msgid "Partly scanned"
 msgstr "Escaneado en parte"
+
+#. module: stock_picking_nfc
+#: model:ir.model.fields.selection,name:stock_picking_nfc.selection__product_template__nfc_count_mode__piece
+msgid "Piece by piece"
+msgstr "Por pieza"
+
+#. module: stock_picking_nfc
+#: model:ir.model.fields,help:stock_picking_nfc.field_product_template__nfc_count_mode
+msgid "Piece by piece: each piece has its own tag and counts once.\nIn bulk: one tag for the whole pile (chairs, tables…). Each scan asks how many, and the same tag can be scanned again to add more."
+msgstr "Por pieza: cada pieza lleva su tarjeta y cuenta una vez.\nA granel: una tarjeta para todo el montón (sillas, mesas…). Cada escaneo pregunta cuántas, y la misma tarjeta se puede escanear otra vez para sumar más."
 
 #. module: stock_picking_nfc
 #: model:ir.model.fields,field_description:stock_picking_nfc.field_product_nfc_tag__product_id
@@ -513,12 +750,20 @@ msgid "Product with lots or serial numbers"
 msgstr "Producto con lotes o números de serie"
 
 #. module: stock_picking_nfc
+#. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/board/board.js:0
+msgid "Products with a tag"
+msgstr "Productos con tarjeta"
+
+#. module: stock_picking_nfc
 #: model:ir.model.fields,field_description:stock_picking_nfc.field_stock_picking_nfc_scan__progress
 msgid "Progress"
 msgstr "Progreso"
 
 #. module: stock_picking_nfc
+#. odoo-javascript
 #: model:ir.model.fields,field_description:stock_picking_nfc.field_stock_picking_nfc_scan__quantity
+#: code:addons/stock_picking_nfc/static/src/scan_dialog/scan_dialog.xml:0
 msgid "Quantity"
 msgstr "Cantidad"
 
@@ -529,14 +774,24 @@ msgid "Read “%(text)s”. No product has that reference or that name."
 msgstr "Se leyó «%(text)s». Ningún producto tiene esa referencia ni ese nombre."
 
 #. module: stock_picking_nfc
+#. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/board/board.xml:0
+msgid "Recent activity"
+msgstr "Actividad reciente"
+
+#. module: stock_picking_nfc
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:stock_picking_nfc.view_product_nfc_tag_list
 #: model_terms:ir.ui.view,arch_db:stock_picking_nfc.view_product_nfc_tag_form
+#: code:addons/stock_picking_nfc/static/src/board/board.xml:0
 msgid "Restore"
 msgstr "Recuperar"
 
 #. module: stock_picking_nfc
+#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:stock_picking_nfc.view_product_nfc_tag_list
 #: model_terms:ir.ui.view,arch_db:stock_picking_nfc.view_product_nfc_tag_form
+#: code:addons/stock_picking_nfc/static/src/board/board.xml:0
 msgid "Retire"
 msgstr "Dar de baja"
 
@@ -553,9 +808,17 @@ msgid "Retired by"
 msgstr "Dada de baja por"
 
 #. module: stock_picking_nfc
+#. odoo-javascript
 #: model:ir.model.fields,field_description:stock_picking_nfc.field_product_nfc_tag__retired_on
+#: code:addons/stock_picking_nfc/static/src/board/board.xml:0
 msgid "Retired on"
 msgstr "Dada de baja el"
+
+#. module: stock_picking_nfc
+#. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/board/board.js:0
+msgid "Retired tags"
+msgstr "Tarjetas de baja"
 
 #. module: stock_picking_nfc
 #. odoo-python
@@ -602,6 +865,18 @@ msgid "Scanned by"
 msgstr "Escaneado por"
 
 #. module: stock_picking_nfc
+#. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/board/board.xml:0
+msgid "Scanned in"
+msgstr "Escaneado en"
+
+#. module: stock_picking_nfc
+#. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/board/board.xml:0
+msgid "scans in the last 30 days"
+msgstr "escaneos en los últimos 30 días"
+
+#. module: stock_picking_nfc
 #: model:ir.model.fields,field_description:stock_picking_nfc.field_product_nfc_tag__serial
 #: model:ir.model.fields,field_description:stock_picking_nfc.field_stock_picking_nfc_scan__tag_serial
 msgid "Serial number"
@@ -617,6 +892,12 @@ msgstr "Número de serie del chip, puesto de fábrica: no hay dos tarjetas con e
 #: code:addons/stock_picking_nfc/models/stock_picking.py:0
 msgid "Several products match"
 msgstr "Coinciden varios productos"
+
+#. module: stock_picking_nfc
+#. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/board/board.xml:0
+msgid "Show more"
+msgstr "Ver más"
 
 #. module: stock_picking_nfc
 #. odoo-javascript
@@ -656,9 +937,21 @@ msgstr "Tarjeta no reconocida"
 
 #. module: stock_picking_nfc
 #. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/board/board.xml:0
+msgid "Tag written"
+msgstr "Tarjeta grabada"
+
+#. module: stock_picking_nfc
+#. odoo-javascript
 #: code:addons/stock_picking_nfc/static/src/write_dialog/write_dialog.xml:0
 msgid "Tag written: it now reads"
 msgstr "Tarjeta grabada: ahora dice"
+
+#. module: stock_picking_nfc
+#. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/board/board.xml:0
+msgid "tags in use ·"
+msgstr "tarjetas en uso ·"
 
 #. module: stock_picking_nfc
 #. odoo-javascript
@@ -694,14 +987,19 @@ msgid "The line was added to the transfer by scanning an NFC tag."
 msgstr "La línea se añadió al albarán al escanear una tarjeta NFC."
 
 #. module: stock_picking_nfc
+#: model:ir.model.fields,help:stock_picking_nfc.field_stock_picking_nfc_scan__main_scan_id
+msgid "The quantity of one scan was shared among several lines: they are undone together."
+msgstr "La cantidad de un escaneo se repartió entre varias líneas: se deshacen juntas."
+
+#. module: stock_picking_nfc
 #: model:ir.model.fields,help:stock_picking_nfc.field_stock_picking_nfc_scan__added_line
 msgid "The scan added the product to the transfer."
 msgstr "El escaneo añadió el producto al albarán."
 
 #. module: stock_picking_nfc
 #: model:ir.model.fields,help:stock_picking_nfc.field_stock_picking_nfc_scan__picked_added
-msgid "The scan counted one unit as picked (transfers that are not drafts)."
-msgstr "El escaneo contó una unidad como preparada (albaranes que no están en borrador)."
+msgid "The scan counted the quantity as picked (transfers that are not drafts)."
+msgstr "El escaneo contó la cantidad como preparada (albaranes que no están en borrador)."
 
 #. module: stock_picking_nfc
 #: model:ir.model.fields,help:stock_picking_nfc.field_stock_picking_nfc_scan__demand_added
@@ -749,6 +1047,12 @@ msgstr "La tarjeta guardará"
 #: model_terms:ir.ui.view,arch_db:stock_picking_nfc.view_product_nfc_tag_form
 msgid "The tag will no longer count in transfers. Retire it?"
 msgstr "La tarjeta dejará de contar en los albaranes. ¿Darla de baja?"
+
+#. module: stock_picking_nfc
+#. odoo-python
+#: code:addons/stock_picking_nfc/models/stock_picking.py:0
+msgid "The transfer already has %(quantity)s: type how many you add."
+msgstr "El albarán ya tiene %(quantity)s: escribe cuántas añades."
 
 #. module: stock_picking_nfc
 #. odoo-javascript
@@ -841,6 +1145,12 @@ msgid "Try again"
 msgstr "Reintentar"
 
 #. module: stock_picking_nfc
+#. odoo-python
+#: code:addons/stock_picking_nfc/models/stock_picking.py:0
+msgid "Type how many there are."
+msgstr "Escribe cuántas hay."
+
+#. module: stock_picking_nfc
 #. odoo-javascript
 #: code:addons/stock_picking_nfc/static/src/scan_dialog/scan_dialog.xml:0
 msgid "Undo this scan"
@@ -898,6 +1208,12 @@ msgstr "Lo que decía la tarjeta antes de que Odoo la grabara."
 
 #. module: stock_picking_nfc
 #. odoo-javascript
+#: code:addons/stock_picking_nfc/static/src/board/board.js:0
+msgid "Without a tag"
+msgstr "Sin tarjeta"
+
+#. module: stock_picking_nfc
+#. odoo-javascript
 #: code:addons/stock_picking_nfc/static/src/scan_dialog/scan_dialog.xml:0
 msgid "Without an order: each tag adds its product"
 msgstr "Sin pedido: cada tarjeta añade su producto"
@@ -917,6 +1233,7 @@ msgstr "Grabar otra tarjeta"
 #. module: stock_picking_nfc
 #. odoo-javascript
 #: code:addons/stock_picking_nfc/static/src/write_dialog/write_dialog.js:0
+#: code:addons/stock_picking_nfc/static/src/board/board.xml:0
 #: code:addons/stock_picking_nfc/static/src/write_button/write_button.xml:0
 msgid "Write NFC tag"
 msgstr "Grabar tarjeta NFC"
@@ -934,9 +1251,11 @@ msgid "Written by"
 msgstr "Grabada por"
 
 #. module: stock_picking_nfc
+#. odoo-javascript
 #: model:ir.model.fields,field_description:stock_picking_nfc.field_product_nfc_tag__written_on
 #: model_terms:ir.ui.view,arch_db:stock_picking_nfc.view_product_nfc_tag_kanban
 #: model_terms:ir.ui.view,arch_db:stock_picking_nfc.view_product_nfc_tag_search
+#: code:addons/stock_picking_nfc/static/src/board/board.xml:0
 msgid "Written on"
 msgstr "Grabada el"
 

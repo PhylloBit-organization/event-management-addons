@@ -243,6 +243,65 @@
     }
 }
 
+// Product in bulk: how many?
+.o_nfc_quantity {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 1rem 1.1rem;
+    background: color-mix(in srgb, var(--nfc-accent) 8%, var(--nfc-surface));
+    border: 1px solid color-mix(in srgb, var(--nfc-accent) 40%, transparent);
+    border-radius: var(--nfc-radius);
+    animation: o_nfc_in 0.25s ease-out;
+
+    .o_nfc_question_text strong {
+        font-size: 1.1rem;
+    }
+
+    .o_nfc_question_text span,
+    .o_nfc_quantity_unit {
+        color: var(--nfc-muted);
+    }
+}
+
+.o_nfc_quantity_row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.o_nfc_quantity_step {
+    flex: none;
+    width: 3.25rem;
+    height: 3.25rem;
+    font-size: 1.5rem;
+    line-height: 1;
+    border-radius: 0.8rem;
+}
+
+.o_nfc_dialog .o_nfc_quantity_input {
+    flex: 0 1 9rem;
+    min-width: 0;
+    height: 3.25rem;
+    padding: 0 0.75rem;
+    font-size: 1.6rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    background: var(--nfc-surface);
+    border: 1px solid var(--nfc-line);
+    border-radius: 0.8rem;
+
+    &:focus {
+        border-color: var(--nfc-accent);
+    }
+}
+
+.o_nfc_recent_quantity {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
 .o_nfc_feed {
     display: flex;
     flex-direction: column;
@@ -594,6 +653,10 @@
         min-width: 6rem;
         min-height: 2.75rem;
     }
+}
+
+.o_nfc_manual_form .o_nfc_manual_quantity {
+    flex: 0 1 7rem;
 }
 
 .o_nfc_manual_serial {

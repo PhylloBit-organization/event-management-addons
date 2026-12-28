@@ -4,7 +4,7 @@
     "name": "NFC tags in transfers",
     "summary": "Scan the NFC tags of your equipment with an Android phone to fill "
     "transfers, and write the tags from the product form",
-    "version": "18.0.1.1.0",
+    "version": "18.0.1.2.0",
     "category": "Inventory/Inventory",
     "license": "LGPL-3",
     "author": "Guiovany Abril",
@@ -16,6 +16,7 @@
         "views/stock_picking_views.xml",
         "views/product_views.xml",
         "views/product_nfc_tag_views.xml",
+        "views/product_nfc_board_views.xml",
     ],
     "assets": {
         "web.assets_backend": [

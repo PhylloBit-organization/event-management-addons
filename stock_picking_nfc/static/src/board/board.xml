@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2026 Guiovany Abril
+     License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
+<templates xml:space="preserve">
+    <t t-name="stock_picking_nfc.Board">
+        <div class="o_nfc_board" t-att-class="{ o_nfc_board_open: state.product }" t-on-keydown="(ev) => ev.key === 'Escape' and this.closeProduct()">
+            <div class="o_nfc_board_main">
+                <header class="o_nfc_board_head">
+                    <span class="o_nfc_board_logo"><NfcIcon/></span>
+                    <div class="o_nfc_board_title">
+                        <h1>NFC board</h1>
+                        <span><t t-esc="data.figures.tags"/> tags in use · <t t-esc="data.figures.scans"/> scans in the last 30 days</span>
+                    </div>
+                    <button class="btn btn-secondary" type="button" t-on-click="openTags">All the tags</button>
+                </header>
+
+                <section class="o_nfc_board_tiles">
+                    <button class="o_nfc_board_tile" t-att-class="tileClass(tile)" type="button"
+                            t-foreach="tiles" t-as="tile" t-key="tile.kind"
+                            t-att-aria-pressed="tile.kind === state.kind" t-on-click="() => this.show(tile.kind)">
+                        <i class="fa" t-att-class="tile.icon" aria-hidden="true"/>
+                        <strong t-esc="tile.value"/>
+                        <span t-esc="tile.label"/>
+                    </button>
+                </section>
+
+                <div class="o_nfc_board_columns">
+                    <section class="o_nfc_board_products" t-att-class="{ o_nfc_board_loading: state.loading }">
+                        <div class="o_nfc_board_bar">
+                            <h2><t t-esc="heading"/> <small t-esc="data.total"/></h2>
+                            <input class="form-control" type="search" t-att-value="state.search" t-on-input="(ev) => this.setSearch(ev.target.value)" placeholder="Name, reference or chip" aria-label="Name, reference or chip"/>
+                            <select class="form-select" t-on-change="setCategory" aria-label="Category">
+                                <option value="0">All the categories</option>
+                                <option t-foreach="data.categories" t-as="category" t-key="category.id" t-att-value="category.id" t-att-selected="category.id === state.categoryId" t-esc="category.name"/>
+                            </select>
+                        </div>
+                        <div class="o_nfc_board_grid">
+                            <button class="o_nfc_board_card" t-att-class="{ o_nfc_board_card_on: state.product and state.product.id === card.id }"
+                                    type="button" t-foreach="data.products" t-as="card" t-key="card.id"
+                                    t-on-click="() => this.openProduct(card.id)">
+                                <img t-att-src="card.image" alt="" loading="lazy"/>
+                                <span class="o_nfc_board_card_text">
+                                    <strong t-esc="card.name"/>
+                                    <span class="o_nfc_board_code"><t t-if="card.code" t-esc="card.code"/><t t-else="">No reference</t></span>
+                                    <span class="o_nfc_board_marks">
+                                        <span class="o_nfc_board_mark" t-att-class="{ o_nfc_board_mark_none: !card.count }"><NfcIcon/> <t t-esc="tagsText(card)"/></span>
+                                        <span t-if="card.bulk" class="o_nfc_board_mark o_nfc_board_mark_bulk">In bulk</span>
+                                    </span>
+                                    <small t-if="card.last">Last one written on <t t-esc="card.last"/></small>
+                                </span>
+                            </button>
+                        </div>
+                        <p t-if="!data.products.length" class="o_nfc_board_empty" t-esc="emptyText"/>
+                        <button t-if="hasMore" class="btn btn-secondary o_nfc_board_more" type="button" t-att-disabled="state.loading" t-on-click="() => this.load({ more: true })">Show more</button>
+                    </section>
+
+                    <aside class="o_nfc_board_recent">
+                        <h2>Recent activity</h2>
+                        <button t-foreach="data.recent" t-as="item" t-key="item.key" type="button" class="o_nfc_board_event" t-on-click="() => this.openRecent(item)">
+                            <i class="fa" t-att-class="item.kind === 'scan' ? 'fa-check' : 'fa-pencil'" aria-hidden="true"/>
+                            <span>
+                                <strong><t t-esc="item.name"/><t t-if="item.kind === 'scan'"> +<t t-esc="item.quantity"/></t></strong>
+                                <small><t t-if="item.kind === 'scan'">Scanned in <t t-esc="item.picking"/></t><t t-else="">Tag written</t> · <t t-esc="item.day"/> · <t t-esc="item.user"/></small>
+                            </span>
+                        </button>
+                        <p t-if="!data.recent.length" class="o_nfc_board_empty">Nothing yet.</p>
+                    </aside>
+                </div>
+            </div>
+
+            <aside t-if="state.product" class="o_nfc_board_panel" role="region" t-att-aria-label="state.product.name">
+                <div class="o_nfc_board_panel_head">
+                    <img t-att-src="state.product.image" alt=""/>
+                    <div>
+                        <h2 t-esc="state.product.name"/>
+                        <span class="o_nfc_board_code" t-esc="state.product.code"/>
+                        <small><t t-esc="state.product.on_hand"/> <t t-esc="state.product.unit"/> on hand</small>
+                    </div>
+                    <button type="button" class="btn-close" t-on-click="closeProduct" aria-label="Close"/>
+                </div>
+
+                <div class="o_nfc_board_panel_buttons">
+                    <button type="button" class="btn btn-primary o_nfc_scan_button" t-att-disabled="state.product.problem" t-on-click="write"><NfcIcon/> Write NFC tag</button>
+                    <button type="button" class="btn btn-secondary" t-on-click="openForm">Open the product</button>
+                </div>
+                <p t-if="state.product.problem" class="o_nfc_board_problem" t-esc="state.product.problem"/>
+
+                <label class="o_nfc_board_switch" t-att-class="{ 'opacity-50': !state.product.can_edit }">
+                    <span class="form-check form-switch"><input type="checkbox" class="form-check-input" t-att-checked="state.product.bulk" t-att-disabled="!state.product.can_edit" t-on-change="setBulk"/></span>
+                    <span>
+                        <strong>Count in bulk</strong>
+                        <small t-if="state.product.bulk">One tag for the whole pile: each scan asks how many.</small>
+                        <small t-else="">Now each piece has its own tag and counts once.</small>
+                    </span>
+                </label>
+
+                <h3>NFC tags</h3>
+                <ul class="o_nfc_board_tags">
+                    <li t-foreach="state.product.tags" t-as="tag" t-key="tag.id" t-att-class="{ o_nfc_board_tag_off: !tag.active }">
+                        <span>
+                            <strong t-esc="tag.serial"/>
+                            <small><t t-if="tag.active">Written on <t t-esc="tag.written"/></t><t t-else="">Retired on <t t-esc="tag.retired"/></t> · <t t-esc="tag.user"/></small>
+                            <small t-if="tag.is_old" class="o_nfc_board_old">It still says <t t-esc="tag.text"/>: it works, but write it again when you can.</small>
+                        </span>
+                        <button type="button" class="btn btn-link" t-on-click="() => this.toggleTag(tag)"><t t-if="tag.active">Retire</t><t t-else="">Restore</t></button>
+                    </li>
+                </ul>
+                <p t-if="!state.product.tags.length" class="o_nfc_board_empty">It has no tag yet.</p>
+
+                <t t-if="state.product.recent.length">
+                    <h3>Last scans</h3>
+                    <button t-foreach="state.product.recent" t-as="item" t-key="item.key" type="button" class="o_nfc_board_event" t-on-click="() => this.openRecent(item)">
+                        <i class="fa fa-check" aria-hidden="true"/>
+                        <span>
+                            <strong><t t-esc="item.picking"/> +<t t-esc="item.quantity"/></strong>
+                            <small><t t-esc="item.day"/> · <t t-esc="item.user"/></small>
+                        </span>
+                    </button>
+                </t>
+            </aside>
+        </div>
+    </t>
+</templates>

@@ -3,9 +3,12 @@
 
 
 def migrate(cr, version):
-    """Tags written before «Written on» existed: their last write is the date."""
+    """Tags written before «Written on» existed: the day they were created.
+
+    Not the last write: other changes of the product touch it as well.
+    """
     if not version:
         return
     cr.execute(
-        "UPDATE product_nfc_tag SET written_on = COALESCE(write_date, create_date)"
+        "UPDATE product_nfc_tag SET written_on = COALESCE(create_date, write_date)"
     )

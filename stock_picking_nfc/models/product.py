@@ -19,6 +19,11 @@ class ProductProduct(models.Model):
             product.nfc_tag_summary = product._nfc_tag_summary()
             product.nfc_tag_count = len(product.nfc_tag_ids)
 
+    def _nfc_is_bulk(self):
+        """One tag for the whole pile: each scan asks how many."""
+        self.ensure_one()
+        return self.nfc_count_mode == "bulk"
+
     def action_nfc_tags(self):
         """The tags of this product (smart button of the form)."""
         action = self.env["ir.actions.act_window"]._for_xml_id(
@@ -58,6 +63,7 @@ class ProductProduct(models.Model):
             "name": self.with_context(display_default_code=False).display_name,
             "code": self.default_code or "",
             "summary": self._nfc_tag_summary(),
+            "bulk": self._nfc_is_bulk(),
             "problem": "",
             "message": "",
         }
@@ -111,6 +117,15 @@ class ProductProduct(models.Model):
 class ProductTemplate(models.Model):
     _inherit = "product.template"
 
+    nfc_count_mode = fields.Selection(
+        [("piece", "Piece by piece"), ("bulk", "In bulk")],
+        "Count with NFC",
+        default="piece",
+        required=True,
+        help="Piece by piece: each piece has its own tag and counts once.\n"
+        "In bulk: one tag for the whole pile (chairs, tables…). Each scan asks how "
+        "many, and the same tag can be scanned again to add more.",
+    )
     nfc_tag_summary = fields.Char("NFC tag", compute="_compute_nfc_tag_summary")
     nfc_tag_count = fields.Integer("NFC tags", compute="_compute_nfc_tag_summary")
 
@@ -136,6 +151,7 @@ class ProductTemplate(models.Model):
                 "name": self.display_name,
                 "code": "",
                 "summary": "",
+                "bulk": self.nfc_count_mode == "bulk",
                 "problem": "variants",
                 "message": self.env._(
                     "This product has variants: write each tag from its variant."

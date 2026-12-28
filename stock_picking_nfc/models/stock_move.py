@@ -44,6 +44,14 @@ class StockMove(models.Model):
         self.ensure_one()
         return self._get_picked_quantity() if self.picked else 0.0
 
+    def _nfc_missing(self):
+        """What the line still needs, in the unit of the product (never negative)."""
+        self.ensure_one()
+        missing = max(self.product_uom_qty - self._nfc_scanned(), 0.0)
+        return self.product_uom._compute_quantity(
+            missing, self.product_id.uom_id, round=False
+        )
+
     def _nfc_progress_state(self, scanned, demand):
         self.ensure_one()
         rounding = self.product_uom.rounding or 0.01

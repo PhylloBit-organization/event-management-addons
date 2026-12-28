@@ -1,3 +1,18 @@
+## 18.0.1.2.0
+
+- **Contar a granel** (sillas, mesas…): en el producto se elige «Por pieza» o «A
+  granel». A granel basta una tarjeta para todo el montón: al escanearla pregunta
+  cuántas, con lo que falta ya escrito, y se puede escanear otra vez para sumar más.
+  Si el producto está en varias líneas, se reparte entre ellas. Deshacer quita la
+  cantidad entera.
+- Al escribir la referencia a mano también se puede poner la cantidad.
+- **Tablero NFC** (Inventario › Productos): productos con tarjeta, sin tarjeta, a
+  granel y tarjetas de baja; buscador, categorías, actividad reciente y un panel por
+  producto con sus tarjetas, sus últimos escaneos y los botones de grabar y dar de
+  baja.
+- Corregido: la fecha de grabación de las tarjetas anteriores a 18.0.1.1.0 y el
+  espacio entre «Dice» y el texto.
+
 ## 18.0.1.1.0
 
 - Nuevo menú Inventario › Productos › Tarjetas NFC: cada tarjeta grabada con

@@ -46,16 +46,40 @@ class StockPickingNfcScan(models.Model):
     picked_added = fields.Boolean(
         "Counted as picked",
         readonly=True,
-        help="The scan counted one unit as picked (transfers that are not drafts).",
+        help="The scan counted the quantity as picked (transfers that are not drafts).",
+    )
+    main_scan_id = fields.Many2one(
+        "stock.picking.nfc.scan",
+        "Main scan",
+        ondelete="cascade",
+        index=True,
+        readonly=True,
+        help="The quantity of one scan was shared among several lines: they are "
+        "undone together.",
+    )
+    part_ids = fields.One2many(
+        "stock.picking.nfc.scan", "main_scan_id", "Other lines", readonly=True
     )
     undone = fields.Boolean(readonly=True)
     user_id = fields.Many2one(
         "res.users", "Scanned by", default=lambda self: self.env.user, readonly=True
     )
 
-    def _nfc_revert(self):
-        """Undo the scan: the line goes back to what it was before it."""
+    def _nfc_total(self):
+        """Quantity of the whole scan, in the unit of the product."""
         self.ensure_one()
+        return sum(
+            scan.product_uom_id._compute_quantity(
+                scan.quantity, scan.product_id.uom_id, round=False
+            )
+            for scan in self | self.part_ids
+        )
+
+    def _nfc_revert(self):
+        """Undo the scan: its lines go back to what they were before it."""
+        self.ensure_one()
+        for part in self.part_ids.filtered(lambda scan: not scan.undone):
+            part._nfc_revert()
         move = self.move_id
         if move and move.state not in ("done", "cancel"):
             self._nfc_revert_move(move)
