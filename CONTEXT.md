@@ -6,7 +6,7 @@
 > los próximos pasos. Lo que ya está en el código, el git log o los README no se
 > copia aquí: solo el estado, las decisiones y lo pendiente.
 
-Última actualización: 2026-12-22 · Repo: `D:\GitHub\event-management-addons` ·
+Última actualización: 2026-12-23 · Repo: `D:\GitHub\event-management-addons` ·
 Odoo 18.0 Community · Rama `main`, sin remoto configurado.
 
 ## 1. Reglas de trabajo (acordadas con el usuario)
@@ -138,7 +138,8 @@ Odoo 18.0 Community · Rama `main`, sin remoto configurado.
 | `payroll_timesheet` | Desarrollado en estas sesiones | Funcional, 25/25 tests en verde. Hay decisiones abiertas (§4.7) |
 | `sale_project_single_project` | Desarrollado en otra sesión | 13/13 tests en verde (§5) |
 | `street_directory` | Ya existía en el repo | Corregido en 18.0.3.1.0 (§8): 6/6 tests en verde |
-| `forcemail_sender`, `sale_brochure`, `stock_return_origin_location` | Ya existían en el repo | No revisados en estas sesiones |
+| `sale_brochure` | Ya existía en el repo | Corregido en 18.0.1.1.1 (§9): 15/15 tests en verde |
+| `forcemail_sender`, `stock_return_origin_location` | Ya existían en el repo | No revisados en estas sesiones |
 | `cr_stripe_payment_recurring` | Añadido por el usuario (2026-12-02), igual que la copia de producción (instalado allí, 18.0.1.0.1). Licencia OPL-1, repo privado | 23/26 tests en verde (§8) |
 | `website_aguaflash` | Añadido por el usuario (b38149a) | 18.0.1.0.4 (2026-12-22): logo de 132 px arriba que baja a 92 px al hacer scroll. 18.0.1.0.3 (2026-12-21): botón «Iniciar sesión» (o «Mi cuenta» si ya ha entrado) con efecto de agua, «Tienda» en lugar de «Packs» en el menú, logo más grande que ya no encoge al bajar y efecto de llenado en «sin cargar». Solo QWeb y CSS: basta con actualizar el módulo |
 | `stock_picking_nfc` | Desarrollado por el usuario (repo propio, traído aquí el 2026-12-22) | 18.0.1.2.0 (2026-12-28): contar **a granel** (una tarjeta por montón, pregunta «¿Cuántas?», se elige en el producto) y **Tablero NFC** (Inventario › Productos). Hace falta `-u` (campos, vistas y menú nuevos). Tests nuevos `test_nfc_bulk.py`, sin ejecutar aquí; la cuenta se comprobó con un simulador y las ventanas en pruebas con datos inventados. 18.0.1.1.0 (2026-12-22): menú Inventario › Productos › Tarjetas NFC (producto, texto, chip, fecha, autor), botón en la ficha del producto, dar de baja/recuperar tarjetas (una dada de baja no cuenta al escanear) y el chip grabado en la ventana de grabar. Instalado en pruebas en 18.0.1.0.1: hace falta `-u` (modelo y vistas nuevos). Tests Odoo sin ejecutar aquí (no hay Docker); probado a mano en pruebas |
@@ -430,10 +431,10 @@ usuario, 2026-12-03).
    (§4.1).
 5. Revisar si los módulos que ya existían (§3) cumplen las reglas de §1. Ya
    tienen `author: andressmmc`, pero `grep -ril "aza|aguaflash|trasteros"`
-   encuentra nombres del cliente en `forcemail_sender` (2 ficheros) y
-   `sale_brochure` (1). `street_directory` ya está limpio (§8) y
+   encuentra nombres del cliente en `forcemail_sender` (2 ficheros).
+   `street_directory` (§8) y `sale_brochure` (§9) ya están limpios y
    `stock_return_origin_location` lo estaba. Pendiente de que el usuario
-   decida si se limpian los otros dos.
+   decida si se limpia `forcemail_sender`.
 6. Antes de desplegar en producción, resolver los duplicados de §8.
 
 ## 8. Producción: módulos duplicados y `street_directory`
@@ -568,3 +569,35 @@ repetidas (ver la limitación de `sale_project_single_project`, §5 y §6).
   plantillas de proyecto no comparten etapas («TAREAS/COMPLETADO», «Tarea»,
   «Tareas»): el proyecto de un pedido mixto tendrá columnas repetidas.
 
+## 9. `sale_brochure`: presentación comercial (2026-12-23)
+
+Versión 18.0.1.1.1. 15 tests en verde con y sin `website_sale`; `-u` desde
+18.0.1.0.0 probado con datos. Uso en `sale_brochure/README.rst`.
+
+- **Errores corregidos:** el envío de varios pedidos desde la lista fallaba
+  («Expected singleton»); el PDF fallaba sin `website_sale`; al reenviar se
+  sobrescribía el documento ya enviado; la presentación se perdía al cambiar
+  la plantilla de correo (`generate_email` no existe en Odoo 18); no había
+  aislamiento entre compañías.
+- **Diseño:** `mail.template._generate_template_attachments` añade el PDF solo
+  si el contexto lleva `sale_brochure_attach`, que pone
+  `action_quotation_send`. Así los correos automáticos no lo incluyen. Si el
+  PDF falla, `UserError`: el correo no sale sin que el usuario lo sepa.
+- **Decisiones:** galería de `website_sale` opcional (sin dependencia);
+  plantilla sin compañía = común a todas; los comerciales solo leen las
+  plantillas, las gestionan los responsables de ventas.
+- **Maquetación:** el PDF ocupaba el 80 % de la hoja (`disable_shrinking`;
+  desde 18.0.1.1.1 también `header_spacing` a 0, sin configurarlo a mano) y
+  al imprimir varios pedidos se superponían. Para probar el PDF hace falta un
+  servidor Odoo activo (`report.url`); si no, wkhtmltopdf no carga el CSS.
+- **Guía rápida** (2 páginas, plantilla de Phyllobit, sin portada ni índice):
+  `docs/manuales/Guia_rapida_Presentacion_comercial.docx`. Se genera con
+  `build_docx.py` y `"quick_guide": True` (ver `tools/manuals/README.md`).
+- El 2026-12-23 el servidor de pruebas seguía con `sale_brochure` 18.0.1.0.0
+  y sus vistas antiguas: falta desplegar y hacer `-u sale_brochure`.
+- **Pendiente:** revisar en el servidor de pruebas las plantillas reales: los
+  fondos ahora llegan al borde de la hoja y todo sale un 25 % más grande.
+- En `oca/` del equipo local solo está `web`: faltan `payroll` y `timesheet`,
+  necesarios para los tests de `payroll_timesheet`. Además, sin esas carpetas
+  el Odoo del puerto 8069 da error 500 en `/web/static` (iconos y algunas
+  pantallas): hay que clonarlas o quitarlas del `addons_path`.

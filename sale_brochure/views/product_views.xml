@@ -1,15 +1,25 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8" ?>
 <odoo>
     <record id="product_template_form_view_inherit_brochure" model="ir.ui.view">
         <field name="name">product.template.form.inherit.brochure</field>
         <field name="model">product.template</field>
-        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="inherit_id" ref="product.product_template_form_view" />
         <field name="arch" type="xml">
             <xpath expr="//notebook" position="inside">
-                <page string="Presentación" name="brochure_marketing">
-                    <group string="Contenido Exclusivo para Catálogo">
-                        <field name="brochure_description" widget="html" options="{'style-inline': true}" placeholder="Descripción comercial atractiva para el cliente..."/>
-                        <field name="brochure_benefits" widget="html" options="{'style-inline': true}" placeholder="Beneficios clave, certificaciones, aspectos técnicos..."/>
+                <page string="Presentation" name="brochure_marketing">
+                    <group string="Content for the Sales Presentation">
+                        <field
+                            name="brochure_description"
+                            widget="html"
+                            options="{'style-inline': true}"
+                            placeholder="Attractive sales description for the customer..."
+                        />
+                        <field
+                            name="brochure_benefits"
+                            widget="html"
+                            options="{'style-inline': true}"
+                            placeholder="Key benefits, certifications, technical details..."
+                        />
                     </group>
                 </page>
             </xpath>

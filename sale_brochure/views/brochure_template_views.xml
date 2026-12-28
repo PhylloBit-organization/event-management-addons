@@ -1,13 +1,13 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8" ?>
 <odoo>
     <record id="view_sale_brochure_template_list" model="ir.ui.view">
         <field name="name">sale.brochure.template.list</field>
         <field name="model">sale.brochure.template</field>
         <field name="arch" type="xml">
             <list>
-                <field name="name"/>
-                <field name="company_id" groups="base.group_multi_company"/>
-                <field name="active"/>
+                <field name="name" />
+                <field name="company_id" groups="base.group_multi_company" />
+                <field name="active" />
             </list>
         </field>
     </record>
@@ -19,24 +19,59 @@
             <form>
                 <sheet>
                     <div class="oe_title">
-                        <label for="name"/>
-                        <h1><field name="name" placeholder="Ej. Presentación Aguaflash o AZA"/></h1>
+                        <label for="name" />
+                        <h1><field
+                                name="name"
+                                placeholder="e.g. Corporate presentation"
+                            /></h1>
                     </div>
                     <group>
-                        <field name="company_id" groups="base.group_multi_company"/>
-                        <field name="active"/>
+                        <group>
+                            <field
+                                name="company_id"
+                                groups="base.group_multi_company"
+                            />
+                            <field name="active" />
+                        </group>
+                        <group>
+                            <field name="primary_color" widget="color" />
+                            <field name="accent_color" widget="color" />
+                        </group>
                     </group>
                     <notebook>
-                        <page string="Páginas de la Presentación (Subir PNGs)" name="images">
+                        <page string="Presentation Pages" name="images">
+                            <p
+                                class="text-muted"
+                            >Pages without an image are left out of the presentation.</p>
                             <group>
-                                <group string="Portada y Empresa">
-                                    <field name="cover_image" widget="image" class="oe_avatar" options="{'size': [200, 140]}"/>
-                                    <field name="about_image" widget="image" class="oe_avatar" options="{'size': [200, 140]}"/>
+                                <group string="Cover and Company">
+                                    <field
+                                        name="cover_image"
+                                        widget="image"
+                                        options="{'size': [200, 140]}"
+                                    />
+                                    <field
+                                        name="about_image"
+                                        widget="image"
+                                        options="{'size': [200, 140]}"
+                                    />
                                 </group>
-                                <group string="Productos, Cierre y Garantías">
-                                    <field name="products_image" widget="image" class="oe_avatar" options="{'size': [200, 140]}"/>
-                                    <field name="warranty_image" widget="image" class="oe_avatar" options="{'size': [200, 140]}"/>
-                                    <field name="map_image" widget="image" class="oe_avatar" options="{'size': [200, 140]}"/>
+                                <group string="Products, Warranty and Closing">
+                                    <field
+                                        name="products_image"
+                                        widget="image"
+                                        options="{'size': [200, 140]}"
+                                    />
+                                    <field
+                                        name="warranty_image"
+                                        widget="image"
+                                        options="{'size': [200, 140]}"
+                                    />
+                                    <field
+                                        name="map_image"
+                                        widget="image"
+                                        options="{'size': [200, 140]}"
+                                    />
                                 </group>
                             </group>
                         </page>
@@ -47,14 +82,16 @@
     </record>
 
     <record id="action_sale_brochure_template" model="ir.actions.act_window">
-        <field name="name">Plantillas de Presentación</field>
+        <field name="name">Presentation Templates</field>
         <field name="res_model">sale.brochure.template</field>
         <field name="view_mode">list,form</field>
     </record>
 
-    <menuitem id="menu_sale_brochure_template"
-              name="Plantillas de Presentación"
-              action="action_sale_brochure_template"
-              parent="sale.menu_sale_config"
-              sequence="40"/>
+    <menuitem
+        id="menu_sale_brochure_template"
+        name="Presentation Templates"
+        action="action_sale_brochure_template"
+        parent="sale.menu_sale_config"
+        sequence="40"
+    />
 </odoo>

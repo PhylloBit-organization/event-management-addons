@@ -10,6 +10,9 @@ replaced by the content of ``tools/manuals/content/<module>.py``. Screenshots
 are read from ``docs/manuales/capturas/<module>/`` and the result is written
 to ``docs/manuales/``. Open the file in Word and update the fields (F9) to
 refresh the table of contents, or run ``word_export.ps1``.
+
+A content with ``"quick_guide": True`` has no cover nor table of contents: it
+starts with a title on the first page.
 """
 
 import importlib.util
@@ -316,7 +319,7 @@ class Builder:
         # An empty paragraph after a table, as in the template.
         return "".join(out) + SPACER
 
-    def image(self, filename, caption):
+    def image(self, filename, caption, scale=1.0):
         path = trim_bottom(
             os.path.join(ROOT, "docs", "manuales", "capturas", self.module, filename)
         )
@@ -325,6 +328,7 @@ class Builder:
         cy = int(cx * height / width)
         if cy > MAX_HEIGHT_EMU:
             cx, cy = int(MAX_HEIGHT_EMU * width / height), MAX_HEIGHT_EMU
+        cx, cy = int(cx * scale), int(cy * scale)
         self.figure += 1
         rel_id = f"rIdManual{self.figure}"
         media = f"manual_{self.module}_{self.figure:02d}.png"
@@ -397,7 +401,24 @@ class Builder:
             )
         return "".join(out)
 
+    def quick_title(self):
+        def line(text, size, color, after):
+            rpr = (
+                '<w:rPr><w:rFonts w:ascii="Calibri" w:cs="Calibri" w:hAnsi="Calibri"/>'
+                f'<w:b w:val="1"/><w:color w:val="{color}"/><w:sz w:val="{size}"/></w:rPr>'
+            )
+            return (
+                f'<w:p><w:pPr><w:spacing w:before="0" w:after="{after}"/></w:pPr>'
+                f'<w:r>{rpr}<w:t xml:space="preserve">{escape(text)}</w:t></w:r></w:p>'
+            )
+
+        return line(self.manual["title"], 40, LABEL_COLOR, 0) + line(
+            self.manual["subtitle"], 22, "1b8a94", 80
+        )
+
     def cover(self):
+        if self.manual.get("quick_guide"):
+            return self.quick_title()
         cover = "".join(self.elements[: self.ex["toc_break"] + 1])
         texts = [text_of(e) for e in self.elements[:4]]
         title_old, subtitle_old = texts[2], texts[3]
@@ -432,7 +453,15 @@ class Builder:
         )
         for t in target[:-1]:
             header = header.replace(f'preserve">{t}<', 'preserve"><', 1)
+        if self.manual.get("quick_guide"):
+            header = header.replace(">MANUAL DE USUARIO<", ">GUÍA RÁPIDA<", 1)
         return header.encode("utf-8")
+
+    def footer(self):
+        footer = self.files["word/footer1.xml"].decode("utf-8")
+        if self.manual.get("quick_guide"):
+            footer = footer.replace("Manual de usuario", "Guía rápida", 1)
+        return footer.encode("utf-8")
 
     def build(self, out_path):
         body = self.cover() + self.body() + self.elements[-1]
@@ -441,6 +470,7 @@ class Builder:
         files = dict(self.files)
         files["word/document.xml"] = doc.encode("utf-8")
         files["word/header1.xml"] = self.header()
+        files["word/footer1.xml"] = self.footer()
         files["word/numbering.xml"] = self.numbering.encode("utf-8")
         # Relationships: drop the template images of the body, add ours.
         rels = files["word/_rels/document.xml.rels"].decode("utf-8")
