@@ -251,7 +251,10 @@ class PhyllobitAiService(models.AbstractModel):
 
         :param wrong: the figures that the AI has not mended
         """
-        answer.text, answer.cards = lib.cards.chosen(answer.text, answer.cards)
+        is_filling = bool(answer.act) and answer.act.get("kind") == "fill"
+        answer.text, answer.cards = lib.cards.chosen(
+            answer.text, answer.cards, only_said=is_filling
+        )
         answer.text, answer.following = lib.cards.offered(answer.text)
         if wrong:
             _logger.info(

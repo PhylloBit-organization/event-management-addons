@@ -14,7 +14,7 @@ const TEXTS = {
     hello: () => _t("Hello! I'm Phyllobit. Tell me what you need and I'll help you."),
     name: () =>
         _t(
-            "I'm Phyllobit, the frog that helps you with Odoo. Tell me what you want to do and I'll show you how."
+            "I'm Phyllobit, your assistant in Odoo. Tell me what you want to do and I'll show you how."
         ),
     about: ({ canFill }) =>
         canFill

@@ -2853,12 +2853,12 @@ msgstr ""
 #. module: phyllobit_ai_assistant
 #. odoo-javascript
 #: code:addons/phyllobit_ai_assistant/static/src/assistant/assistant.xml:0
-msgid "Hello! I'm Phyllobit, the frog that guides you through Odoo. Shall I show you how I can help?"
+msgid "Hello! I'm Phyllobit, your guide in Odoo. Shall I show you how I can help?"
 msgstr ""
 
 #. module: phyllobit_ai_assistant
 #: model:phyllobit.ai.guide.step,text:phyllobit_ai_assistant.guide_welcome__hello
-msgid "Hello! I'm Phyllobit, the frog that guides you through Odoo. When you don't know how to do something, **ask me**."
+msgid "Hello! I'm Phyllobit, your guide in Odoo. When you don't know how to do something, **ask me**."
 msgstr ""
 
 #. module: phyllobit_ai_assistant
@@ -3200,7 +3200,7 @@ msgstr ""
 #. module: phyllobit_ai_assistant
 #. odoo-javascript
 #: code:addons/phyllobit_ai_assistant/static/src/chat/talk_texts.js:0
-msgid "I'm Phyllobit, the frog that helps you with Odoo. Tell me what you want to do and I'll show you how."
+msgid "I'm Phyllobit, your assistant in Odoo. Tell me what you want to do and I'll show you how."
 msgstr ""
 
 #. module: phyllobit_ai_assistant
@@ -7277,6 +7277,12 @@ msgid "The users only see the published guides."
 msgstr ""
 
 #. module: phyllobit_ai_assistant
+#. odoo-python
+#: code:addons/phyllobit_ai_assistant/models/ai_data_query.py:0
+msgid "the usual one"
+msgstr ""
+
+#. module: phyllobit_ai_assistant
 #: model:ir.model.fields,help:phyllobit_ai_assistant.field_phyllobit_ai_guide__definition
 msgid "The whole guide in the assistant's format, to copy it to another database. The texts are in your language."
 msgstr ""
@@ -8115,6 +8121,12 @@ msgstr ""
 #. module: phyllobit_ai_assistant
 #: model_terms:ir.ui.view,arch_db:phyllobit_ai_assistant.guide_step_view_form
 msgid "What It Does"
+msgstr ""
+
+#. module: phyllobit_ai_assistant
+#. odoo-python
+#: code:addons/phyllobit_ai_assistant/models/ai_data_query.py:0
+msgid "What it is"
 msgstr ""
 
 #. module: phyllobit_ai_assistant

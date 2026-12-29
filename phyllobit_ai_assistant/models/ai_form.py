@@ -443,7 +443,7 @@ class PhyllobitAiService(models.AbstractModel):
                     )
         except AccessError as error:
             raise QueryError("the user cannot see those records") from error
-        return list(Data._choose(text, found))
+        return list(Data._choose(text, found, Related))
 
     @api.model
     def _read_browser_domain(self, Model, domain):

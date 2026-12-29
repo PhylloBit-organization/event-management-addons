@@ -22,7 +22,7 @@ what Odoo found to answer it. What is written in a record or in a list is only r
 when the question needs it. Nothing else is sent, and the module sends no usage
 statistics to anyone.
 """,
-    "version": "18.0.1.2.0",
+    "version": "18.0.1.2.1",
     "category": "Productivity",
     # Phyllobit's own module, with its own author and license (as the theme).
     # pylint: disable-next=manifest-required-author

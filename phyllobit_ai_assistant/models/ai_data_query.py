@@ -372,7 +372,7 @@ class PhyllobitAiDataModel(models.Model):
             mine = self._get_mine(Related)
             if mine:
                 return mine.id, mine.sudo().display_name
-        return self._choose(value, self._look_for(Related, value))
+        return self._choose(value, self._look_for(Related, value), Related)
 
     def _get_mine(self, Model):
         """The user who asks, as a user, as a contact or as an employee."""
@@ -408,13 +408,36 @@ class PhyllobitAiDataModel(models.Model):
         options = [(record.id, record.display_name) for record in everything]
         return names.rank(text, options, MAX_NAMES)
 
-    def _choose(self, text, found):
-        """``(id, name)`` of the one that is said."""
+    def _get_detail(self, record):
+        """What tells a record from the others when its name is not enough.
+
+        «21% B» and «21% BI» are two taxes: only their description says which one is for
+        investment goods, and only the company says which one is the usual one.
+        """
+        if record._name != "account.tax":
+            return ""
+        parts = []
+        if record.description:
+            parts.append(" ".join(html2plaintext(record.description).split()))
+        company = record.company_id.sudo()  # the taxes that it uses if nobody says
+        if record in company.account_purchase_tax_id | company.account_sale_tax_id:
+            parts.append(self.env._("the usual one"))
+        return ", ".join(parts)
+
+    def _choose(self, text, found, Model=None):
+        """``(id, name)`` of the one that is said.
+
+        :param Model: where they are, to tell apart the ones with a similar name
+        """
         if not found:
             raise QueryError(f"There is nothing called '{text}'.")
         first = names.only_one(found)
         if not first:
-            options = "; ".join(name for _key, name, _score in found)
+            options = []
+            for key, name, _score in found:
+                detail = self._get_detail(Model.browse(key)) if Model else ""
+                options.append(f"{name} ({detail})" if detail else name)
+            options = "; ".join(options)
             raise QueryError(
                 f"'{text}' can be several: {options}. Call it again with the whole "
                 "name of the right one if what the user has said makes it clear (a "
@@ -699,7 +722,8 @@ class PhyllobitAiDataModel(models.Model):
                             "value": self._tell_value(definition, record, name),
                         }
                         for name in shows
-                    ],
+                    ]
+                    + self._tell_detail(record),
                     "res_id": record.id,
                 }
                 for record in records
@@ -798,6 +822,10 @@ class PhyllobitAiDataModel(models.Model):
         }
         end = start + steps[unit] - timedelta(days=1)
         return self._get_date_domain(name, (start, end))
+
+    def _tell_detail(self, record):
+        detail = self._get_detail(record)
+        return [{"label": self.env._("What it is"), "value": detail}] if detail else []
 
     def _tell_value(self, definition, record, name, size=MAX_TEXT):
         """The value of a field as the user reads it.

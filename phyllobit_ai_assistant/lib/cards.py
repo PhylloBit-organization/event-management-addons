@@ -50,9 +50,11 @@ def told(text, first, last=None):
     )
 
 
-def chosen(text, cards):
+def chosen(text, cards, only_said=False):
     """The answer without its marks, and the cards that go with it.
 
+    :param bool only_said: only the ones that the AI says: with a form that has just
+        been filled in, what was looked up for it (a vendor, a tax) is not the answer
     :return: ``(text, cards)``: the ones that the AI says or, when it says none, the
         last ones; never the same one twice
     """
@@ -63,6 +65,8 @@ def chosen(text, cards):
     ]
     text = CHOSEN.sub("", text).strip()
     wanted = [cards[number - 1] for number in numbers if 0 < number <= len(cards)]
+    if only_said and not wanted:
+        return text, []
     result = []
     for card in wanted or cards:
         if not any(_is_same(card, other) for other in result):

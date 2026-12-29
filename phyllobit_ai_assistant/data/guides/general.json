@@ -15,7 +15,7 @@
       {
         "id": "hello",
         "type": "say",
-        "text": "Hello! I'm Phyllobit, the frog that guides you through Odoo. When you don't know how to do something, **ask me**."
+        "text": "Hello! I'm Phyllobit, your guide in Odoo. When you don't know how to do something, **ask me**."
       },
       {
         "id": "apps",
